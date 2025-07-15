@@ -1,0 +1,119 @@
+Liquid: announcement-marquee.liquid
+
+{{ 'announcement-marquee.css' | asset_url | stylesheet_tag }}
+
+{% schema %}
+{
+  "name": "Marquee Announcement",
+  "settings": [
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement Text",
+      "default": "SIGN UP FOR 10% OFF"
+    },
+    {
+      "type": "url",
+      "id": "announcement_link",
+      "label": "Link URL",
+      
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#6a40d4"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+   
+  ],
+  "presets": [
+    {
+      "name": "Marquee Announcement Bar"
+    }
+  ]
+}
+{% endschema %}
+
+
+
+{%- assign visibility_class = '' -%}
+{%- if section.settings.display_mode == 'desktop' -%}
+  {%- assign visibility_class = 'desktop-only' -%}
+{%- elsif section.settings.display_mode == 'mobile' -%}
+  {%- assign visibility_class = 'mobile-only' -%}
+{%- endif -%}
+
+<div class="marquee-bar {{ visibility_class }}"
+  style="
+  --bg-color: {{ section.settings.bg_color }};
+  --text-color: {{ section.settings.text_color }};">
+  <a href="{{ section.settings.announcement_link }}">
+    <div class="marquee-content">
+      {% for i in (1..10) %}
+        <span>{{ section.settings.announcement_text }}</span>
+      {% endfor %}
+    </div>
+  </a>
+</div>
+
+
+Css:announcement-marquee.css
+
+.marquee-bar {
+  overflow: hidden;
+  height: 50px;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+  text-decoration: none;
+}
+.marquee-bar a {
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.marquee-bar .marquee-content {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: scroll-left 20s linear infinite;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+.marquee-bar .marquee-content span {
+  margin: 0 2rem;
+}
+.marquee-bar.desktop-only, .marquee-bar.mobile-only {
+  display: none;
+}
+@media (min-width: 768px) {
+  .marquee-bar.desktop-only {
+    display: block;
+  }
+}
+@media (max-width: 767px) {
+  .marquee-bar.mobile-only {
+    display: block;
+  }
+}
+
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/*# sourceMappingURL=announcement-marquee.css.map */
+
+
