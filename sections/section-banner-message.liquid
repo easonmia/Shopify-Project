@@ -1,0 +1,76 @@
+{{ 'section-banner-message.autostyle.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+	assign title = section.settings.title
+	assign banner_message_content = section.settings.banner_message_content
+	assign button_text = section.settings.button_text
+	assign button_link = section.settings.button_link
+	assign banner_image = section.settings.banner_image
+%}
+
+<section>
+	<div class="banner-message-container_text">
+		{% if title != blank %}
+			<div class="banner-message-title">{{ title }}</div>
+		{% endif %}
+		{% if title != blank %}
+			<div class="banner-message-content">{{ banner_message_content }}</div>
+		{% endif %}
+		{% if title != blank %}
+			<div class="banner-message-button_text">{{ button_text }}
+				{% if title != blank %}
+					<div class="banner-message-button_link">{{ button_link }}</div>
+				{% endif %}
+			</div>
+		{% endif %}
+		
+	</div>
+	<div class="banner-message-container_image">
+		{% if title != blank %}
+			{% comment %} <div class="banner-message-banner_image">{{ banner_image }}</div> {% endcomment %}
+			 {% render 'image', image: banner_image %}
+		{% endif %}
+	</div>
+</section>
+
+{% schema %}
+	{
+		"name": "Banner Message",
+		"class": "shopify-section-banner-message",
+		"settings": [
+			{
+				"type": "text",
+				"id": "title",
+				"label": "Title"
+			},
+			{
+				"type": "textarea",
+				"id": "banner_message_content",
+				"label": "Banner Message Content"
+			},
+			{
+				"type": "text",
+				"id": "button_text",
+				"label": "Button Text"
+			},
+			{
+				"type": "url",
+				"id": "button_link",
+				"label": "Button Link"
+			},
+			{
+				"type": "image_picker",
+				"id": "banner_image",
+				"label": "Banner Image"
+			}
+		],
+		"blocks": [
+			
+		],
+		"presets": [
+			{
+				"name": "Banner Message"
+			}
+		]
+	}
+{% endschema %}

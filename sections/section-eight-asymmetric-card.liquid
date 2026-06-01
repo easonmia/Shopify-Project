@@ -1,0 +1,239 @@
+{{ "section-eight-asymmetric-card.autostyle.css" | asset_url | stylesheet_tag }}
+
+{% liquid
+	assign header_text_title = section.settings.header_text_title
+    assign big_image = section.settings.big_image
+    assign big_title = section.settings.big_title
+    assign blocks = section.blocks
+   
+%}
+
+
+{% comment %} grid 系列不熟练版本 {% endcomment %}
+{% comment %} <section>
+    <div class="section-eight-asymmetric-card-container">
+    
+      
+            {% if header_text_title != blank  %}
+            <div class="header-info-title">
+                {{ header_text_title }}
+            </div>
+            {% endif %}
+            
+            
+        
+        <div class="section-eight-asymmetric-card-image-container">
+            <div class="section-eight-asymmetric-card-image-items">
+                <div class="section-eight-asymmetric-card-image-big-item">
+                    {% if big_image != blank %}
+                    <div class="section-eight-asymmetric-card-image-big-pikcer">
+                        {% render 'image', image: big_image %}
+                        
+                    </div>
+                    {% endif %}
+                    
+                    {% if big_title != blank %}
+                    <div class="section-eight-asymmetric-card-image-item-big-title">
+                        {{ big_title }}
+                    </div>
+                    {% endif %}
+                </div>
+
+           
+                {% for block in blocks %}
+                    {% liquid
+                    assign item_class = 'section-eight-asymmetric-card-image-item'
+                    if forloop.index == 3
+                      assign item_class = item_class | append: ' is-wide'
+                    endif
+                  %}
+                  
+                    <div class="{{ item_class }}" {{ block.shopify_attributes }}>
+                        {% if block.settings.image != blank %}
+                        <div class="section-eight-asymmetric-card-image-pikcer">                          
+                            {% render 'image', image: block.settings.image %}
+                        </div>
+                        {% endif %} 
+                        {% if block.settings.title != blank %}       
+                        <div class="section-eight-asymmetric-card-image-item-title">
+                            {{ block.settings.title }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                {% endfor %}
+            </div>
+        </div>
+                  
+    </div>
+</section> {% endcomment %}
+
+{% comment %} <section>
+    <div class="section-eight-asymmetric-card-container">
+    
+      
+            {% if header_text_title != blank  %}
+            <div class="header-info-title">
+                {{ header_text_title }}
+            </div>
+            {% endif %}
+            
+            
+        
+        <div class="section-eight-asymmetric-card-image-container">
+            <div class="section-eight-asymmetric-card-image-big-item">
+                {% if big_image != blank %}
+                <div class="section-eight-asymmetric-card-image-big-pikcer">
+                    {% render 'image', image: big_image %}
+                    
+                </div>
+                {% endif %}
+                
+                {% if big_title != blank %}
+                <div class="section-eight-asymmetric-card-image-item-big-title">
+                    {{ big_title }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="section-eight-asymmetric-card-image-items">
+              
+
+           
+                {% for block in blocks %}
+                    {% liquid
+                    assign item_class = 'section-eight-asymmetric-card-image-item'
+                    if forloop.index == 3
+                      assign item_class = item_class | append: ' is-wide'
+                    endif
+                  %}
+                  
+                    <div class="{{ item_class }}" {{ block.shopify_attributes }}>
+                        {% if block.settings.image != blank %}
+                        <div class="section-eight-asymmetric-card-image-pikcer">                          
+                            {% render 'image', image: block.settings.image %}
+                        </div>
+                        {% endif %} 
+                        {% if block.settings.title != blank %}       
+                        <div class="section-eight-asymmetric-card-image-item-title">
+                            {{ block.settings.title }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                {% endfor %}
+            </div>
+        </div>
+                  
+    </div>
+</section> {% endcomment %}
+<section>
+    <div class="section-eight-asymmetric-card-container">
+    
+      
+            {% if header_text_title != blank  %}
+            <div class="header-info-title">
+                {{ header_text_title }}
+            </div>
+            {% endif %}
+            
+            
+        
+        <div class="section-eight-asymmetric-card-image-container">
+            {% comment %} <div class="section-eight-asymmetric-card-image-big-item">
+                {% if big_image != blank %}
+                <div class="section-eight-asymmetric-card-image-big-pikcer">
+                    {% render 'image', image: big_image %}
+                    
+                </div>
+                {% endif %}
+                
+                {% if big_title != blank %}
+                <div class="section-eight-asymmetric-card-image-item-big-title">
+                    {{ big_title }}
+                </div>
+                {% endif %}
+            </div> {% endcomment %}
+            
+            <div class="section-eight-asymmetric-card-image-items">
+              
+
+           
+                {% for block in blocks %}
+                    {% comment %} {% liquid
+                    assign item_class = 'section-eight-asymmetric-card-image-item'
+                    if forloop.index == 3
+                      assign item_class = item_class | append: ' is-wide'
+                    endif
+                  %} {% endcomment %}
+                  
+                  
+                    {% comment %} <div class="{{ item_class }}" {{ block.shopify_attributes }}> {% endcomment %}
+                        <div class="section-eight-asymmetric-card-image-item">
+                        {% if block.settings.image != blank %}
+                        <div class="section-eight-asymmetric-card-image-pikcer">                          
+                            {% render 'image', image: block.settings.image %}
+                        </div>
+                        {% endif %} 
+                        {% if block.settings.title != blank %}       
+                        <div class="section-eight-asymmetric-card-image-item-title">
+                            {{ block.settings.title }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                {% endfor %}
+            </div>
+        </div>
+                  
+    </div>
+</section>
+{% schema %}
+	{
+		"name": "Eight Asymmetric Card",
+		"class": "shopify-section-eight-asymmetric-card",
+		"settings": [
+            {
+                "type": "text",
+                "id": "header_text_title",
+                "label": "Header Text Title"
+            },
+            {
+                "type": "image_picker",
+                "id": "big_image",
+                "label": "Big Image"
+            },
+            {
+                "type": "text",
+                "id": "big_title",
+                "label": "Big Title"
+            }
+
+
+		],
+        "max_blocks": 8,
+        "blocks": [
+			{
+                "type": "card",
+                "name": "Card",
+                "settings": [
+                    {
+                        "type": "image_picker",
+                        "id": "image",
+                        "label": "Card Image"
+                    },
+                    {
+                        "type": "text",
+                        "id": "title",
+                        "label": "Title"
+                    }
+                ]
+            }
+		],
+		"presets": [
+			{
+				"name": "Eight Asymmetric Card"
+			}
+		]
+	}
+{% endschema %}

@@ -1,0 +1,189 @@
+@import '../colours.scss';
+@import '../font.scss';
+
+.shopify-section-banner-message {
+	section {
+		display: flex;
+		justify-content: space-between;
+		padding: 30px 50px;
+
+		@media (max-width: 768px) {
+			flex-direction: column;
+			padding: 10px 16px;
+		}
+	}
+	.banner-message-container_text {
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+		// width: 65.67%;
+		$width: (1100px / 1500px) * 100%;
+		width: $width;
+		// height: 15.21%;
+		padding: 0 0 0 50px;
+
+		@media (max-width: 768px) {
+			width: 100%;
+			padding: 0 0 0 16px;
+		}
+
+		.banner-message-title {
+			// color: #00703c;
+			color: $colour-pink-F0;			;
+			font-size: 36px;
+			line-height: 35px;
+			letter-spacing: 0;
+			font-weight: 600;
+			font-style: italic;
+			font-family: 'Playfair Display';
+			// padding: 70px 0 0 0;
+		}
+
+		.banner-message-content {
+			$width: (701px / 1100px) * 100%;
+			width: $width;
+			font-family: $font-myriad;
+			font-size: 16px;
+			line-height: 24px;
+			@media (max-width: 768px) {
+				width: 82.71%;
+			}
+
+		}
+
+		.banner-message-button_text {
+			border: 1px solid rgb(0, 0, 0);
+			width: 183px;
+			padding: 10px 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 16px;
+			font-family: $font-myriad;
+			line-height: 140%;
+			cursor: pointer;
+
+			// transition: outline .2s ease;
+			// &:hover {
+			// 	outline: 2px solid rgba(0,0,0,0.3);
+			// 	outline-offset: 2px;
+			//   }
+
+			// 波纹流动效果
+			position: relative;
+			z-index: 1;
+			overflow: hidden;
+			border: 1px solid rgb(0, 0, 0);
+			border-radius: 2em;
+			color: $colour-pink-F0;
+		  
+			transition: color 0.4s ease;
+		  
+			/* --- 背景流体泡泡 --- */
+			&::before,
+			&::after {
+			  content: '';
+			  position: absolute;
+			  top: -1.5em;
+			  z-index: -1;
+			  width: 200%;
+			  aspect-ratio: 1;
+			  border-radius: 40%;
+			  background-color:$colour-pink-F0;
+			  transition: transform 1.8s ease-out;
+			}
+		  
+			&::before {
+				top: -10px;
+				left: -80%;
+				transform: translate3d(0, 4em, 0) rotate(-340deg);
+			}
+		  
+			&::after {
+				top: -8px;
+			  right: -80%;
+			  transform: translate3d(0, 4em, 0) rotate(390deg);
+			}
+		  
+			/* hover 文字变白 */
+			&:hover,
+			&:focus {
+			  color: white;
+			}
+		  
+			/* hover 背景泡泡展开覆盖按钮 */ 
+			&:hover::before,
+			&:hover::after,
+			&:focus::before,
+			&:focus::after {
+			  transform: translate3d(0, 0, 0) rotate(0deg);
+			  background-color: $colour-pink-F0;
+			}
+		  
+
+		}
+	}
+
+	// .banner-message-container_image {
+	// 	// width: 328px;
+	// 	// height: 230px;
+	// 	// padding: 50px 0 0 0;
+	// 	width: 21.867%;
+	// 	height: fit-content;
+	// 	overflow: hidden;
+	// 	display: inline-block;
+	// 	@media (max-width: 768px) {
+	// 		width: 100%;
+	// 		padding: 0 0 44px 0;
+	// 	}
+		
+	// 	img {
+	// 		transition: all 0.3s ease;
+	// 	}
+	
+	// 	&:hover img{
+	// 		transform: scale(1.1);
+	// 		// filter: brightness(1.1); // 变亮 20%
+	// 		opacity: 0.9;
+	// 		transition: all 0.3s ease;
+	// 	}
+		
+	// }
+
+	.banner-message-container_image {
+		width: 21.867%;
+		height: fit-content;
+		overflow: hidden;
+		display: inline-block;
+
+		position: relative;
+
+		&:after {
+			content: '';
+			display: block;
+			$height: (230px / 328px) * 100%;
+			padding-top: $height;
+		}
+
+		@media (max-width: 768px) {
+			width: 100%;
+		}
+		
+		img {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			transition: all 0.3s ease;
+		}
+	
+		&:hover img{
+			transform: scale(1.1);
+			opacity: 0.9;
+			transition: all 0.3s ease;
+		}
+		
+	}
+}

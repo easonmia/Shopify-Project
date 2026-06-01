@@ -1,0 +1,147 @@
+{{ "section-seven-banner-title.autostyle.css" | asset_url | stylesheet_tag }}
+
+{% liquid
+	assign header_text_title = section.settings.header_text_title
+    assign header_text_description = section.settings.header_text_description
+    assign button_text = section.settings.button_text
+    assign button_link = section.settings.button_link
+    assign big_image = section.settings.big_image
+    assign big_title = section.settings.big_title
+    assign blocks = section.blocks
+%}
+
+
+
+<section>
+    <div class="seven-banner-title-container">
+    
+        <div class="seven-banner-title-header-info">
+            {% if header_text_title != blank  %}
+            <div class="header-info-title">
+                {{ header_text_title }}
+            </div>
+            {% endif %}
+            
+            <div class="header-info-title-second-line">
+                {% if header_text_description != blank%}
+                <div class="header-info-title-decsription">
+                    {{ header_text_description }}
+                </div>
+                {% endif %}
+
+                {% if button_text != blank  %}
+                <div class="header-info-button-text">
+                {{ button_text }}
+
+                {% if button_link != blank  %}
+                <a href="#" class="header-info-button-link">
+                    {{  button_link  }}
+                </a>
+                {% endif %}
+
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="seven-banner-title-image-container">
+            <div class="seven-banner-title-image-big-item">
+                {% if big_image != blank %}
+                <div class="seven-banner-title-image-big-pikcer">
+                    {% render 'image', image: big_image %}
+                    
+                </div>
+                {% endif %}
+                
+                {% if big_title != blank %}
+                <div class="seven-banner-title-image-item-big-title">
+                    {{ big_title }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="seven-banner-title-image-items">
+                {% for block in blocks %}
+                    <div class="seven-banner-title-image-item">
+                        <div class="seven-banner-title-image-pikcer">
+                            {% render 'image', image: block.settings.image %}
+                            
+                        </div>
+                                    
+                        <div class="seven-banner-title-image-item-title">
+                            {{ block.settings.title }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+                  
+    </div>
+</section>
+
+{% schema %}
+	{
+		"name": "Seven Banner Title",
+		"class": "shopify-section-seven-banner-title",
+		"settings": [
+            {
+                "type": "text",
+                "id": "header_text_title",
+                "label": "Header Text Title"
+            },
+            {
+                "type": "textarea",
+				"id": "header_text_description",
+				"label": "Header Text Description"
+            },
+            {
+				"type": "text",
+				"id": "button_text",
+				"label": "Button Text"
+			},
+            {
+				"type": "url",
+				"id": "button_link",
+				"label": "Button Link"
+			},
+            {
+                "type": "image_picker",
+                "id": "big_image",
+                "label": "Big Image"
+            },
+            {
+                "type": "text",
+                "id": "big_title",
+                "label": "Big Title"
+            }
+
+            
+
+
+		],
+        "max_blocks": 6,
+        "blocks": [
+			{
+                "type": "card",
+                "name": "Card",
+                "settings": [
+                    {
+                        "type": "image_picker",
+                        "id": "image",
+                        "label": "Card Image"
+                    },
+                    {
+                        "type": "text",
+                        "id": "title",
+                        "label": "Title"
+                    }
+                ]
+            }
+		],
+		"presets": [
+			{
+				"name": "Seven Banner Title"
+			}
+		]
+	}
+{% endschema %}

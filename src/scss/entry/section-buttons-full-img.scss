@@ -1,0 +1,261 @@
+@import '../colours.scss';
+@import '../font.scss';
+
+.section-buttons-full-img-container{
+    display: flex;
+
+    .full-img {
+       z-index: 0;
+       width: 100%;
+       position: relative;
+       overflow: hidden;
+       display: flex;
+       flex-direction: column;
+       align-items: center;
+
+       @media (max-width: 768px){
+        align-items: flex-start;
+    }
+       
+    }
+    .full-img-info {
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 35%;
+        padding: 34px 0 0 50px;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        
+        @media (max-width: 768px){
+            align-items: flex-start;
+        }
+
+    }
+    .header-info-button {
+        font-family: $font-myriad;
+        font-size: 14px;
+        line-height: 24px;
+        border: 1px solid #ffffff3f;
+        background-color: #ffffff3f;
+        text-align: center;
+        width: 132px;
+        color: #fff;
+
+        @media (max-width: 768px){
+            font-size: 10px;
+            width: 90px;
+        }
+    }
+    .header-info-title {
+        font-family: $font-myriad;
+        font-size: 45px;
+        line-height: 45px;
+        color: #fff;
+        @media (max-width: 768px){
+            font-size: 27px;
+            line-height: 15px;
+        }
+    }
+    .header-info-detail { 
+        font-family: $font-myriad;
+        font-size: 18px;
+        line-height: 24px;
+        color: #fff;
+        width: 526px;
+
+        @media (max-width: 768px){
+            font-size: 10px;
+            width: 380px;
+        }
+    }
+   
+    .footer-info-button {
+        font-family: $font-myriad;
+        font-size: 16px;
+        line-height: 140%;
+        bottom: 10%;
+        position: absolute;
+        // padding: 0 0 40px 50px;
+        border-radius: 1px solid;
+        background-color: #ffffff6b;
+        color: white;
+        width: 183px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        left: 45%;
+        border-radius: 4px;
+        transition: background-color 0.3s ease;
+        cursor: pointer;
+
+        @media (max-width: 768px){
+            left: 80%;
+            font-size: 11px;
+            width: 120px;
+            height: 40px;
+        }
+    }
+
+    .footer-info-button .footer-button-link:hover {
+        color: #82203e;
+        text-decoration: none;
+    }
+
+    .full-img-buttons{
+        z-index: 1;
+        position: absolute;
+        // transform: translate(-50%, -50%);
+        cursor: pointer;
+        .full-img-button{
+        transform: translate(-50%, -50%);
+
+        }
+        
+            .button-circle {
+                width: 34px;
+                height: 34px;
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                
+                .button-circle-solid{
+                    position: absolute;
+                    inset: 0;
+                    width: 100%;
+                    height: 100%;
+                    transition: all 0.2s ease;
+                    border: 1px solid white;
+                    border-radius: 50%; 
+                }
+                .button-circle-img  {
+                    // position: absolute;
+                    width: 26px;
+                    height: 26px;   
+                    inset: 0;
+                    transition: all 0.2s ease;
+                    background-color:rgba(255, 255, 255, 0.3);
+                    border-radius: 50%;
+                    
+                   
+                }   
+
+               
+                 &.is-active {
+                    .btn-default {
+                    background-color:rgba(255, 255, 255, 1)
+                    }
+                 }
+            }
+ 
+    }
+
+    
+    .small-img—popup {
+        // display: flex;
+        // flex-direction: column;
+        width: 240px;
+        height: 376px;
+        position: absolute;
+        display: none;
+        top: 50%;
+        left: calc(100% + 16px);
+        transform: translateY(-50%);
+        z-index: 50;
+
+        background-color: rgba(255, 255, 255, 0.3);
+        border: 1px solid white;
+        backdrop-filter: blur(5px);
+        overflow: hidden;
+        /* ✅ 关键：初始隐藏（可动画） */
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        /* ✅ 初始状态：稍微往右 + 微缩放（更高级） */
+        transform: translate(12px, -50%) scale(0.98);
+      
+        /* ✅ 动画：opacity/transform 可动画；visibility 延迟隐藏 */
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease,
+          visibility 0s linear 0.25s;
+
+    }
+    .button-circle.is-active .small-img—popup {
+        display: flex;            
+        flex-direction: column;
+
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+
+        transform: translate(0, -50%) scale(1);
+
+        transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        visibility 0s linear 0s;
+      }
+
+
+      
+    .small-img-wrapper {
+        // height: 100%;
+
+        position: relative;
+        &::after{
+            content: '';
+            display: block;
+            padding-top: calc(210 / 200 * 100%);
+        }
+
+        img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            padding: 25.5px 20px 0 20px;
+        }
+
+    }
+    .small-img-info{
+        padding: 16px 20px 25.5px 20px ;
+    }
+    .small-img-title{
+        font-family: $font-myriad;
+        font-size: 16px;
+        line-height: 18px;
+        color: white;
+    }
+    .small-img-detail{
+        display: flex;
+        flex-direction: row;
+        font-family: $font-myriad;
+        font-size: 16px;
+        gap: 12px;
+        // line-height: 18px;
+      .small-img-detail-now-price{
+        color: white;
+      }
+      .small-img-detail-pre-price{
+        color: rgb(236 226 226 / 35%);
+        text-decoration: line-through;
+        text-decoration-thickness: 2px;
+      }
+    }
+
+    .small-img-url_text{
+        font-family: $font-myriad;
+        font-size: 16px;
+        line-height: 110%;
+        color: white;
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+    }
+}

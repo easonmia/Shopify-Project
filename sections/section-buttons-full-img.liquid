@@ -1,0 +1,398 @@
+{{ "section-buttons-full-img.autostyle.css" | asset_url | stylesheet_tag }}
+
+{% liquid
+	assign full_image = section.settings.full_image
+	assign header_info_button = section.settings.header_info_button
+    assign header_info_title = section.settings.header_info_title
+    assign header_info_detail = section.settings.header_info_detail
+	assign footer_info_button = section.settings.footer_info_button
+    assign footer_info_button_text = section.settings.footer_info_button_text
+    assign footer_info_button_url = section.settings.footer_info_button_url
+    assign footer_info_button_target = section.settings.footer_info_button_target
+
+    assign blocks = section.blocks
+%}
+
+
+
+<section>
+	<div class="section-buttons-full-img-container">
+		{% if full_image != blank  %}
+		<div class="full-img">
+			{% render 'image', image: section.settings.full_image %}
+			<div class="full-img-info">
+				
+				{% if header_info_title != blank  %}
+				<div class="header-info-title">
+					{{ header_info_title }}
+				</div>
+				{% endif %}
+
+                {% if header_info_button != blank  %}
+                    <div class="header-info-button" >
+                        {{ header_info_button }}
+                    </div>
+                {% endif %}
+                
+
+				{% if header_info_detail != blank  %}
+				<div class="header-info-detail">
+					{{ header_info_detail}}
+				</div>
+				{% endif %}
+
+				
+			</div>
+			
+			 <!-- Footer Button with Link -->
+             {% if footer_info_button_text != blank %}
+                <div class="footer-info-button">
+                  {% if footer_info_button_url != blank %}
+                    <a href="{{ footer_info_button_url }}" 
+                       target="{{ footer_info_button_target }}"
+                       class="footer-button-link">
+                      {{ footer_info_button_text }}
+                    </a>
+                  {% else %}
+                    <span class="footer-button-text">
+                      {{ footer_info_button_text }}
+                    </span>
+                  {% endif %}
+                </div>
+                {% endif %}
+
+			
+			{% for block in blocks %}
+			<div class="full-img-buttons" style="top: {{ block.settings.button_top }}%; left: {{ block.settings.button_left }}%;" data-button-index="{{ forloop.index0 }}" >
+				<div class="full-img-button">
+					<div class="button-circle js-toggle-btn">
+						
+						<div class="button-circle-solid">
+							
+						</div>
+						<div class="button-circle-img btn-default">
+						</div>
+				
+					
+
+						<div class="small-img—popup">
+							{% if block.settings.small_img != blank %}
+							<div class="small-img-wrapper">
+								{% render 'image', image: block.settings.small_img %}
+							</div>
+							{% endif %}
+							
+							<div class="small-img-info">
+								{% if block.settings.small_img_title != blank %}
+								<div class="small-img-title">
+									{{ block.settings.small_img_title }}
+								</div>
+								{% endif %}
+									
+								<div class="small-img-detail">
+		
+									{% if block.settings.small_img_detail_now_price != blank %}
+									<div class="small-img-detail-now-price">
+										{{ block.settings.small_img_detail_now_price }}
+									</div>
+									{% endif %}
+
+									{% if block.settings.small_img_detail_pre_price != blank %}
+									<div class="small-img-detail-pre-price">
+										{{ block.settings.small_img_detail_pre_price }}
+									</div>
+									{% endif %}
+								</div>
+								
+							{% if block.settings.small_img_url_text != blank %}	
+								{% comment %} {% if block.settings.small_img_url != blank %} {% endcomment %}
+								<a href="{{ block.settings.small_img_url }}" class="small-img-url">
+									
+										<div class="small-img-url_text">
+											{{  block.settings.small_img_url_text }}
+										</div>
+
+								</a>
+								{% comment %} {% endif %} {% endcomment %}
+							{% endif %}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			{% endfor %}
+
+		</div>
+		{% endif %}
+	</div>
+</section>
+
+{% comment %} <script>
+(function() {
+    function initButtonPopups() {
+        const buttons = document.querySelectorAll('.full-img-buttons');
+        
+        buttons.forEach(function(button) {
+            const buttonElement = button.querySelector('.full-img-button');
+            const popup = button.querySelector('.full-small-img');
+            
+            if (!buttonElement || !popup) return;
+            
+            function adjustPopupPosition() {
+                // 先显示popup以获取其尺寸
+                popup.style.visibility = 'visible';
+                popup.style.opacity = '1';
+                popup.style.pointerEvents = 'auto';
+                
+                const buttonRect = buttonElement.getBoundingClientRect();
+                const popupRect = popup.getBoundingClientRect();
+                const viewportWidth = window.innerWidth;
+                const viewportHeight = window.innerHeight;
+                const padding = 20;
+                
+                // 重置位置
+                popup.style.left = '';
+                popup.style.right = '';
+                popup.style.top = '';
+                popup.style.bottom = '';
+                popup.style.transform = '';
+                
+                const popupWidth = popupRect.width;
+                const popupHeight = popupRect.height;
+                const buttonCenterX = buttonRect.left + buttonRect.width / 2;
+                const buttonCenterY = buttonRect.top + buttonRect.height / 2;
+                
+                // 决定水平位置：优先右侧，空间不足则左侧
+                let horizontalPosition = 'right';
+                if (buttonRect.right + popupWidth + padding > viewportWidth - padding) {
+                    if (buttonRect.left - popupWidth - padding >= padding) {
+                        horizontalPosition = 'left';
+                    } else {
+                        // 两侧空间都不足，选择空间更大的一侧
+                        const rightSpace = viewportWidth - buttonRect.right - padding;
+                        const leftSpace = buttonRect.left - padding;
+                        horizontalPosition = rightSpace > leftSpace ? 'right' : 'left';
+                    }
+                }
+                
+                // 决定垂直位置：优先居中，空间不足则调整
+                let verticalPosition = 'center';
+                let topOffset = 0;
+                
+                if (buttonCenterY - popupHeight / 2 < padding) {
+                    // 顶部空间不足
+                    verticalPosition = 'top';
+                    topOffset = padding - buttonRect.top;
+                } else if (buttonCenterY + popupHeight / 2 > viewportHeight - padding) {
+                    // 底部空间不足
+                    verticalPosition = 'bottom';
+                    topOffset = viewportHeight - padding - popupHeight - buttonRect.top;
+                } else {
+                    // 可以居中
+                    topOffset = buttonCenterY - buttonRect.top - popupHeight / 2;
+                }
+                
+                // 应用水平位置
+                if (horizontalPosition === 'left') {
+                    popup.style.right = (viewportWidth - buttonRect.left + padding) + 'px';
+                    popup.style.left = 'auto';
+                } else {
+                    popup.style.left = (buttonRect.width / 2 + padding) + 'px';
+                    popup.style.right = 'auto';
+                }
+                
+                // 应用垂直位置
+                popup.style.top = topOffset + 'px';
+                if (verticalPosition === 'center') {
+                    popup.style.transform = 'translateY(0)';
+                } else {
+                    popup.style.transform = 'translateY(0)';
+                }
+            }
+            
+            // 鼠标进入时调整位置
+            buttonElement.addEventListener('mouseenter', function() {
+                requestAnimationFrame(function() {
+                    adjustPopupPosition();
+                });
+            });
+            
+            // 鼠标离开时隐藏
+            buttonElement.addEventListener('mouseleave', function() {
+                popup.style.visibility = 'hidden';
+                popup.style.opacity = '0';
+                popup.style.pointerEvents = 'none';
+            });
+            
+            // 窗口大小改变时重新调整（仅在显示时）
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                if (popup.style.opacity === '1') {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(function() {
+                        adjustPopupPosition();
+                    }, 100);
+                }
+            });
+        });
+    }
+    
+    // 页面加载完成后初始化
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initButtonPopups);
+    } else {
+        initButtonPopups();
+    }
+})();
+</script> {% endcomment %}
+
+<script>
+document.addEventListener('click', (e) => {
+  const clickedBtn = e.target.closest('.js-toggle-btn');      // 是否点在圆点(或圆点内部)
+  const clickedPopup = e.target.closest('.small-img—popup');   // 是否点在弹窗(或弹窗内部)
+
+  // 情况 A：点在弹窗内部 -> 什么都不做（允许点击图片/文字/链接）
+  if (clickedPopup) return;
+
+  // 情况 B：点在某个圆点上
+  if (clickedBtn) {
+    // 关闭其他圆点的弹窗
+    document.querySelectorAll('.js-toggle-btn.is-active').forEach((el) => {
+      if (el !== clickedBtn) el.classList.remove('is-active');
+    });
+
+    // 只切换当前圆点（再点一次才关闭）
+    clickedBtn.classList.toggle('is-active');
+    return;
+  }
+
+  // 情况 C：点在页面其它任何地方 -> 关闭所有弹窗
+  document.querySelectorAll('.js-toggle-btn.is-active').forEach((el) => {
+    el.classList.remove('is-active');
+  });
+});
+
+
+
+</script>
+
+{% schema %}
+	{
+		"name": "Buttons Full Img",
+		"class": "shopify-section-buttons-full-img",
+		"settings": [
+			{
+				"type": "image_picker",
+				"id": "full_image",
+				"label": "Full Image"
+			},
+			{
+				"type": "text",
+				"id": "header_info_button",
+				"label": "Header Info Button"
+			},
+            {
+                "type": "url",
+                "id": "header_info_button_url",
+                "label": "Header Info Button Url"
+            },
+			{
+				"type": "text",
+				"id": "header_info_title",
+				"label": "Header Info Title"
+			},
+			{
+				"type": "textarea",
+				"id": "header_info_detail",
+				"label": "Header Info Detail"
+			},
+			{
+                "type": "text",
+                "id": "footer_info_button_text",
+                "label": "Footer Info Button Text",
+                "default": "Learn More"
+            },
+            {
+                "type": "url",
+                "id": "footer_info_button_url",
+                "label": "Footer Info Button Link",
+                "info": "Optional: leave empty to show as text only"
+            },
+            {
+                "type": "select",
+                "id": "footer_info_button_target",
+                "label": "Footer Button Link Target",
+                "options": [
+                    { "value": "_self", "label": "Same Window" },
+                    { "value": "_blank", "label": "New Window" }
+                ],
+                "default": "_self"
+            }
+
+		],
+		"max_blocks": 8,
+		"blocks": [
+			{
+                "type": "button",
+                "name":"Button",
+                "settings": [
+					{
+						"type": "range",
+						"id": "button_top",
+						"label": "Button Top Position (%)",
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"default": 50,
+						"unit": "%"
+					},
+					{
+						"type": "range",
+						"id": "button_left",
+						"label": "Button Left Position (%)",
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"default": 50,
+						"unit": "%"
+					},
+					{
+						"type": "image_picker",
+						"id": "small_img",
+						"label": "Small Img"
+					},
+                    {
+                        "type": "text",
+                        "id": "small_img_title",
+                        "label": "Small Img Title"
+                    },
+					{
+                        "type": "text",
+                        "id": "small_img_detail_now_price",
+                        "label": "Small Img Detail Now Price"
+                    },
+					{
+                        "type": "text",
+                        "id": "small_img_detail_pre_price",
+                        "label": "Small Img Detail Pre Price"
+                    },
+                    {
+                        "type": "url",
+                        "id": "small_img_url",
+                        "label": "Small Img Url"
+                    },
+					{
+                        "type": "text",
+                        "id": "small_img_url_text",
+                        "label": "Small Img Url Text"
+                    }
+                ]
+            }
+		],
+		"presets": [
+			{
+				"name": "Buttons Full Img"
+			}
+		]
+	}
+{% endschema %}

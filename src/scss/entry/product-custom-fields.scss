@@ -1,0 +1,29 @@
+@import '../colours.scss';
+@import '../font.scss';
+
+.product-custom-field {
+  display: flex;
+  flex-direction: column; /* label 在上，input 在下 */
+  gap: 4px;
+  margin-bottom: 1rem;
+}
+
+.product-custom-field label {
+  font-family: $font-myriad;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.product-custom-field input[type='text'] {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  font-size: 0.9rem;
+}
+
+.product-custom-field input[type='text']::placeholder {
+  color: rgba(0, 0, 0, 0.4); /* 半透明灰色 */
+}
+
+

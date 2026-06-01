@@ -1,0 +1,320 @@
+@import '../colours.scss';
+@import '../font.scss';
+
+
+// grid 系列不熟练版本      
+//     .section-eight-asymmetric-card-container{
+//         background-color: #F6F4F1;
+//         // height: 1043px;
+//         display: flex;
+//         flex-direction: column;
+//         padding: 70px 51px 95px 50px;
+//         gap: 40px;
+
+//         @media (max-width: 768px ) {
+//             padding: 36px 16px 40px 16px;            
+//             gap: 36px;
+//         }
+   
+
+//     .header-info-title{
+//         font-size: 30px;
+//         line-height: 40px;
+//         font-family: $font-myriad;
+//         @media (max-width: 768px ) {
+//             font-size: 26px;
+//             line-height: 32px; 
+//         }
+//     }
+    
+//     .section-eight-asymmetric-card-image-container{
+      
+//         gap: 9px;
+
+//         @media (max-width: 768px ) {
+//            flex-direction: column;
+//            gap: 22px;        
+//         }
+
+//         .section-eight-asymmetric-card-image-big-item{
+//             height: inherit;
+//             display: flex;
+//             flex-direction: column;
+//             grid-column: span 2;
+//             grid-row: span 2;
+//             font-size: 20px;
+//             line-height: 32px;
+//             font-family: $font-myriad;
+
+//             @media (max-width: 768px ) {
+//                 width: 100%;      
+//              }
+//         }
+
+//         .section-eight-asymmetric-card-image-big-pikcer {
+//             height: 100%;
+
+//             position: relative;
+//             &::after{
+//                 content: '';
+//                 display: block;
+//                 padding-top: 140.930521%;
+//             }
+
+//             img {
+//                 position: absolute;
+//                 top: 0;
+//                 left: 0;
+//                 width: 100%;
+//                 height: 100%;
+//                 object-fit: cover;
+//             }
+
+//             @media (max-width: 768px ) {
+//                 &::after{
+//                     padding-top: calc(262 / 343 * 100%);
+//                 }
+//             }
+//         }
+
+//         .section-eight-asymmetric-card-image-items{
+//             display: grid;
+//             grid-template-columns: repeat(6, 1fr);
+//             gap: 10px;
+
+//             @media (max-width: 768px ) {
+//                 width: 100%;      
+//              }
+//         }
+
+//         .section-eight-asymmetric-card-image-item{
+//             grid-column: span 1;
+//             position: relative;
+//             font-size: 20px;
+//             line-height: 32px;
+//             font-family: $font-myriad;
+          
+//             @media (max-width: 768px ) {
+//                 width: calc(50% - 5px);      
+//              }
+
+//             .section-eight-asymmetric-card-image-pikcer {
+//                 position: relative;
+//                 &::after{
+//                     content: '';
+//                     display: block;
+//                     padding-top: calc(325 / 242 * 100%);
+//                 }
+    
+//                 img {
+//                     position: absolute;
+//                     top: 0;
+//                     left: 0;
+//                     width: 100%;
+//                     height: 100%;
+//                     object-fit: cover;
+//                 }
+//             }
+//         }
+//         .section-eight-asymmetric-card-image-item.is-wide{
+//             grid-column: span 2;
+//         }
+//           .section-eight-asymmetric-card-image-item.is-wide
+//           .section-eight-asymmetric-card-image-pikcer::after{
+          
+//             padding-top: calc(325 / 493 * 100%);
+//           }
+//     }
+   
+// }
+    // 此特殊flex定义的要点 items - relative 并且定义设置特殊item &:nth-of-type(1)-大图 (4)宽图，大图占2行在最左边因此absolute。items给padding-left，腾出左边位置给大图
+.section-eight-asymmetric-card-container{
+    background-color: #F6F4F1;
+    // height: 1043px;
+    display: flex;
+    flex-direction: column;
+    padding: 70px 51px 95px 50px;
+    gap: 40px;
+
+    @media (max-width: 768px ) {
+        padding-top: 40px ;            
+    }
+
+
+.header-info-title{
+    font-size: 30px;
+    line-height: 40px;
+    font-family: $font-myriad;
+    @media (max-width: 768px ) {
+        display: flex;
+        font-size: 26px;
+        line-height: 32px; 
+        justify-content: center;
+        align-items: center;
+    }
+}
+
+.section-eight-asymmetric-card-image-container{
+    display: flex;
+    flex-direction: row;
+    gap: 9px;
+
+    @media (max-width: 768px) {
+       gap: 5px;      
+       display: flex;
+       flex-wrap: wrap;  
+    }
+
+    // .section-eight-asymmetric-card-image-big-item{
+    //     width: calc(2 / 6 * 100% - 10px * 4 / 6);
+    //     height: inherit;
+    //     display: flex;
+    //     flex-direction: column;
+    //     font-size: 20px;
+    //     line-height: 32px;
+    //     font-family: $font-myriad;
+    //     @media (max-width: 768px) {
+    //         width: calc(50% - 2.5px);   
+    //         height: fit-content;  
+    //         font-size: 18px;
+    //         line-height: 24px;
+    //         font-family: $font-myriad; 
+    //     }
+    //}
+
+    // .section-eight-asymmetric-card-image-big-pikcer {
+    //     height: 100%;
+
+    //     position: relative;
+    //     &::after{
+    //         content: '';
+    //         display: block;
+    //         padding-top: calc(709 / 493 * 100%);
+    //     }
+
+    //     img {
+    //         position: absolute;
+    //         top: 0;
+    //         left: 0;
+    //         width: 100%;
+    //         height: 100%;
+    //         object-fit: cover;
+    //     }
+
+    //     @media (max-width: 768px ) {
+    //         .section-eight-asymmetric-card-image-big-pikce::after{
+    //             padding-top:  100%;
+    //         }
+    //     }                                                                                                                                                                                                                                                                                                                  
+//     // }
+
+
+    .section-eight-asymmetric-card-image-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        width: 100%;
+        align-items: stretch;
+        padding-left: calc((100% / 6 - 10px * 5 / 6) * 2 + 10px);
+        position: relative;
+        // width: calc(68% - 4.5px);
+
+        @media (max-width: 768px )  {
+            // width: 100%;    
+            padding-left: 0;
+        }
+    }
+
+    .section-eight-asymmetric-card-image-item{
+        position: relative;
+        font-size: 20px;
+        line-height: 32px;
+        font-family: $font-myriad;
+        // width: calc(1 / 4 * 100% - 10px * 3 / 4);
+        width: calc(100% / 4 - 10px * 3 / 4);
+
+
+        &:nth-of-type(1) {
+            // border: 1px solid red;
+            width: calc((100% / 6 - 10px * 5 / 6) * 2);
+            position: absolute;
+            top: 0;
+            left: 0;
+            &:after {
+                padding-top: 143.813%;
+            }
+            @media (max-width: 768px) {
+                position: relative;
+                top: unset;
+                left: unset;
+                width: calc(50% - 5px);
+            }
+        }
+        &:nth-of-type(4) {
+            // border: 1px solid blue;
+            width: calc((100% / 4 - 10px * 3 / 4) * 2);
+            &:after {
+                padding-top: 67.148%;
+            }
+            @media (max-width: 768px) {
+                width: calc(50% - 5px);
+            }
+
+
+            .section-eight-asymmetric-card-image-pikcer {
+                &:after {
+                    padding-top: 74.46153846%;
+
+                    @media (max-width: 768px) {
+                        padding-top: 100%;
+                    }
+                }
+            }
+
+        }
+      
+        @media (max-width: 768px ) {
+            width: calc(50% - 5px);      
+         }
+
+        .section-eight-asymmetric-card-image-pikcer {
+            position: relative;
+            &::after{
+                content: '';
+                display: block;
+                padding-top: calc(325 / 242 * 100%);
+                @media (max-width: 768px ) {
+                    // width: calc(50% - 5px);    
+                    padding-top: 100%;  
+                 }
+            }
+
+            img {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+          
+        }
+    }
+    // .section-eight-asymmetric-card-image-item.is-wide{
+    //     width: calc(2 / 4 * 100% - 10px * 3 / 4) ;
+    //     @media (max-width: 768px ) {
+    //         width: calc(50% - 5px);   
+    //      }
+    // }
+}
+    //   .section-eight-asymmetric-card-image-item.is-wide
+    //   .section-eight-asymmetric-card-image-pikcer::after{
+      
+    //     padding-top: calc(325 / 493 * 100%);
+    //     @media (max-width: 768px ) {  
+    //         padding-top: 100%;  
+    //      }
+    //   }
+}
+

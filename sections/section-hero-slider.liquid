@@ -1,0 +1,721 @@
+{{ 'section-hero-slider.css' | asset_url | stylesheet_tag }}
+
+<div class="hero-slider-section" data-section-id="{{ section.id }}">
+  <!-- 固定顶部栏 - 透明 + 搜索链接 -->
+  <header class="sticky-header" id="stickyHeader">
+    <div class="header-container">
+      <div class="header-left">
+        <button class="menu-btn" aria-label="Menu">MENU</button>
+        <button class="search-trigger" id="searchTrigger" aria-label="Search">SEARCH</button>
+      </div>
+
+      <div class="header-center">
+        <a href="/" class="brand-logo">house-of-ch</a>
+      </div>
+
+      <div class="header-right">
+        <a href="/account/login" class="header-link">SIGN IN</a>
+        <a href="/pages/wishlist" class="header-link">WISHLIST</a>
+        <a href="/cart" class="header-link cart-link">BAG (<span class="cart-count">0</span>)</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 搜索弹窗（初始隐藏） -->
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <form action="/search" method="get" class="popup-search-form" role="search">
+        <input 
+          type="text" 
+          name="q" 
+          placeholder="Search our styles" 
+          class="popup-search-input"
+          autocomplete="off"
+          aria-label="Search our styles"
+        >
+        <button type="submit" class="popup-search-submit" aria-label="Submit search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.5 15.5L19 19M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 全屏 Swiper 轮播（仅图片轮播） -->
+  <div class="fullscreen-swiper swiper" id="heroSwiper">
+    <div class="swiper-wrapper">
+      {% for block in section.blocks %}
+        {% if block.type == 'slide' %}
+          <div class="swiper-slide" {{ block.shopify_attributes }}>
+            <div class="slide-bg">
+              {% if block.settings.image != blank %}
+                <img 
+                  src="{{ block.settings.image | img_url: 'master' }}" 
+                  alt="Slide {{ forloop.index }}"
+                  loading="lazy"
+                  class="slide-img"
+                >
+              {% else %}
+                <div class="placeholder-img">{{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- 分页器 & 导航箭头 -->
+    <div class="swiper-pagination"></div>
+    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next"></div>
+  </div>
+
+  <!-- 固定文字层（不随轮播变化） -->
+  <div class="hero-text-layer">
+    <div class="hero-text-content">
+      <h2 class="hero-title">{{ section.settings.hero_title | default: 'DESIGNED IN LONDON' }}</h2>
+      <p class="hero-subtitle">{{ section.settings.hero_subtitle | default: 'The final chapter of our Spring Fairytale' }}</p>
+      {% if section.settings.hero_button_text != blank and section.settings.hero_button_link != blank %}
+        <a href="{{ section.settings.hero_button_link }}" class="hero-btn">{{ section.settings.hero_button_text }}</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 产品展示区域 -->
+  <div class="product-showcase" id="productShowcase">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">THE FINAL CHAPTER</h2>
+        <p class="section-subtitle">Discover the prettiest details, soft seasonal shades</p>
+      </div>
+      <div class="product-grid">
+        {% for i in (1..5) %}
+          <div class="product-card">
+            <div class="product-image">
+              {{ 'product-' | append: i | placeholder_svg_tag: 'placeholder-svg' }}
+            </div>
+            <div class="product-info">
+              <h3 class="product-title">White Rose Print Cotton Midi Sundress</h3>
+              <div class="product-price">GBP 199.00</div>
+              <div class="product-badge">NATURAL FIBRE</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="shop-all-wrapper">
+        <a href="/collections/all" class="shop-all-btn">Shop The Full Collection →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "全屏轮播 + 透明搜索栏",
+  "settings": [
+    {
+      "type": "range",
+      "id": "AutoplaySpeed",
+      "label": "Autoplay Speed (ms)",
+      "min": 2000,
+      "max": 8000,
+      "step": 500,
+      "default": 4000
+    },
+    {
+      "type": "checkbox",
+      "id": "AutoplayEnable",
+      "label": "Autoplay Enable",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "LoopEnable",
+      "label": "Loop Enable",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "HeroTitle",
+      "label": "Hero Title",
+      "default": "DESIGNED IN LONDON"
+    },
+    {
+      "type": "text",
+      "id": "HeroSubtitle",
+      "label": "Hero Subtitle",
+      "default": "The final chapter of our Spring Fairytale"
+    },
+    {
+      "type": "text",
+      "id": "HeroButtonText",
+      "label": "Hero Button Text",
+      "default": "DISCOVER NOW"
+    },
+    {
+      "type": "url",
+      "id": "HeroButtonLink",
+      "label": "Hero Button Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "limit": 10,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "Image",
+          "label": "Background Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "全屏轮播 + 透明搜索栏",
+      "blocks": [
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+/* 重置与基础 */
+.hero-slider-section {
+  position: relative;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* 固定顶部栏 - 初始透明 */
+.sticky-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1050;
+  background: transparent;
+  transition: background-color 0.3s ease;
+  padding: 1rem 2rem;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* 滚动后玫红色背景（使用客户指定的颜色 #F7A7FAF0，转rgba） */
+.sticky-header.scrolled {
+  background-color: rgba(247, 167, 250, 0.94); /* #F7A7FAF0 */
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+/* 所有链接和文字初始为白色，滚动后仍保持白色（背景变玫红） */
+.sticky-header .menu-btn,
+.sticky-header .search-trigger,
+.sticky-header .brand-logo,
+.sticky-header .header-link {
+  color: #fff;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.sticky-header .menu-btn:hover,
+.sticky-header .search-trigger:hover,
+.sticky-header .header-link:hover {
+  opacity: 0.8;
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  gap: 2rem;
+}
+
+.header-left {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  flex: 1;
+}
+
+.menu-btn,
+.search-trigger {
+  background: none;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  text-transform: uppercase;
+  padding: 0;
+}
+
+.header-center {
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  justify-content: flex-end;
+  flex: 1;
+}
+
+.header-link {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.cart-link {
+  white-space: nowrap;
+}
+
+/* 搜索弹窗遮罩 */
+.search-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 1100;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 100px;
+}
+
+.search-overlay.active {
+  display: flex;
+}
+
+.search-modal {
+  background: #fff;
+  width: 90%;
+  max-width: 600px;
+  border-radius: 0;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  padding: 1.5rem;
+}
+
+.popup-search-form {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+  width: 100%;
+}
+
+.popup-search-input {
+  flex: 1;
+  border: none;
+  padding: 0.8rem 0;
+  font-size: 1rem;
+  outline: none;
+  font-family: inherit;
+}
+
+.popup-search-input::placeholder {
+  color: #aaa;
+  font-weight: 300;
+}
+
+.popup-search-submit {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  color: #333;
+  display: flex;
+  align-items: center;
+}
+
+.popup-search-submit svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 全屏 Swiper 轮播 */
+.fullscreen-swiper {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.swiper-slide {
+  position: relative;
+  overflow: hidden;
+}
+
+.slide-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.placeholder-img {
+  width: 100%;
+  height: 100%;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder-svg {
+  width: 80%;
+  height: 80%;
+  color: #ccc;
+}
+
+/* 固定文字层 */
+.hero-text-layer {
+  position: absolute;
+  bottom: 15%;
+  left: 10%;
+  right: 10%;
+  z-index: 20;
+  pointer-events: none;
+  max-width: 600px;
+}
+
+.hero-text-content {
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  pointer-events: auto;
+}
+
+.hero-title {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 400;
+  letter-spacing: 2px;
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  margin-bottom: 1.5rem;
+  opacity: 0.9;
+}
+
+.hero-btn {
+  display: inline-block;
+  background: transparent;
+  border: 1px solid #fff;
+  padding: 0.8rem 2rem;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+  pointer-events: auto;
+  backdrop-filter: blur(4px);
+}
+
+.hero-btn:hover {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+
+/* Swiper 导航 */
+.swiper-pagination-bullet {
+  background: #fff;
+  opacity: 0.6;
+}
+
+.swiper-pagination-bullet-active {
+  background: #ff3e6c;
+  opacity: 1;
+}
+
+.swiper-button-prev,
+.swiper-button-next {
+  color: #fff;
+  background: rgba(0,0,0,0.2);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.swiper-button-prev:hover,
+.swiper-button-next:hover {
+  background: rgba(0,0,0,0.4);
+}
+
+.swiper-button-prev:after,
+.swiper-button-next:after {
+  font-size: 20px;
+}
+
+/* 产品展示区域 */
+.product-showcase {
+  padding: 5rem 0;
+  background: #fff;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.section-title {
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 2px;
+  margin: 0 0 0.5rem;
+  color: #1a1a1a;
+}
+
+.section-subtitle {
+  font-size: 1rem;
+  color: #666;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.product-card {
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+}
+
+.product-image {
+  margin-bottom: 1rem;
+  background: #f9f9f9;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+}
+
+.product-image .placeholder-svg {
+  width: 100%;
+  height: 100%;
+  color: #ddd;
+}
+
+.product-title {
+  font-size: 0.9rem;
+  font-weight: 400;
+  margin: 0.5rem 0;
+  color: #333;
+}
+
+.product-price {
+  font-weight: 500;
+  color: #111;
+  margin: 0.25rem 0;
+}
+
+.product-badge {
+  font-size: 0.7rem;
+  color: #888;
+  letter-spacing: 1px;
+}
+
+.shop-all-wrapper {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.shop-all-btn {
+  display: inline-block;
+  background: #1a1a1a;
+  color: #fff;
+  padding: 0.9rem 2.5rem;
+  text-decoration: none;
+  font-weight: 500;
+  letter-spacing: 1px;
+  transition: background 0.2s;
+}
+
+.shop-all-btn:hover {
+  background: #ff3e6c;
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .sticky-header {
+    padding: 0.8rem 1rem;
+  }
+  .header-container {
+    gap: 1rem;
+  }
+  .header-left {
+    gap: 1rem;
+  }
+  .header-right {
+    gap: 0.8rem;
+  }
+  .header-link {
+    font-size: 0.7rem;
+  }
+  .brand-logo {
+    font-size: 0.9rem;
+  }
+  .hero-text-layer {
+    bottom: 10%;
+    left: 5%;
+    right: 5%;
+  }
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .swiper-button-prev,
+  .swiper-button-next {
+    width: 32px;
+    height: 32px;
+  }
+  .swiper-button-prev:after,
+  .swiper-button-next:after {
+    font-size: 16px;
+  }
+  .search-modal {
+    width: 95%;
+    padding: 1rem;
+  }
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" rel="stylesheet">
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 初始化 Swiper 轮播
+  const swiperElement = document.getElementById('heroSwiper');
+  if (swiperElement) {
+    const autoplayEnable = {{ section.settings.AutoplayEnable | default: true | json }};
+    const autoplaySpeed = {{ section.settings.AutoplaySpeed | default: 4000 | json }};
+    const loopEnable = {{ section.settings.LoopEnable | default: true | json }};
+    
+    new Swiper(swiperElement, {
+      loop: loopEnable,
+      autoplay: autoplayEnable ? {
+        delay: autoplaySpeed,
+        disableOnInteraction: false,
+      } : false,
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true,
+      },
+      navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev',
+      },
+      effect: 'slide',
+      speed: 800,
+      spaceBetween: 0,
+    });
+  }
+
+  // 滚动时顶部栏变色逻辑
+  const header = document.getElementById('stickyHeader');
+  if (header) {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    };
+    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+  }
+
+  // 搜索弹窗逻辑
+  const searchTrigger = document.getElementById('searchTrigger');
+  const searchOverlay = document.getElementById('searchOverlay');
+  
+  if (searchTrigger && searchOverlay) {
+    searchTrigger.addEventListener('click', function(e) {
+      e.preventDefault();
+      searchOverlay.classList.add('active');
+      // 自动聚焦输入框
+      const input = searchOverlay.querySelector('.popup-search-input');
+      if (input) setTimeout(() => input.focus(), 100);
+    });
+    
+    // 点击遮罩关闭
+    searchOverlay.addEventListener('click', function(e) {
+      if (e.target === searchOverlay) {
+        searchOverlay.classList.remove('active');
+      }
+    });
+    
+    // ESC 键关闭
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && searchOverlay.classList.contains('active')) {
+        searchOverlay.classList.remove('active');
+      }
+    });
+  }
+
+  // 购物车数量演示
+  function updateCartCount() {
+    fetch('/cart.js')
+      .then(response => response.json())
+      .then(cart => {
+        const countElem = document.querySelector('.cart-count');
+        if (countElem) {
+          countElem.innerText = cart.item_count || 0;
+        }
+      })
+      .catch(e => console.log('Cart count update failed', e));
+  }
+  updateCartCount();
+  document.addEventListener('cart:updated', updateCartCount);
+});
+</script>

@@ -1,0 +1,283 @@
+@import '../colours.scss';
+@import '../font.scss';
+
+.eight-card-slide-container{
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    padding: 70px 0px 80px 50px;
+
+
+
+    .eight-card-slide-header-title{
+        font-family: $font-myriad;
+        // font-size: 30px;
+        // line-height: 40px;
+
+        font-size: 32px;
+        letter-spacing: 1px;
+        color: $colour-red-3E;
+        position: relative;
+      
+    }
+
+   
+    .eight-card-slide-header-buttons{
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+
+        .eight-card-slide-header-button{
+            height: 44px;
+            border: 0.5px solid gray ;
+            font-family: $font-myriad;
+            font-size: 16px ;
+            line-height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px 10px 20px;
+            background-color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            // 防止按钮被压缩，确保可以横向滚动
+            flex-shrink: 0;
+            border-radius: 15px;
+            color: $colour-red-3E;
+        }
+        .eight-card-slide-header-button.is-active {
+            background-color: $colour-red-3E;
+            color: #fff;
+          }
+
+        // ========== 移动端横向滚动 ==========
+        // 在手机屏幕尺寸下启用横向滚动
+        @media screen and (max-width: 749px) {
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch; // iOS平滑滚动
+            flex-wrap: nowrap; // 防止换行
+            
+            // 隐藏滚动条但保持可滚动功能
+            scrollbar-width: none; // Firefox
+            -ms-overflow-style: none; // IE/Edge
+            
+            &::-webkit-scrollbar {
+                display: none; // Chrome/Safari/Opera
+            }
+        }
+    }
+
+    // ========== 滑动容器样式 ==========
+    .eight-card-slide-items {
+        position: relative;
+        overflow: hidden;
+        // min-height: 550px;
+        display: flex;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        gap: 20px;
+        cursor: grab; // 拖拽光标
+        
+        // 隐藏默认滚动条
+        scrollbar-width: none; // Firefox
+        -ms-overflow-style: none; // IE/Edge
+        
+        &::-webkit-scrollbar {
+            display: none; // Chrome/Safari/Opera
+        }
+        
+        // 拖拽时样式
+        &:active {
+            cursor: grabbing;
+        }
+        
+        // 每个卡片项样式
+        .new-product-card {
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            width: 100%;
+            max-width: 260px;
+            aspect-ratio: 1 / 1 ;
+        
+            
+        }
+
+        .new-product-card-img{
+            width: 100%;
+            height: 100%;
+            position: relative;
+            img{
+                width: 100%;
+                height: 100%;
+                object-fit: cover; // 保持比例 + 填满
+            }
+        }
+
+
+        
+          /* 标签容器 */
+          .product-badges {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 3;
+          }
+          
+          /* 基础样式 */
+          .badge {
+            font-size: 11px;
+            padding: 5px 8px;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 2px;
+            letter-spacing: 0.5px;
+          }
+          
+          /* 不同颜色 */
+          .badge.sale {
+            background: #e53935;
+          }
+          
+          .badge.new {
+            background: #832d2dda;
+          }
+          
+          .badge.bogo {
+            background: #f9a825;
+          }
+          
+          .badge.online {
+            background: #8bc34a;
+          }
+          .badge.blind-box {
+            background: #8bc34a;
+          }
+          .badge.full-collection {
+            background: #8bc34a;
+          }
+          .badge.sold-out {
+            background: #8bc34a;
+          }
+          .badge.seasonal {
+            background: #8bc34a;
+          }
+          .badge.limited-editon {
+            background: #8bc34a;
+          }
+
+        .collection-group {
+            display: flex;
+            gap: 20px;
+          
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+          
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+          
+            transition: 
+              opacity 0.4s ease,
+              transform 0.4s ease;
+          }
+          
+          /* 当前激活 */
+          .collection-group.is-active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            position: relative;
+          }
+    }
+    /* 产品链接样式 */
+.new-product-card-img a {
+    display: block;
+    text-decoration: none;
+    width: 100%;
+    height: 100%;
+  }
+  
+  .new-product-card-img a img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.3s ease;
+  }
+  
+  .new-product-card-img a:hover img {
+    opacity: 0.9;
+  }
+  
+  .new-product-card-img-ifo a {
+    text-decoration: none;
+    color: inherit;
+    display: inline-block;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  
+  .new-product-card-img-ifo a:hover {
+    color: #666;
+  }
+
+  .product-price {
+    margin: 8px 0;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    .compare-price {
+      color: #888;
+      text-decoration: line-through;
+      font-size: 14px;
+    }
+    .sale-price, .regular-price {
+      font-weight: 600;
+      color: #b12704;
+      font-size: 16px;
+    }
+    .regular-price {
+      color: #111;
+    }
+  }
+ 
+    // ========== 进度条样式 ==========
+    .eight-card-slide-progress-container {
+        width: 100%;
+        padding: 10px 0;
+        display: flex;
+        justify-content: center;
+    }
+
+    .eight-card-slide-progress-bar {
+        width: 100%;
+        height: 4px;
+        background-color: rgba(0, 0, 0, 0.1);
+        border-radius: 2px;
+        position: relative;
+        overflow: hidden;
+        
+        // 响应式：移动端宽度
+        @media screen and (max-width: 749px) {
+            max-width: 90%; // 移动端占90%宽度
+            height: 3px;
+        }
+    }
+
+    .eight-card-slide-progress-fill {
+        height: 100%;
+        background-color: $colour-red-3E;
+        border-radius: 2px;
+        transition: width 0.2s ease; // 平滑过渡
+        width: 0%; // 初始宽度，由JavaScript控制
+    }
+}

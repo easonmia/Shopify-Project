@@ -1,0 +1,9 @@
+#################################################################
+# MMS Studio / MMS Horizon Base - Development                  ##
+#################################################################
+
+[environments.development]
+
+store = "uni-nails"
+password = "tohpee"
+theme = "184919195832"

@@ -1,0 +1,128 @@
+        // 每个卡片项样式
+        .new-product-card {
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            width: 100%;
+            max-width: 260px;
+            aspect-ratio: 1 / 1 ;
+        
+            
+        }
+
+        .new-product-card-img{
+            width: 100%;
+            height: 100%;
+            position: relative;
+            img{
+                width: 100%;
+                height: 100%;
+                object-fit: cover; // 保持比例 + 填满
+            }
+        }
+
+
+        
+          /* 标签容器 */
+          .product-badges {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 3;
+          }
+          
+          /* 基础样式 */
+          .badge {
+            font-size: 11px;
+            padding: 5px 8px;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 2px;
+            letter-spacing: 0.5px;
+          }
+          
+          /* 不同颜色 */
+          .badge.sale {
+            background: #e53935;
+          }
+          
+          .badge.new {
+            background: #832d2dda;
+          }
+          
+          .badge.bogo {
+            background: #f9a825;
+          }
+          
+          .badge.online {
+            background: #8bc34a;
+          }
+          .badge.blind-box {
+            background: #8bc34a;
+          }
+          .badge.full-collection {
+            background: #8bc34a;
+          }
+          .badge.sold-out {
+            background: #8bc34a;
+          }
+          .badge.seasonal {
+            background: #8bc34a;
+          }
+          .badge.limited-editon {
+            background: #8bc34a;
+          }
+
+    
+    /* 产品链接样式 */
+        .new-product-card-img a {
+            display: block;
+            text-decoration: none;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .new-product-card-img a img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s ease;
+        }
+        
+        .new-product-card-img a:hover img {
+            opacity: 0.9;
+        }
+        
+        .new-product-card-img-ifo a {
+            text-decoration: none;
+            color: inherit;
+            display: inline-block;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        .new-product-card-img-ifo a:hover {
+            color: #666;
+        }
+
+        .product-price {
+            margin: 8px 0;
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+            .compare-price {
+            color: #888;
+            text-decoration: line-through;
+            font-size: 14px;
+            }
+            .sale-price, .regular-price {
+            font-weight: 600;
+            color: #b12704;
+            font-size: 16px;
+            }
+            .regular-price {
+            color: #111;
+            }
+        }
