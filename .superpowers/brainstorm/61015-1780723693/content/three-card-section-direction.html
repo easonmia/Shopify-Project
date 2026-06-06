@@ -1,0 +1,88 @@
+<h2>Three Banner Title Upgrade</h2>
+<p class="subtitle">Reference direction: desktop keeps a polished three-column editorial layout; mobile becomes stacked image-over-copy cards.</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">Desktop Target</div>
+    <div class="mockup-body">
+      <div style="background:#fbf5ee;padding:32px 28px 36px;border-radius:6px;color:#4d4038;font-family:Georgia,serif;">
+        <div style="text-align:center;font-size:42px;line-height:1.05;margin-bottom:8px;">The Garden Muse Edit</div>
+        <div style="text-align:center;font-style:italic;font-size:16px;margin-bottom:26px;">Soft light, tender details, and nails made to glow.</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+          <div>
+            <div style="aspect-ratio:1122/1402;background:linear-gradient(135deg,#dcb88e,#7e5d42);"></div>
+            <div style="text-align:center;font-size:22px;margin-top:20px;">Garden Muse</div>
+            <div style="text-align:center;font-style:italic;font-size:13px;line-height:1.4;margin-top:8px;">A tender garden moment with soft lace.</div>
+            <div style="text-align:center;color:#b26960;text-decoration:underline;margin-top:18px;">Discover the Mood</div>
+          </div>
+          <div>
+            <div style="aspect-ratio:1122/1402;background:linear-gradient(135deg,#c79573,#efe1d3);"></div>
+            <div style="text-align:center;font-size:22px;margin-top:20px;">Nude Pink Glaze</div>
+            <div style="text-align:center;font-style:italic;font-size:13px;line-height:1.4;margin-top:8px;">A luminous nude-pink mirror finish.</div>
+            <div style="text-align:center;color:#b26960;text-decoration:underline;margin-top:18px;">See the Shine</div>
+          </div>
+          <div>
+            <div style="aspect-ratio:1122/1402;background:linear-gradient(135deg,#ead2bd,#f9efe2);"></div>
+            <div style="text-align:center;font-size:22px;margin-top:20px;">Handmade to Wear</div>
+            <div style="text-align:center;font-style:italic;font-size:13px;line-height:1.4;margin-top:8px;">Elegant press-on nails, ready to wear.</div>
+            <div style="text-align:center;color:#b26960;text-decoration:underline;margin-top:18px;">Shop the Set</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">Mobile Target</div>
+    <div class="mockup-body">
+      <div style="max-width:320px;margin:auto;background:#fbf5ee;padding:24px 18px 28px;color:#4d4038;font-family:Georgia,serif;">
+        <div style="text-align:center;font-size:30px;line-height:1.05;">The Garden Muse Edit</div>
+        <div style="text-align:center;font-style:italic;font-size:13px;margin:8px 0 20px;">Soft light, tender details, and nails made to glow.</div>
+        <div style="display:grid;gap:16px;">
+          <div style="border:1px solid #ead9ca;border-radius:4px;overflow:hidden;background:#fffaf5;">
+            <div style="aspect-ratio:343/250;background:linear-gradient(135deg,#dcb88e,#7e5d42);"></div>
+            <div style="text-align:center;padding:12px 16px 16px;">
+              <div style="font-size:22px;">Garden Muse</div>
+              <div style="font-size:13px;line-height:1.35;margin-top:6px;">A tender garden moment with soft lace.</div>
+              <div style="color:#b26960;text-decoration:underline;margin-top:12px;">Discover the Mood</div>
+            </div>
+          </div>
+          <div style="border:1px solid #ead9ca;border-radius:4px;overflow:hidden;background:#fffaf5;">
+            <div style="aspect-ratio:343/250;background:linear-gradient(135deg,#c79573,#efe1d3);"></div>
+            <div style="text-align:center;padding:12px 16px 16px;">
+              <div style="font-size:22px;">Nude Pink Glaze</div>
+              <div style="font-size:13px;line-height:1.35;margin-top:6px;">A luminous nude-pink mirror finish.</div>
+              <div style="color:#b26960;text-decoration:underline;margin-top:12px;">See the Shine</div>
+            </div>
+          </div>
+          <div style="border:1px solid #ead9ca;border-radius:4px;overflow:hidden;background:#fffaf5;">
+            <div style="aspect-ratio:343/250;background:linear-gradient(135deg,#ead2bd,#f9efe2);"></div>
+            <div style="text-align:center;padding:12px 16px 16px;">
+              <div style="font-size:22px;">Handmade to Wear</div>
+              <div style="font-size:13px;line-height:1.35;margin-top:6px;">Elegant press-on nails, ready to wear.</div>
+              <div style="color:#b26960;text-decoration:underline;margin-top:12px;">Shop the Set</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>Implementation Approach</h3>
+<div class="options">
+  <div class="option" data-choice="enhance-existing" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Enhance existing section</h3>
+      <p>Recommended. Keep <code>section-three-banner-title</code>, keep existing block content fields, add a section subtitle and optional mobile image per card, then rewrite scoped SCSS to match the reference.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="new-section" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Create a new section</h3>
+      <p>Safer if the old section is already used elsewhere, but it adds another section to maintain and does not literally optimize the existing one.</p>
+    </div>
+  </div>
+</div>

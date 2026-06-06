@@ -13,7 +13,7 @@
         justify-content: center;
         align-self: center;
         flex-direction: column;
-        background-color: $colour-beige-ED;
+        background-color: $colour-beige-F9;
         width: 100%;
         padding: 0 50px 79px 50px;
 
@@ -30,13 +30,16 @@
         font-size: 30px;
         font-family: $font-myriad;
         line-height: 40px;
-        padding-top: 75px;
+        height: 100px;
+        align-items: center;
+        color: $colour-red-3E;
 
         @media (max-width: 768px) {
             // padding: 36px 113px 20px 16px;
             justify-content: left;
             line-height: 32px;
             padding-top: 0;
+            height: 30px;
 
         }
 
@@ -45,7 +48,7 @@
         display: flex;
         justify-content: center;
         gap: 10px;
-        
+        color: $colour-red-3E;
         // padding: 0 16px;
         
 
