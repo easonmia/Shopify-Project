@@ -1,0 +1,377 @@
+.shopify-section-arc-drag-media-carousel {
+  background: var(--admc-background);
+}
+
+.shopify-section-arc-drag-media-carousel .admc {
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--admc-border) 18%, transparent) 1px, transparent 1px), linear-gradient(180deg, color-mix(in srgb, var(--admc-border) 14%, transparent) 1px, transparent 1px), linear-gradient(180deg, rgba(255, 250, 243, 0.96), color-mix(in srgb, var(--admc-background) 90%, #f0d9cf 10%));
+  background-size: 44px 44px, 44px 44px, auto;
+  color: var(--admc-text);
+  padding: var(--admc-padding-top) clamp(16px, 4vw, 68px) var(--admc-padding-bottom);
+}
+
+.shopify-section-arc-drag-media-carousel .admc__inner {
+  width: min(100%, 1680px);
+  margin: 0 auto;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__header {
+  width: min(100%, 820px);
+  margin: 0 auto clamp(30px, 3.8vw, 58px);
+  text-align: center;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__heading {
+  margin: 0;
+  color: var(--admc-heading);
+  font-family: "Playfair Display", serif;
+  font-size: clamp(40px, 4.4vw, 74px);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__subheading {
+  width: min(100%, 640px);
+  margin: clamp(14px, 1.8vw, 24px) auto 0;
+  color: color-mix(in srgb, var(--admc-text) 82%, #ffffff 18%);
+  font-family: "myriad-pro", sans-serif;
+  font-size: clamp(15px, 1.12vw, 18px);
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__stage {
+  position: relative;
+  min-height: clamp(420px, 36vw, 610px);
+  overflow: hidden;
+  isolation: isolate;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__stage.is-dragging {
+  cursor: grabbing;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__arc {
+  position: absolute;
+  right: -8%;
+  left: -8%;
+  z-index: -1;
+  height: 46%;
+  border: 1px solid color-mix(in srgb, var(--admc-border) 76%, transparent);
+  border-right: 0;
+  border-left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__arc--top {
+  top: 4%;
+  border-bottom: 0;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__arc--bottom {
+  bottom: 0;
+  border-top: 0;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__track {
+  position: absolute;
+  inset: 0;
+  perspective: 1300px;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__item {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  z-index: var(--admc-z, 1);
+  width: clamp(310px, 32vw, 560px);
+  max-width: calc(100vw - 34px);
+  opacity: var(--admc-opacity, 0);
+  pointer-events: none;
+  filter: saturate(var(--admc-saturation, 1)) brightness(var(--admc-brightness, 1));
+  transform: translate(-50%, -50%) translate3d(var(--admc-x, 0), var(--admc-y, 0), 0) rotateY(var(--admc-rotate-y, 0deg)) rotate(var(--admc-rotate, 0deg)) scale(var(--admc-scale, 0.72));
+  transform-style: preserve-3d;
+  transition: opacity 380ms ease, filter 380ms ease, transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__stage.is-dragging .admc__item {
+  transition: none;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__item.is-visible {
+  pointer-events: auto;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__item.is-active {
+  filter: saturate(1) brightness(1);
+}
+
+.shopify-section-arc-drag-media-carousel .admc__media-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__media-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--admc-border);
+  border-radius: 6px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.6), rgba(196, 139, 126, 0.12)), var(--admc-card);
+  box-shadow: 0 24px 54px rgba(72, 43, 36, 0.14);
+}
+
+.shopify-section-arc-drag-media-carousel .admc__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/10;
+  overflow: hidden;
+  background: #f2e6dd;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(36, 26, 23, 0.04), rgba(36, 26, 23, 0.28)), linear-gradient(90deg, rgba(139, 47, 75, 0.14), transparent 32%, transparent 68%, rgba(139, 47, 75, 0.1));
+  pointer-events: none;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__media::after {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  z-index: 2;
+  border: 1px solid rgba(255, 250, 243, 0.56);
+  pointer-events: none;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__image,
+.shopify-section-arc-drag-media-carousel .admc__video,
+.shopify-section-arc-drag-media-carousel .admc__placeholder,
+.shopify-section-arc-drag-media-carousel .admc__placeholder svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__image,
+.shopify-section-arc-drag-media-carousel .admc__video {
+  object-fit: cover;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__video--external {
+  border: 0;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__placeholder {
+  color: var(--admc-accent);
+  opacity: 0.32;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__caption {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  z-index: 3;
+  color: #fffaf3;
+  text-align: center;
+  text-shadow: 0 2px 18px rgba(35, 24, 20, 0.42);
+}
+
+.shopify-section-arc-drag-media-carousel .admc__caption-title {
+  margin: 0;
+  font-family: "myriad-pro", sans-serif;
+  font-size: clamp(14px, 1.08vw, 18px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__caption-description {
+  width: min(100%, 420px);
+  margin: 6px auto 0;
+  font-family: "myriad-pro", sans-serif;
+  font-size: clamp(12px, 0.9vw, 14px);
+  font-weight: 400;
+  line-height: 1.45;
+  opacity: 0.88;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__item:not(.is-active) .admc__caption-description {
+  display: none;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(10px, 1vw, 18px);
+}
+
+.shopify-section-arc-drag-media-carousel .admc__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--admc-accent) 54%, #ffffff 46%);
+  border-radius: 50%;
+  background: rgba(255, 250, 243, 0.78);
+  color: var(--admc-accent);
+  box-shadow: 0 12px 30px rgba(72, 43, 36, 0.1);
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__arrow svg {
+  width: 22px;
+  height: 22px;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__arrow:hover,
+.shopify-section-arc-drag-media-carousel .admc__arrow:focus-visible {
+  background: var(--admc-accent);
+  color: #fffaf3;
+  box-shadow: 0 16px 34px rgba(139, 47, 75, 0.16);
+  transform: translateY(-2px);
+}
+
+.shopify-section-arc-drag-media-carousel .admc__cta-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(26px, 3vw, 44px);
+}
+
+.shopify-section-arc-drag-media-carousel .admc__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 34px;
+  border: 1px solid color-mix(in srgb, var(--admc-accent) 72%, #ffffff 28%);
+  border-radius: 999px;
+  background: rgba(255, 250, 243, 0.5);
+  color: var(--admc-accent);
+  box-shadow: 0 12px 30px rgba(139, 47, 75, 0.08);
+  font-family: "myriad-pro", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__cta::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: 14px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.shopify-section-arc-drag-media-carousel .admc__cta:hover,
+.shopify-section-arc-drag-media-carousel .admc__cta:focus-visible {
+  background: var(--admc-accent);
+  color: #fffaf3;
+  box-shadow: 0 16px 34px rgba(139, 47, 75, 0.15);
+  transform: translateY(-2px);
+}
+
+.shopify-section-arc-drag-media-carousel .admc__cta--disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__media-link:focus-visible,
+.shopify-section-arc-drag-media-carousel .admc__arrow:focus-visible,
+.shopify-section-arc-drag-media-carousel .admc__cta:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--admc-accent) 42%, transparent);
+  outline-offset: 4px;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media screen and (max-width: 989px) {
+  .shopify-section-arc-drag-media-carousel .admc__stage {
+    min-height: 560px;
+  }
+  .shopify-section-arc-drag-media-carousel .admc__item {
+    width: min(58vw, 480px);
+  }
+}
+@media screen and (max-width: 749px) {
+  .shopify-section-arc-drag-media-carousel .admc {
+    padding-right: 14px;
+    padding-left: 14px;
+    background-size: 34px 34px, 34px 34px, auto;
+  }
+  .shopify-section-arc-drag-media-carousel .admc__header {
+    margin-bottom: 24px;
+  }
+  .shopify-section-arc-drag-media-carousel .admc__heading {
+    font-size: clamp(34px, 10vw, 48px);
+  }
+  .shopify-section-arc-drag-media-carousel .admc__stage {
+    min-height: 440px;
+  }
+  .shopify-section-arc-drag-media-carousel .admc__arc {
+    right: -42%;
+    left: -42%;
+  }
+  .shopify-section-arc-drag-media-carousel .admc__item {
+    width: min(82vw, 360px);
+  }
+  .shopify-section-arc-drag-media-carousel .admc__media::after {
+    inset: 8px;
+  }
+  .shopify-section-arc-drag-media-carousel .admc__caption {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+  }
+  .shopify-section-arc-drag-media-carousel .admc__controls {
+    margin-top: 8px;
+  }
+  .shopify-section-arc-drag-media-carousel .admc__arrow {
+    width: 46px;
+    height: 46px;
+  }
+  .shopify-section-arc-drag-media-carousel .admc__cta {
+    width: min(100%, 340px);
+    min-height: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shopify-section-arc-drag-media-carousel .admc__item,
+  .shopify-section-arc-drag-media-carousel .admc__arrow,
+  .shopify-section-arc-drag-media-carousel .admc__cta {
+    transition: none;
+  }
+}
