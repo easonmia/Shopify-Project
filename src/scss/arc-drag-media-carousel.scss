@@ -193,7 +193,9 @@
   width: 100%;
   aspect-ratio: 16 / 11;
   overflow: hidden;
-  background: #f2e6dd;
+  background:
+    linear-gradient(145deg, rgba(255, 250, 243, 0.82), rgba(237, 214, 203, 0.58)),
+    #f2e6dd;
 }
 
 .shopify-section-arc-drag-media-carousel .admc__media::before {
@@ -228,11 +230,13 @@
 
 .shopify-section-arc-drag-media-carousel .admc__image,
 .shopify-section-arc-drag-media-carousel .admc__video {
-  object-fit: cover;
+  object-fit: var(--admc-media-fit, cover);
+  object-position: var(--admc-media-position, center center);
 }
 
 .shopify-section-arc-drag-media-carousel .admc__video--external {
   border: 0;
+  object-fit: unset;
 }
 
 .shopify-section-arc-drag-media-carousel .admc__placeholder {

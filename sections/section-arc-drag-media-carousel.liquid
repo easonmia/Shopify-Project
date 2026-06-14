@@ -6,6 +6,8 @@
   assign block_count = section.blocks.size
   assign carousel_label = section.settings.carousel_label | default: section.settings.heading | default: 'Media carousel'
   assign autoplay_interval = section.settings.rotation_speed | times: 1000
+  assign media_fit = section.settings.media_fit | default: 'cover'
+  assign media_position = section.settings.media_position | default: 'center center'
 %}
 
 <section
@@ -17,6 +19,8 @@
     --admc-accent: {{ section.settings.accent_color }};
     --admc-card: {{ section.settings.card_color }};
     --admc-border: {{ section.settings.border_color }};
+    --admc-media-fit: {{ media_fit }};
+    --admc-media-position: {{ media_position }};
     --admc-padding-top: {{ section.settings.padding_top }}px;
     --admc-padding-bottom: {{ section.settings.padding_bottom }}px;
   "
@@ -528,6 +532,54 @@
       "id": "border_color",
       "label": "Border",
       "default": "#ead8ce"
+    },
+    {
+      "type": "header",
+      "content": "Media display"
+    },
+    {
+      "type": "select",
+      "id": "media_fit",
+      "label": "Media fit",
+      "default": "cover",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover / auto crop"
+        },
+        {
+          "value": "contain",
+          "label": "Contain / show full media"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "Media crop position",
+      "default": "center center",
+      "options": [
+        {
+          "value": "center center",
+          "label": "Center"
+        },
+        {
+          "value": "center top",
+          "label": "Top"
+        },
+        {
+          "value": "center bottom",
+          "label": "Bottom"
+        },
+        {
+          "value": "left center",
+          "label": "Left"
+        },
+        {
+          "value": "right center",
+          "label": "Right"
+        }
+      ]
     },
     {
       "type": "header",
