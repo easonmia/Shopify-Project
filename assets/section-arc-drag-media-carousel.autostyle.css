@@ -53,7 +53,7 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  height: clamp(320px, 34vw, 520px);
+  height: clamp(300px, 28vw, 430px);
   overflow: hidden;
   cursor: grab;
   touch-action: pan-y;
@@ -73,7 +73,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(90deg, rgba(42, 31, 28, 0.2), transparent 18%, transparent 82%, rgba(42, 31, 28, 0.2)), linear-gradient(180deg, rgba(255, 250, 243, 0.1), transparent 30%, transparent 70%, rgba(255, 250, 243, 0.12));
+  background: linear-gradient(90deg, rgba(255, 250, 243, 0.18), transparent 10%, transparent 90%, rgba(255, 250, 243, 0.18));
   pointer-events: none;
 }
 
@@ -124,22 +124,34 @@
 
 .shopify-section-arc-drag-media-carousel .admc__track {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  gap: clamp(12px, 1.25vw, 22px);
   perspective: 1300px;
   transform-style: preserve-3d;
+  transform: translate3d(var(--admc-track-x, 0), -50%, 0);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.shopify-section-arc-drag-media-carousel .admc__viewport.is-dragging .admc__track {
+  transition: none;
 }
 
 .shopify-section-arc-drag-media-carousel .admc__item {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  position: relative;
+  flex: 0 0 clamp(260px, 25vw, 420px);
   z-index: var(--admc-z, 1);
-  width: clamp(330px, 34vw, 620px);
-  max-width: calc(100vw - 34px);
+  width: clamp(260px, 25vw, 420px);
+  max-width: none;
   opacity: var(--admc-opacity, 0);
   pointer-events: none;
   filter: saturate(var(--admc-saturation, 1)) brightness(var(--admc-brightness, 1));
-  transform: translate(-50%, -50%) translate3d(var(--admc-x, 0), var(--admc-y, 0), 0) rotateY(var(--admc-rotate-y, 0deg)) rotate(var(--admc-rotate, 0deg)) scale(var(--admc-scale, 0.72));
+  transform: translate3d(0, var(--admc-card-y, 0), 0) rotateY(var(--admc-card-rotate-y, 0deg)) rotate(var(--admc-card-rotate, 0deg)) scale(var(--admc-card-scale, 0.9));
   transform-style: preserve-3d;
   transition: opacity 380ms ease, filter 380ms ease, transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
@@ -166,9 +178,10 @@
 .shopify-section-arc-drag-media-carousel .admc__media-card {
   position: relative;
   overflow: hidden;
-  border: 0;
-  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--admc-border) 86%, #ffffff 14%);
+  border-radius: 6px;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.6), rgba(196, 139, 126, 0.12)), var(--admc-card);
+  box-shadow: 0 18px 42px rgba(72, 43, 36, 0.12);
 }
 
 .shopify-section-arc-drag-media-carousel .admc__media {
@@ -184,17 +197,16 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(36, 26, 23, 0.04), rgba(36, 26, 23, 0.28)), linear-gradient(90deg, rgba(139, 47, 75, 0.14), transparent 32%, transparent 68%, rgba(139, 47, 75, 0.1));
+  background: linear-gradient(180deg, transparent 48%, rgba(36, 26, 23, 0.24));
   pointer-events: none;
 }
 
 .shopify-section-arc-drag-media-carousel .admc__media::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 10px;
   z-index: 2;
-  border-right: 10px solid var(--admc-background);
-  border-left: 10px solid var(--admc-background);
+  border: 1px solid rgba(255, 250, 243, 0.42);
   pointer-events: none;
 }
 
@@ -365,7 +377,8 @@
     height: clamp(300px, 52vw, 460px);
   }
   .shopify-section-arc-drag-media-carousel .admc__item {
-    width: min(58vw, 500px);
+    flex-basis: min(40vw, 380px);
+    width: min(40vw, 380px);
   }
 }
 @media screen and (max-width: 749px) {
@@ -388,11 +401,11 @@
     left: -42%;
   }
   .shopify-section-arc-drag-media-carousel .admc__item {
-    width: min(84vw, 380px);
+    flex-basis: min(72vw, 340px);
+    width: min(72vw, 340px);
   }
   .shopify-section-arc-drag-media-carousel .admc__media::after {
-    border-right-width: 7px;
-    border-left-width: 7px;
+    inset: 8px;
   }
   .shopify-section-arc-drag-media-carousel .admc__caption {
     right: 12px;

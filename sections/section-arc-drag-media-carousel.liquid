@@ -113,14 +113,14 @@
                           {% elsif block.settings.image != blank %}
                             {{
                               block.settings.image
-                              | image_url: width: 1400
+                              | image_url: width: 900
                               | image_tag:
                                 loading: image_loading,
-                                widths: '360, 540, 720, 900, 1100, 1400',
-                                sizes: '(min-width: 1200px) 34vw, (min-width: 750px) 52vw, 82vw',
+                                widths: '260, 320, 420, 520, 640, 760, 900',
+                                sizes: '(min-width: 1200px) 25vw, (min-width: 750px) 34vw, 70vw',
                                 class: 'admc__image',
                                 alt: image_alt
-                            }}
+                          }}
                           {% else %}
                             <div class="admc__placeholder" aria-hidden="true">
                               {{ 'image' | placeholder_svg_tag }}
@@ -137,14 +137,14 @@
                           {% elsif block.settings.image != blank %}
                             {{
                               block.settings.image
-                              | image_url: width: 1400
+                              | image_url: width: 900
                               | image_tag:
                                 loading: image_loading,
-                                widths: '360, 540, 720, 900, 1100, 1400',
-                                sizes: '(min-width: 1200px) 34vw, (min-width: 750px) 52vw, 82vw',
+                                widths: '260, 320, 420, 520, 640, 760, 900',
+                                sizes: '(min-width: 1200px) 25vw, (min-width: 750px) 34vw, 70vw',
                                 class: 'admc__image',
                                 alt: image_alt
-                            }}
+                          }}
                           {% else %}
                             <div class="admc__placeholder" aria-hidden="true">
                               {{ 'image' | placeholder_svg_tag }}
@@ -155,14 +155,14 @@
                           {% if block.settings.image != blank %}
                             {{
                               block.settings.image
-                              | image_url: width: 1400
+                              | image_url: width: 900
                               | image_tag:
                                 loading: image_loading,
-                                widths: '360, 540, 720, 900, 1100, 1400',
-                                sizes: '(min-width: 1200px) 34vw, (min-width: 750px) 52vw, 82vw',
+                                widths: '260, 320, 420, 520, 640, 760, 900',
+                                sizes: '(min-width: 1200px) 25vw, (min-width: 750px) 34vw, 70vw',
                                 class: 'admc__image',
                                 alt: image_alt
-                            }}
+                          }}
                           {% else %}
                             <div class="admc__placeholder" aria-hidden="true">
                               {{ 'image' | placeholder_svg_tag }}
@@ -191,8 +191,8 @@
               {% endfor %}
             </div>
           {% else %}
-            <div class="admc__track">
-              <article class="admc__item is-active is-visible">
+            <div class="admc__track" data-admc-track>
+              <article class="admc__item is-active is-visible" data-admc-item data-admc-index="0" aria-hidden="false">
                 <div class="admc__media-card">
                   <div class="admc__media">
                     <div class="admc__placeholder" aria-hidden="true">
@@ -255,8 +255,9 @@
 
       const stage = section.querySelector('[data-admc-stage]');
       const viewport = section.querySelector('[data-admc-viewport]');
+      const track = section.querySelector('[data-admc-track]');
       const items = Array.from(section.querySelectorAll('[data-admc-item]'));
-      if (!stage || !viewport || items.length < 1) return;
+      if (!stage || !viewport || !track || items.length < 1) return;
 
       const previousButton = section.querySelector('[data-admc-prev]');
       const nextButton = section.querySelector('[data-admc-next]');
@@ -264,7 +265,7 @@
       const autoplayEnabled = section.dataset.autoplay === 'true' && !prefersReducedMotion && items.length > 1;
       const autoplayInterval = Math.max(Number(section.dataset.autoplayInterval) || 5000, 2500);
       const dragDistance = Math.max(Number(section.dataset.dragDistance) || 260, 120);
-      let position = 0;
+      let position = items.length >= 5 ? 2 : Math.min(1, items.length - 1);
       let autoplayTimer = null;
       let dragStartX = 0;
       let dragStartPosition = 0;
@@ -274,14 +275,20 @@
 
       const getActiveIndex = () => modulo(Math.round(position), items.length);
 
-      const getDelta = (index) => {
-        let delta = index - position;
-        const midpoint = items.length / 2;
+      const getMetrics = () => {
+        const firstItem = items[0];
+        const trackStyle = window.getComputedStyle(track);
+        const gap = Number.parseFloat(trackStyle.columnGap || trackStyle.gap) || 0;
+        const cardWidth = firstItem.getBoundingClientRect().width || 320;
+        const step = cardWidth + gap;
+        const viewportWidth = viewport.clientWidth || window.innerWidth;
 
-        while (delta > midpoint) delta -= items.length;
-        while (delta < -midpoint) delta += items.length;
-
-        return delta;
+        return {
+          cardWidth,
+          gap,
+          step: step || dragDistance,
+          viewportWidth
+        };
       };
 
       const updateVideos = () => {
@@ -302,32 +309,34 @@
       };
 
       const render = () => {
-        const width = viewport.clientWidth || window.innerWidth;
-        const isMobile = width < 750;
-        const spacing = isMobile ? Math.min(width * 0.72, 340) : Math.min(width * 0.315, 520);
-        const arcDepth = isMobile ? 10 : Math.min(width * 0.018, 32);
+        const metrics = getMetrics();
+        const isMobile = metrics.viewportWidth < 750;
+        const arcDepth = isMobile ? 12 : Math.min(metrics.viewportWidth * 0.026, 38);
         const activeIndex = getActiveIndex();
+        const trackX = (metrics.viewportWidth - metrics.cardWidth) / 2 - position * metrics.step;
+        const viewportCenter = metrics.viewportWidth / 2;
+
+        track.style.setProperty('--admc-track-x', `${trackX}px`);
 
         items.forEach((item, index) => {
-          const delta = getDelta(index);
-          const absDelta = Math.abs(delta);
-          const visible = absDelta < (isMobile ? 2.35 : 3.85);
-          const x = delta * spacing;
-          const y = Math.pow(absDelta, 1.42) * arcDepth;
-          const scale = Math.max(isMobile ? 0.74 : 0.78, 1 - absDelta * (isMobile ? 0.12 : 0.055));
-          const rotateY = Math.max(Math.min(delta * -4, 12), -12);
-          const rotate = Math.max(Math.min(delta * 0.55, 2), -2);
-          const opacity = visible ? Math.max(0.34, 1 - absDelta * 0.13) : 0;
-          const saturation = Math.max(0.82, 1 - absDelta * 0.045);
-          const brightness = Math.max(0.8, 1 - absDelta * 0.045);
-          const zIndex = Math.round(100 - absDelta * 12);
+          const itemCenter = trackX + index * metrics.step + metrics.cardWidth / 2;
+          const distance = (itemCenter - viewportCenter) / metrics.step;
+          const absDistance = Math.abs(distance);
+          const visible = itemCenter > -metrics.cardWidth * 0.8 && itemCenter < metrics.viewportWidth + metrics.cardWidth * 0.8;
+          const y = Math.pow(absDistance, 1.38) * arcDepth - (absDistance < 0.45 ? arcDepth * 0.25 : 0);
+          const scale = Math.max(isMobile ? 0.82 : 0.84, 1 - absDistance * (isMobile ? 0.085 : 0.065));
+          const rotateY = Math.max(Math.min(distance * -7, 16), -16);
+          const rotate = Math.max(Math.min(distance * 0.8, 2.5), -2.5);
+          const opacity = visible ? Math.max(0.42, 1 - absDistance * 0.11) : 0;
+          const saturation = Math.max(0.9, 1 - absDistance * 0.026);
+          const brightness = Math.max(0.88, 1 - absDistance * 0.028);
+          const zIndex = Math.round(100 - absDistance * 10);
           const focusable = item.querySelector('a, button, iframe, video');
 
-          item.style.setProperty('--admc-x', `${x}px`);
-          item.style.setProperty('--admc-y', `${y}px`);
-          item.style.setProperty('--admc-scale', scale.toFixed(3));
-          item.style.setProperty('--admc-rotate-y', `${rotateY.toFixed(2)}deg`);
-          item.style.setProperty('--admc-rotate', `${rotate.toFixed(2)}deg`);
+          item.style.setProperty('--admc-card-y', `${y}px`);
+          item.style.setProperty('--admc-card-scale', scale.toFixed(3));
+          item.style.setProperty('--admc-card-rotate-y', `${rotateY.toFixed(2)}deg`);
+          item.style.setProperty('--admc-card-rotate', `${rotate.toFixed(2)}deg`);
           item.style.setProperty('--admc-opacity', opacity.toFixed(3));
           item.style.setProperty('--admc-saturation', saturation.toFixed(3));
           item.style.setProperty('--admc-brightness', brightness.toFixed(3));
@@ -344,12 +353,12 @@
       };
 
       const snapToNearest = () => {
-        position = Math.round(position);
+        position = modulo(Math.round(position), items.length);
         render();
       };
 
       const moveBy = (direction) => {
-        position = Math.round(position) + direction;
+        position = modulo(Math.round(position) + direction, items.length);
         render();
       };
 
@@ -376,9 +385,10 @@
       viewport.addEventListener('pointermove', (event) => {
         if (!viewport.classList.contains('is-dragging')) return;
 
+        const metrics = getMetrics();
         const deltaX = event.clientX - dragStartX;
         if (Math.abs(deltaX) > 4) hasDragged = true;
-        position = dragStartPosition - deltaX / dragDistance;
+        position = dragStartPosition - deltaX / metrics.step;
         render();
       });
 
