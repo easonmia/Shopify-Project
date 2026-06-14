@@ -1,0 +1,937 @@
+{% liquid
+  assign heading_id = 'UnimeClubHeading-' | append: section.id
+  assign form_id = 'UnimeClubForm-' | append: section.id
+  assign email_id = 'UnimeClubEmail-' | append: section.id
+  assign success_id = 'UnimeClubSuccess-' | append: section.id
+  assign error_id = 'UnimeClubError-' | append: section.id
+  assign logo_alt = section.settings.logo_alt_text | default: shop.name | escape
+%}
+
+<section
+  class="
+    unime-club
+    {% if section.settings.enable_gradient_background %}unime-club--gradient{% endif %}
+    {% unless section.settings.show_vertical_divider %}unime-club--no-vertical-divider{% endunless %}
+  "
+  aria-labelledby="{% if section.settings.heading != blank %}{{ heading_id }}{% else %}UnimeClubFallbackHeading-{{ section.id }}{% endif %}"
+  style="
+    --unime-club-bg: {{ section.settings.background_color }};
+    --unime-club-gradient-1: {{ section.settings.gradient_color_1 }};
+    --unime-club-gradient-2: {{ section.settings.gradient_color_2 }};
+    --unime-club-text: {{ section.settings.text_color }};
+    --unime-club-heading: {{ section.settings.heading_color }};
+    --unime-club-accent: {{ section.settings.accent_color }};
+    --unime-club-button-bg: {{ section.settings.button_background_color }};
+    --unime-club-button-text: {{ section.settings.button_text_color }};
+    --unime-club-input-border: {{ section.settings.input_border_color }};
+    --unime-club-divider: {{ section.settings.divider_color }};
+    --unime-club-max-width: {{ section.settings.content_max_width }}px;
+    --unime-club-column-gap: {{ section.settings.column_gap }}px;
+    --unime-club-logo-width-desktop: {{ section.settings.logo_max_width_desktop }}px;
+    --unime-club-logo-width-mobile: {{ section.settings.logo_max_width_mobile }}px;
+    --unime-club-heading-size-desktop: {{ section.settings.heading_font_size_desktop }}px;
+    --unime-club-heading-size-mobile: {{ section.settings.heading_font_size_mobile }}px;
+    --unime-club-button-radius: {{ section.settings.button_radius }}px;
+    --unime-club-input-radius: {{ section.settings.input_radius }}px;
+    --unime-club-padding-top-desktop: {{ section.settings.desktop_padding_top }}px;
+    --unime-club-padding-bottom-desktop: {{ section.settings.desktop_padding_bottom }}px;
+    --unime-club-padding-top-mobile: {{ section.settings.mobile_padding_top }}px;
+    --unime-club-padding-bottom-mobile: {{ section.settings.mobile_padding_bottom }}px;
+  "
+>
+  <span id="UnimeClubFallbackHeading-{{ section.id }}" class="unime-club__sr-only">
+    {{ section.settings.heading | default: 'Join the Unime Club' | escape }}
+  </span>
+
+  <div class="unime-club__inner">
+    {% if section.settings.show_logo_area %}
+      <div class="unime-club__brand" aria-label="{{ shop.name | escape }}">
+        {% if section.settings.logo_image != blank %}
+          {{
+            section.settings.logo_image
+            | image_url: width: 1000
+            | image_tag:
+              loading: 'lazy',
+              widths: '260, 360, 520, 720, 1000',
+              sizes: '(min-width: 990px) 42vw, 76vw',
+              class: 'unime-club__logo',
+              alt: logo_alt
+          }}
+        {% else %}
+          <div class="unime-club__stamp" aria-label="{{ shop.name | escape }}">
+            <p class="unime-club__stamp-kicker">Handmade with love</p>
+            <p class="unime-club__stamp-title">Unime Nails</p>
+            <p class="unime-club__stamp-detail">Beauty in the details</p>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if section.settings.show_vertical_divider %}
+      <div class="unime-club__divider" aria-hidden="true"></div>
+    {% endif %}
+
+    <div class="unime-club__content">
+      {% if section.settings.heading != blank %}
+        <h2 id="{{ heading_id }}" class="unime-club__heading">
+          {{ section.settings.heading | escape }}
+        </h2>
+      {% endif %}
+
+      {% if section.settings.show_decorative_divider %}
+        <div class="unime-club__ornament" aria-hidden="true">
+          <span></span>
+          <b>✦</b>
+          <span></span>
+        </div>
+      {% endif %}
+
+      {% if section.settings.tagline != blank %}
+        <p class="unime-club__tagline">
+          {{ section.settings.tagline | escape }}
+        </p>
+      {% endif %}
+
+      {% if section.settings.description != blank %}
+        <div class="unime-club__description">
+          {{ section.settings.description }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.show_newsletter_form %}
+        {% form 'customer', id: form_id, class: 'unime-club__form' %}
+          <input type="hidden" name="contact[tags]" value="newsletter, unime-club">
+          <input type="hidden" name="contact[accepts_marketing]" value="true">
+
+          <label class="unime-club__sr-only" for="{{ email_id }}">
+            {{ section.settings.email_placeholder | escape }}
+          </label>
+
+          <input
+            id="{{ email_id }}"
+            class="unime-club__input"
+            type="email"
+            name="contact[email]"
+            placeholder="{{ section.settings.email_placeholder | escape }}"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="email"
+            required
+            {% if form.errors %}
+              autofocus
+              aria-invalid="true"
+              aria-describedby="{{ error_id }}"
+            {% elsif form.posted_successfully? %}
+              aria-describedby="{{ success_id }}"
+            {% endif %}
+          >
+
+          <button class="unime-club__button" type="submit">
+            {{ section.settings.button_text | escape }}
+          </button>
+
+          {% if form.posted_successfully? %}
+            <p id="{{ success_id }}" class="unime-club__message unime-club__message--success" tabindex="-1">
+              {{ section.settings.success_message | escape }}
+            </p>
+          {% endif %}
+
+          {% if form.errors %}
+            <div id="{{ error_id }}" class="unime-club__message unime-club__message--error" tabindex="-1">
+              {{ form.errors | default_errors }}
+            </div>
+          {% endif %}
+        {% endform %}
+      {% endif %}
+
+      {% if shop.customer_accounts_enabled and section.settings.show_account_link %}
+        {% if customer %}
+          <a href="{{ routes.account_url }}" class="unime-club__account-link">
+            {{ section.settings.account_link_text | escape }}
+            <span aria-hidden="true">→</span>
+          </a>
+        {% else %}
+          <a
+            href="{% if request.design_mode %}{{ routes.account_url }}{% else %}{{ routes.storefront_login_url }}{% endif %}"
+            class="unime-club__account-link"
+          >
+            {{ section.settings.account_link_text | escape }}
+            <span aria-hidden="true">→</span>
+          </a>
+        {% endif %}
+      {% endif %}
+
+      {% if section.settings.show_social_links %}
+        <nav class="unime-club__socials" aria-label="Unime Nails social links">
+          <ul class="unime-club__social-list">
+            {% if section.settings.show_instagram and section.settings.instagram_label != blank and section.settings.instagram_url != blank %}
+              <li><a class="unime-club__social-link" href="{{ section.settings.instagram_url }}" aria-label="Visit Unime Nails on {{ section.settings.instagram_label | escape }}">{{ section.settings.instagram_label | escape }}</a></li>
+            {% endif %}
+            {% if section.settings.show_tiktok and section.settings.tiktok_label != blank and section.settings.tiktok_url != blank %}
+              <li><a class="unime-club__social-link" href="{{ section.settings.tiktok_url }}" aria-label="Visit Unime Nails on {{ section.settings.tiktok_label | escape }}">{{ section.settings.tiktok_label | escape }}</a></li>
+            {% endif %}
+            {% if section.settings.show_pinterest and section.settings.pinterest_label != blank and section.settings.pinterest_url != blank %}
+              <li><a class="unime-club__social-link" href="{{ section.settings.pinterest_url }}" aria-label="Visit Unime Nails on {{ section.settings.pinterest_label | escape }}">{{ section.settings.pinterest_label | escape }}</a></li>
+            {% endif %}
+            {% if section.settings.show_youtube and section.settings.youtube_label != blank and section.settings.youtube_url != blank %}
+              <li><a class="unime-club__social-link" href="{{ section.settings.youtube_url }}" aria-label="Visit Unime Nails on {{ section.settings.youtube_label | escape }}">{{ section.settings.youtube_label | escape }}</a></li>
+            {% endif %}
+            {% if section.settings.show_email and section.settings.email_label != blank and section.settings.email_url != blank %}
+              <li><a class="unime-club__social-link" href="{{ section.settings.email_url }}" aria-label="Email Unime Nails">{{ section.settings.email_label | escape }}</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .unime-club {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 7% 72%, color-mix(in srgb, var(--unime-club-accent) 10%, transparent), transparent 28%),
+      var(--unime-club-bg);
+    color: var(--unime-club-text);
+    padding: var(--unime-club-padding-top-desktop) clamp(18px, 4vw, 72px) var(--unime-club-padding-bottom-desktop);
+  }
+
+  .unime-club--gradient {
+    background:
+      radial-gradient(circle at 4% 72%, color-mix(in srgb, var(--unime-club-accent) 12%, transparent), transparent 28%),
+      linear-gradient(135deg, var(--unime-club-gradient-1), var(--unime-club-gradient-2));
+  }
+
+  .unime-club::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(28vw, 420px);
+    background:
+      radial-gradient(circle at 20% 32%, color-mix(in srgb, var(--unime-club-accent) 18%, transparent), transparent 3px),
+      radial-gradient(circle at 42% 50%, color-mix(in srgb, var(--unime-club-accent) 12%, transparent), transparent 2px),
+      linear-gradient(90deg, color-mix(in srgb, var(--unime-club-accent) 8%, transparent), transparent);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .unime-club__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) auto minmax(0, 1.05fr);
+    align-items: center;
+    gap: var(--unime-club-column-gap);
+    width: min(100%, var(--unime-club-max-width));
+    margin: 0 auto;
+  }
+
+  .unime-club--no-vertical-divider .unime-club__inner {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+
+  .unime-club__brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: clamp(260px, 30vw, 430px);
+    text-align: center;
+  }
+
+  .unime-club__logo {
+    display: block;
+    width: min(100%, var(--unime-club-logo-width-desktop));
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 22px rgba(77, 39, 43, 0.12));
+  }
+
+  .unime-club__stamp {
+    display: grid;
+    place-items: center;
+    width: min(100%, var(--unime-club-logo-width-desktop));
+    aspect-ratio: 1 / 1;
+    border: 1px solid color-mix(in srgb, var(--unime-club-accent) 32%, transparent);
+    border-radius: 50%;
+    color: var(--unime-club-heading);
+    background: color-mix(in srgb, #ffffff 36%, transparent);
+    box-shadow: inset 0 0 0 10px color-mix(in srgb, #ffffff 24%, transparent);
+  }
+
+  .unime-club__stamp-kicker,
+  .unime-club__stamp-detail {
+    margin: 0;
+    font-family: var(--font-body--family);
+    font-size: clamp(11px, 1vw, 15px);
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .unime-club__stamp-title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: clamp(48px, 5vw, 92px);
+    font-style: italic;
+    line-height: 0.95;
+  }
+
+  .unime-club__divider {
+    align-self: stretch;
+    width: 1px;
+    min-height: clamp(300px, 32vw, 500px);
+    background: linear-gradient(180deg, transparent, var(--unime-club-divider), transparent);
+  }
+
+  .unime-club__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .unime-club__heading {
+    margin: 0;
+    color: var(--unime-club-heading);
+    font-family: var(--font-heading--family);
+    font-size: var(--unime-club-heading-size-desktop);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .unime-club__ornament {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(220px, 42%);
+    margin: clamp(18px, 2vw, 28px) auto;
+    color: var(--unime-club-accent);
+  }
+
+  .unime-club__ornament span {
+    display: block;
+    flex: 1;
+    height: 1px;
+    background: color-mix(in srgb, var(--unime-club-accent) 45%, transparent);
+  }
+
+  .unime-club__ornament b {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .unime-club__tagline {
+    max-width: 680px;
+    margin: 0;
+    color: var(--unime-club-text);
+    font-family: var(--font-body--family);
+    font-size: clamp(22px, 2vw, 34px);
+    font-weight: 400;
+    line-height: 1.32;
+    letter-spacing: 0.035em;
+  }
+
+  .unime-club__description {
+    max-width: 640px;
+    margin-top: clamp(18px, 1.8vw, 26px);
+    color: color-mix(in srgb, var(--unime-club-text) 82%, #ffffff 18%);
+    font-family: var(--font-body--family);
+    font-size: clamp(15px, 1.25vw, 20px);
+    line-height: 1.55;
+  }
+
+  .unime-club__description p {
+    margin: 0;
+  }
+
+  .unime-club__form {
+    display: grid;
+    width: min(100%, 700px);
+    gap: clamp(14px, 1.5vw, 22px);
+    margin-top: clamp(22px, 2.2vw, 34px);
+  }
+
+  .unime-club__input {
+    width: 100%;
+    min-height: 60px;
+    padding: 0 26px;
+    border: 1px solid var(--unime-club-input-border);
+    border-radius: var(--unime-club-input-radius);
+    background: color-mix(in srgb, #ffffff 35%, transparent);
+    color: var(--unime-club-text);
+    font: inherit;
+    font-size: 17px;
+  }
+
+  .unime-club__input::placeholder {
+    color: color-mix(in srgb, var(--unime-club-text) 48%, #ffffff 52%);
+  }
+
+  .unime-club__input:focus-visible,
+  .unime-club__button:focus-visible,
+  .unime-club__account-link:focus-visible,
+  .unime-club__social-link:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--unime-club-accent) 45%, transparent);
+    outline-offset: 4px;
+  }
+
+  .unime-club__button {
+    justify-self: center;
+    width: min(100%, 460px);
+    min-height: 62px;
+    border: 0;
+    border-radius: var(--unime-club-button-radius);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--unime-club-button-bg) 92%, #ffffff 8%), var(--unime-club-button-bg));
+    color: var(--unime-club-button-text);
+    box-shadow: 0 16px 34px color-mix(in srgb, var(--unime-club-button-bg) 22%, transparent);
+    font-family: var(--font-body--family);
+    font-size: clamp(17px, 1.4vw, 23px);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .unime-club__button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 20px 38px color-mix(in srgb, var(--unime-club-button-bg) 26%, transparent);
+  }
+
+  .unime-club__message {
+    margin: 0;
+    color: var(--unime-club-text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .unime-club__message--error {
+    color: #8a1f2d;
+  }
+
+  .unime-club__account-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: clamp(18px, 1.8vw, 28px);
+    color: var(--unime-club-heading);
+    font-family: var(--font-heading--family);
+    font-size: clamp(16px, 1.25vw, 21px);
+    text-decoration: none;
+  }
+
+  .unime-club__account-link:hover,
+  .unime-club__social-link:hover {
+    color: var(--unime-club-accent);
+  }
+
+  .unime-club__socials {
+    width: min(100%, 900px);
+    margin-top: clamp(24px, 2.4vw, 34px);
+    padding-top: clamp(18px, 1.8vw, 24px);
+    border-top: 1px solid var(--unime-club-divider);
+  }
+
+  .unime-club__social-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px clamp(22px, 2.4vw, 44px);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .unime-club__social-list li + li {
+    position: relative;
+  }
+
+  .unime-club__social-list li + li::before {
+    content: "/";
+    position: absolute;
+    left: calc(clamp(22px, 2.4vw, 44px) / -2 - 3px);
+    color: color-mix(in srgb, var(--unime-club-heading) 62%, transparent);
+  }
+
+  .unime-club__social-link {
+    color: var(--unime-club-heading);
+    font-family: var(--font-heading--family);
+    font-size: clamp(15px, 1.15vw, 20px);
+    text-decoration: none;
+  }
+
+  .unime-club__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media screen and (max-width: 989px) {
+    .unime-club {
+      padding: var(--unime-club-padding-top-mobile) 18px var(--unime-club-padding-bottom-mobile);
+    }
+
+    .unime-club::before {
+      width: 100%;
+      opacity: 0.28;
+    }
+
+    .unime-club__inner,
+    .unime-club--no-vertical-divider .unime-club__inner {
+      grid-template-columns: 1fr;
+      gap: clamp(28px, 7vw, 52px);
+    }
+
+    .unime-club__brand {
+      min-height: unset;
+    }
+
+    .unime-club__logo {
+      width: min(100%, var(--unime-club-logo-width-mobile));
+    }
+
+    .unime-club__stamp {
+      width: min(100%, var(--unime-club-logo-width-mobile));
+    }
+
+    .unime-club__divider {
+      width: min(100%, 460px);
+      min-height: 1px;
+      height: 1px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, transparent, var(--unime-club-divider), transparent);
+    }
+
+    .unime-club__heading {
+      font-size: var(--unime-club-heading-size-mobile);
+      line-height: 1.08;
+      overflow-wrap: anywhere;
+    }
+
+    .unime-club__tagline {
+      font-size: clamp(19px, 5.2vw, 28px);
+    }
+
+    .unime-club__input,
+    .unime-club__button {
+      min-height: 54px;
+    }
+
+    .unime-club__button {
+      width: 100%;
+    }
+
+    .unime-club__social-list li + li::before {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Unime club social",
+  "tag": "section",
+  "class": "section-unime-club-social",
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Brand"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_logo_area",
+      "label": "Show logo area",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image",
+      "label": "Logo or stamp image"
+    },
+    {
+      "type": "text",
+      "id": "logo_alt_text",
+      "label": "Logo alt text",
+      "default": "Unime Nails logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_max_width_desktop",
+      "label": "Logo max width desktop",
+      "min": 180,
+      "max": 720,
+      "step": 10,
+      "unit": "px",
+      "default": 560
+    },
+    {
+      "type": "range",
+      "id": "logo_max_width_mobile",
+      "label": "Logo max width mobile",
+      "min": 160,
+      "max": 420,
+      "step": 10,
+      "unit": "px",
+      "default": 300
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "JOIN THE UNIME CLUB"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "Handmade press-on nails for soft luxury, thoughtful details, and exclusive drops."
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Create your account for early access to new collections, tutorials, and studio updates.</p>"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email placeholder",
+      "default": "Email Address"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Join the Club"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Welcome to the Unime Club. Please check your inbox."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter_form",
+      "label": "Show newsletter form",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account_link",
+      "label": "Show account link",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "account_link_text",
+      "label": "Account link text",
+      "default": "My Account"
+    },
+    {
+      "type": "header",
+      "content": "Social links"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social_links",
+      "label": "Show social links",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_instagram",
+      "label": "Show Instagram",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "instagram_label",
+      "label": "Instagram label",
+      "default": "Instagram"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tiktok",
+      "label": "Show TikTok",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "tiktok_label",
+      "label": "TikTok label",
+      "default": "TikTok"
+    },
+    {
+      "type": "url",
+      "id": "tiktok_url",
+      "label": "TikTok URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pinterest",
+      "label": "Show Pinterest",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "pinterest_label",
+      "label": "Pinterest label",
+      "default": "Pinterest"
+    },
+    {
+      "type": "url",
+      "id": "pinterest_url",
+      "label": "Pinterest URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_youtube",
+      "label": "Show YouTube",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "youtube_label",
+      "label": "YouTube label",
+      "default": "YouTube"
+    },
+    {
+      "type": "url",
+      "id": "youtube_url",
+      "label": "YouTube URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_email",
+      "label": "Show Email",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email"
+    },
+    {
+      "type": "url",
+      "id": "email_url",
+      "label": "Email URL"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#fbf3ec"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_gradient_background",
+      "label": "Enable gradient background",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "gradient_color_1",
+      "label": "Gradient color 1",
+      "default": "#fbf3ec"
+    },
+    {
+      "type": "color",
+      "id": "gradient_color_2",
+      "label": "Gradient color 2",
+      "default": "#f6e4dc"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#3a2424"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#6f1d2e"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#8b263a"
+    },
+    {
+      "type": "color",
+      "id": "button_background_color",
+      "label": "Button background",
+      "default": "#7b1f2f"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#fffaf6"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Input border",
+      "default": "#9b626c"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider",
+      "default": "#d2aaa5"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_top",
+      "label": "Desktop padding top",
+      "min": 32,
+      "max": 180,
+      "step": 4,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_bottom",
+      "label": "Desktop padding bottom",
+      "min": 32,
+      "max": 180,
+      "step": 4,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile padding top",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile padding bottom",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content max width",
+      "min": 960,
+      "max": 1900,
+      "step": 20,
+      "unit": "px",
+      "default": 1600
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 24,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_desktop",
+      "label": "Heading font size desktop",
+      "min": 28,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_mobile",
+      "label": "Heading font size mobile",
+      "min": 26,
+      "max": 46,
+      "step": 1,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "input_radius",
+      "label": "Input radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vertical_divider",
+      "label": "Show vertical divider",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_decorative_divider",
+      "label": "Show decorative divider",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Unime club social",
+      "category": "Footer"
+    }
+  ]
+}
+{% endschema %}
