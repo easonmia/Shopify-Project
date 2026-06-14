@@ -59,152 +59,154 @@
         <div class="admc__arc admc__arc--top" aria-hidden="true"></div>
         <div class="admc__arc admc__arc--bottom" aria-hidden="true"></div>
 
-        {% if block_count > 0 %}
-          <div class="admc__track" data-admc-track>
-            {% for block in section.blocks %}
-              {% liquid
-                assign caption = block.settings.caption | strip
-                assign description = block.settings.description | strip
-                assign image_alt = block.settings.alt_text | default: caption | default: section.settings.heading | strip_html | escape
-                assign media_link_label = block.settings.media_link_label | default: caption | default: 'View media'
-                assign image_loading = 'lazy'
-                if section.index == 1 and forloop.first
-                  assign image_loading = 'eager'
-                endif
-              %}
+        <div class="admc__viewport" data-admc-viewport>
+          {% if block_count > 0 %}
+            <div class="admc__track" data-admc-track>
+              {% for block in section.blocks %}
+                {% liquid
+                  assign caption = block.settings.caption | strip
+                  assign description = block.settings.description | strip
+                  assign image_alt = block.settings.alt_text | default: caption | default: section.settings.heading | strip_html | escape
+                  assign media_link_label = block.settings.media_link_label | default: caption | default: 'View media'
+                  assign image_loading = 'lazy'
+                  if section.index == 1 and forloop.first
+                    assign image_loading = 'eager'
+                  endif
+                %}
 
-              <article
-                class="admc__item{% if forloop.first %} is-active is-visible{% endif %}"
-                data-admc-item
-                data-admc-index="{{ forloop.index0 }}"
-                data-block-id="{{ block.id }}"
-                aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
-                {{ block.shopify_attributes }}
-              >
-                {% if block.settings.media_link != blank %}
-                  <a
-                    class="admc__media-link"
-                    href="{{ block.settings.media_link }}"
-                    aria-label="{{ media_link_label | escape }}"
-                    {% if block.settings.open_link_new_tab %}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    {% endif %}
-                  >
-                {% endif %}
+                <article
+                  class="admc__item{% if forloop.first %} is-active is-visible{% endif %}"
+                  data-admc-item
+                  data-admc-index="{{ forloop.index0 }}"
+                  data-block-id="{{ block.id }}"
+                  aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
+                  {{ block.shopify_attributes }}
+                >
+                  {% if block.settings.media_link != blank %}
+                    <a
+                      class="admc__media-link"
+                      href="{{ block.settings.media_link }}"
+                      aria-label="{{ media_link_label | escape }}"
+                      {% if block.settings.open_link_new_tab %}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      {% endif %}
+                    >
+                  {% endif %}
 
+                  <div class="admc__media-card">
+                    <div class="admc__media">
+                      {% case block.settings.media_type %}
+                        {% when 'video' %}
+                          {% if block.settings.video != blank %}
+                            <span class="admc__sr-only">{{ image_alt }}</span>
+                            {{
+                              block.settings.video
+                              | video_tag:
+                                class: 'admc__video',
+                                controls: false,
+                                loop: true,
+                                muted: true,
+                                playsinline: true,
+                                preload: 'metadata'
+                            }}
+                          {% elsif block.settings.image != blank %}
+                            {{
+                              block.settings.image
+                              | image_url: width: 1400
+                              | image_tag:
+                                loading: image_loading,
+                                widths: '360, 540, 720, 900, 1100, 1400',
+                                sizes: '(min-width: 1200px) 34vw, (min-width: 750px) 52vw, 82vw',
+                                class: 'admc__image',
+                                alt: image_alt
+                            }}
+                          {% else %}
+                            <div class="admc__placeholder" aria-hidden="true">
+                              {{ 'image' | placeholder_svg_tag }}
+                            </div>
+                          {% endif %}
+
+                        {% when 'external_video' %}
+                          {% if block.settings.external_video_url != blank %}
+                            <span class="admc__sr-only">{{ image_alt }}</span>
+                            {{
+                              block.settings.external_video_url
+                              | external_video_tag: class: 'admc__video admc__video--external', loading: 'lazy'
+                            }}
+                          {% elsif block.settings.image != blank %}
+                            {{
+                              block.settings.image
+                              | image_url: width: 1400
+                              | image_tag:
+                                loading: image_loading,
+                                widths: '360, 540, 720, 900, 1100, 1400',
+                                sizes: '(min-width: 1200px) 34vw, (min-width: 750px) 52vw, 82vw',
+                                class: 'admc__image',
+                                alt: image_alt
+                            }}
+                          {% else %}
+                            <div class="admc__placeholder" aria-hidden="true">
+                              {{ 'image' | placeholder_svg_tag }}
+                            </div>
+                          {% endif %}
+
+                        {% else %}
+                          {% if block.settings.image != blank %}
+                            {{
+                              block.settings.image
+                              | image_url: width: 1400
+                              | image_tag:
+                                loading: image_loading,
+                                widths: '360, 540, 720, 900, 1100, 1400',
+                                sizes: '(min-width: 1200px) 34vw, (min-width: 750px) 52vw, 82vw',
+                                class: 'admc__image',
+                                alt: image_alt
+                            }}
+                          {% else %}
+                            <div class="admc__placeholder" aria-hidden="true">
+                              {{ 'image' | placeholder_svg_tag }}
+                            </div>
+                          {% endif %}
+                      {% endcase %}
+
+                      {% if caption != blank or description != blank %}
+                        <div class="admc__caption">
+                          {% if caption != blank %}
+                            <p class="admc__caption-title">{{ caption | escape }}</p>
+                          {% endif %}
+
+                          {% if description != blank %}
+                            <div class="admc__caption-description">{{ description }}</div>
+                          {% endif %}
+                        </div>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  {% if block.settings.media_link != blank %}
+                    </a>
+                  {% endif %}
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="admc__track">
+              <article class="admc__item is-active is-visible">
                 <div class="admc__media-card">
                   <div class="admc__media">
-                    {% case block.settings.media_type %}
-                      {% when 'video' %}
-                        {% if block.settings.video != blank %}
-                          <span class="admc__sr-only">{{ image_alt }}</span>
-                          {{
-                            block.settings.video
-                            | video_tag:
-                              class: 'admc__video',
-                              controls: false,
-                              loop: true,
-                              muted: true,
-                              playsinline: true,
-                              preload: 'metadata'
-                          }}
-                        {% elsif block.settings.image != blank %}
-                          {{
-                            block.settings.image
-                            | image_url: width: 1400
-                            | image_tag:
-                              loading: image_loading,
-                              widths: '360, 540, 720, 900, 1100, 1400',
-                              sizes: '(min-width: 1200px) 34vw, (min-width: 750px) 52vw, 82vw',
-                              class: 'admc__image',
-                              alt: image_alt
-                          }}
-                        {% else %}
-                          <div class="admc__placeholder" aria-hidden="true">
-                            {{ 'image' | placeholder_svg_tag }}
-                          </div>
-                        {% endif %}
-
-                      {% when 'external_video' %}
-                        {% if block.settings.external_video_url != blank %}
-                          <span class="admc__sr-only">{{ image_alt }}</span>
-                          {{
-                            block.settings.external_video_url
-                            | external_video_tag: class: 'admc__video admc__video--external', loading: 'lazy'
-                          }}
-                        {% elsif block.settings.image != blank %}
-                          {{
-                            block.settings.image
-                            | image_url: width: 1400
-                            | image_tag:
-                              loading: image_loading,
-                              widths: '360, 540, 720, 900, 1100, 1400',
-                              sizes: '(min-width: 1200px) 34vw, (min-width: 750px) 52vw, 82vw',
-                              class: 'admc__image',
-                              alt: image_alt
-                          }}
-                        {% else %}
-                          <div class="admc__placeholder" aria-hidden="true">
-                            {{ 'image' | placeholder_svg_tag }}
-                          </div>
-                        {% endif %}
-
-                      {% else %}
-                        {% if block.settings.image != blank %}
-                          {{
-                            block.settings.image
-                            | image_url: width: 1400
-                            | image_tag:
-                              loading: image_loading,
-                              widths: '360, 540, 720, 900, 1100, 1400',
-                              sizes: '(min-width: 1200px) 34vw, (min-width: 750px) 52vw, 82vw',
-                              class: 'admc__image',
-                              alt: image_alt
-                          }}
-                        {% else %}
-                          <div class="admc__placeholder" aria-hidden="true">
-                            {{ 'image' | placeholder_svg_tag }}
-                          </div>
-                        {% endif %}
-                    {% endcase %}
-
-                    {% if caption != blank or description != blank %}
-                      <div class="admc__caption">
-                        {% if caption != blank %}
-                          <p class="admc__caption-title">{{ caption | escape }}</p>
-                        {% endif %}
-
-                        {% if description != blank %}
-                          <div class="admc__caption-description">{{ description }}</div>
-                        {% endif %}
-                      </div>
-                    {% endif %}
+                    <div class="admc__placeholder" aria-hidden="true">
+                      {{ 'image' | placeholder_svg_tag }}
+                    </div>
+                    <div class="admc__caption">
+                      <p class="admc__caption-title">Add media blocks</p>
+                    </div>
                   </div>
                 </div>
-
-                {% if block.settings.media_link != blank %}
-                  </a>
-                {% endif %}
               </article>
-            {% endfor %}
-          </div>
-        {% else %}
-          <div class="admc__track">
-            <article class="admc__item is-active is-visible">
-              <div class="admc__media-card">
-                <div class="admc__media">
-                  <div class="admc__placeholder" aria-hidden="true">
-                    {{ 'image' | placeholder_svg_tag }}
-                  </div>
-                  <div class="admc__caption">
-                    <p class="admc__caption-title">Add media blocks</p>
-                  </div>
-                </div>
-              </div>
-            </article>
-          </div>
-        {% endif %}
+            </div>
+          {% endif %}
+        </div>
       </div>
 
       {% if block_count > 1 and section.settings.show_arrows %}
@@ -252,8 +254,9 @@
       if (!section || section.dataset.admcInitialized === 'true') return;
 
       const stage = section.querySelector('[data-admc-stage]');
+      const viewport = section.querySelector('[data-admc-viewport]');
       const items = Array.from(section.querySelectorAll('[data-admc-item]'));
-      if (!stage || items.length < 1) return;
+      if (!stage || !viewport || items.length < 1) return;
 
       const previousButton = section.querySelector('[data-admc-prev]');
       const nextButton = section.querySelector('[data-admc-next]');
@@ -299,24 +302,24 @@
       };
 
       const render = () => {
-        const width = stage.clientWidth || window.innerWidth;
+        const width = viewport.clientWidth || window.innerWidth;
         const isMobile = width < 750;
-        const spacing = isMobile ? Math.min(width * 0.68, 330) : Math.min(width * 0.28, 500);
-        const arcDepth = isMobile ? 18 : Math.min(width * 0.038, 64);
+        const spacing = isMobile ? Math.min(width * 0.72, 340) : Math.min(width * 0.315, 520);
+        const arcDepth = isMobile ? 10 : Math.min(width * 0.018, 32);
         const activeIndex = getActiveIndex();
 
         items.forEach((item, index) => {
           const delta = getDelta(index);
           const absDelta = Math.abs(delta);
-          const visible = absDelta < (isMobile ? 2.55 : 3.65);
+          const visible = absDelta < (isMobile ? 2.35 : 3.85);
           const x = delta * spacing;
-          const y = Math.pow(absDelta, 1.65) * arcDepth - (absDelta < 0.55 ? arcDepth * 0.55 : 0);
-          const scale = Math.max(isMobile ? 0.72 : 0.66, 1 - absDelta * (isMobile ? 0.16 : 0.12));
-          const rotateY = Math.max(Math.min(delta * -10, 22), -22);
-          const rotate = Math.max(Math.min(delta * 1.8, 5), -5);
-          const opacity = visible ? Math.max(0.18, 1 - absDelta * 0.21) : 0;
-          const saturation = Math.max(0.72, 1 - absDelta * 0.08);
-          const brightness = Math.max(0.72, 1 - absDelta * 0.08);
+          const y = Math.pow(absDelta, 1.42) * arcDepth;
+          const scale = Math.max(isMobile ? 0.74 : 0.78, 1 - absDelta * (isMobile ? 0.12 : 0.055));
+          const rotateY = Math.max(Math.min(delta * -4, 12), -12);
+          const rotate = Math.max(Math.min(delta * 0.55, 2), -2);
+          const opacity = visible ? Math.max(0.34, 1 - absDelta * 0.13) : 0;
+          const saturation = Math.max(0.82, 1 - absDelta * 0.045);
+          const brightness = Math.max(0.8, 1 - absDelta * 0.045);
           const zIndex = Math.round(100 - absDelta * 12);
           const focusable = item.querySelector('a, button, iframe, video');
 
@@ -360,18 +363,18 @@
         autoplayTimer = window.setInterval(() => moveBy(1), autoplayInterval);
       };
 
-      stage.addEventListener('pointerdown', (event) => {
+      viewport.addEventListener('pointerdown', (event) => {
         if (event.button !== 0) return;
         stopAutoplay();
-        stage.classList.add('is-dragging');
+        viewport.classList.add('is-dragging');
         dragStartX = event.clientX;
         dragStartPosition = position;
         hasDragged = false;
-        stage.setPointerCapture(event.pointerId);
+        viewport.setPointerCapture(event.pointerId);
       });
 
-      stage.addEventListener('pointermove', (event) => {
-        if (!stage.classList.contains('is-dragging')) return;
+      viewport.addEventListener('pointermove', (event) => {
+        if (!viewport.classList.contains('is-dragging')) return;
 
         const deltaX = event.clientX - dragStartX;
         if (Math.abs(deltaX) > 4) hasDragged = true;
@@ -380,20 +383,20 @@
       });
 
       const endDrag = (event) => {
-        if (!stage.classList.contains('is-dragging')) return;
-        stage.classList.remove('is-dragging');
+        if (!viewport.classList.contains('is-dragging')) return;
+        viewport.classList.remove('is-dragging');
         snapToNearest();
         startAutoplay();
 
-        if (stage.hasPointerCapture(event.pointerId)) {
-          stage.releasePointerCapture(event.pointerId);
+        if (viewport.hasPointerCapture(event.pointerId)) {
+          viewport.releasePointerCapture(event.pointerId);
         }
       };
 
-      stage.addEventListener('pointerup', endDrag);
-      stage.addEventListener('pointercancel', endDrag);
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
 
-      stage.addEventListener(
+      viewport.addEventListener(
         'click',
         (event) => {
           if (!hasDragged) return;
