@@ -2110,6 +2110,92 @@
     "name": "t:names.search",
     "settings": [
       {
+        "type": "header",
+        "content": "Unime search overlay"
+      },
+      {
+        "type": "text",
+        "id": "unime_search_placeholder",
+        "label": "Search placeholder",
+        "default": "Search for soft press-on nails"
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_search_show_popular_searches",
+        "label": "Show popular searches",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "unime_search_popular_searches_heading",
+        "label": "Popular searches heading",
+        "default": "Popular Searches"
+      },
+      {
+        "type": "textarea",
+        "id": "unime_search_terms",
+        "label": "Search terms",
+        "default": "Simple Nails, Pink Nails, Blue Nails, Press-On Nails For Kids, Red Nails, Summer Nails",
+        "info": "Separate each term with a comma."
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_search_show_popular_products",
+        "label": "Show popular products",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "unime_search_popular_products_heading",
+        "label": "Popular products heading",
+        "default": "Popular Products"
+      },
+      {
+        "type": "product",
+        "id": "unime_search_product_1",
+        "label": "Popular product 1"
+      },
+      {
+        "type": "product",
+        "id": "unime_search_product_2",
+        "label": "Popular product 2"
+      },
+      {
+        "type": "product",
+        "id": "unime_search_product_3",
+        "label": "Popular product 3"
+      },
+      {
+        "type": "collection",
+        "id": "unime_search_popular_collection",
+        "label": "Fallback popular products collection",
+        "info": "Used only when no popular products are selected."
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_search_show_price",
+        "label": "Show product prices",
+        "default": true
+      },
+      {
+        "type": "color",
+        "id": "unime_search_background_color",
+        "label": "Overlay background",
+        "default": "#fffaf6"
+      },
+      {
+        "type": "color",
+        "id": "unime_search_text_color",
+        "label": "Overlay text",
+        "default": "#3a2424"
+      },
+      {
+        "type": "color",
+        "id": "unime_search_accent_color",
+        "label": "Overlay accent",
+        "default": "#7b1f2f"
+      },
+      {
         "type": "collection",
         "id": "empty_state_collection",
         "label": "t:settings.empty_state_collection",

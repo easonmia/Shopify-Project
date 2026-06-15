@@ -11,15 +11,22 @@
 
 <dialog-component
   id="search-modal"
-  class="search-modal"
+  class="search-modal unime-search"
+  style="
+    --unime-search-bg: {{ settings.unime_search_background_color | default: '#fffaf6' }};
+    --unime-search-text: {{ settings.unime_search_text_color | default: '#3a2424' }};
+    --unime-search-accent: {{ settings.unime_search_accent_color | default: '#7b1f2f' }};
+  "
   {{ block.shopify_attributes }}
 >
   <dialog
     ref="dialog"
     on:click="/closeDialogOnClickOutside"
     on:keydown="/closeDialogOnEscapePress"
-    class="search-modal__content dialog-modal"
+    class="search-modal__content dialog-modal unime-search__overlay"
     scroll-lock
+    role="dialog"
+    aria-modal="true"
     aria-labelledby="search-modal-heading"
   >
     <h2
@@ -29,7 +36,7 @@
       {{ 'content.search' | t }}
     </h2>
     <predictive-search-component
-      class="predictive-search color-{{ settings.popover_color_scheme }}{% if class != blank %} {{ class | strip }}{% endif %}"
+      class="predictive-search unime-search__surface color-{{ settings.popover_color_scheme }}{% if class != blank %} {{ class | strip }}{% endif %}"
       style="--product-corner-radius: {{ settings.product_corner_radius | default: 8 | append: 'px' }}; --card-corner-radius: {{ settings.card_corner_radius | default: 8 | append: 'px' }};{% if settings.card_title_case == 'uppercase' %} --title-case: uppercase;{% endif %}"
       data-section-id="predictive-search"
       data-testid="{{ 'search-component--modal' }}"
@@ -40,14 +47,14 @@
         action="{{ routes.search_url }}"
         method="get"
         role="search"
-        class="predictive-search-form"
+        class="predictive-search-form unime-search__form"
         ref="form"
         on:keydown="/onSearchKeyDown"
       >
         <div
-          class="predictive-search-form__header"
+          class="predictive-search-form__header unime-search__header"
         >
-          <div class="predictive-search-form__header-inner">
+          <div class="predictive-search-form__header-inner unime-search__header-inner">
             <label
               for="{{ 'cmdk-input' | default: 'Search' }}"
               class="visually-hidden"
@@ -55,7 +62,7 @@
               {{- 'content.search_input_label' | t -}}
             </label>
             <input
-              class="search-input"
+              class="search-input unime-search__input"
               id="{{ 'cmdk-input' | default: 'Search' }}"
               type="search"
               name="q"
@@ -66,7 +73,8 @@
               aria-haspopup="listbox"
               aria-autocomplete="list"
               autocomplete="off"
-              placeholder="{{ 'content.search_input_placeholder' | t }}"
+              placeholder="{{ settings.unime_search_placeholder | default: 'Search for soft press-on nails' | escape }}"
+              autofocus
               ref="searchInput"
               on:input="/search"
               on:keydown="/onSearchKeyDown"
@@ -76,12 +84,12 @@
               type="hidden"
               value="last"
             >
-            <span class="svg-wrapper predictive-search__icon">
+            <span class="svg-wrapper predictive-search__icon unime-search__icon">
               {{ 'icon-search.svg' | inline_asset_content }}
             </span>
             <button
               type="button"
-              class="button-unstyled predictive-search__reset-button"
+              class="button-unstyled predictive-search__reset-button unime-search__reset"
               ref="resetButton"
               hidden
               on:click="/resetSearch"
@@ -91,7 +99,7 @@
           </div>
           <button
             type="button"
-            class="button predictive-search__close-modal-button"
+            class="button predictive-search__close-modal-button unime-search__close"
             aria-label="{{ 'accessibility.close_dialog' | t }}"
             on:click="dialog-component/closeDialog"
             ref="closeModalButton"
@@ -102,9 +110,9 @@
           </button>
         </div>
 
-        <div class="predictive-search-form__content-wrapper">
+        <div class="predictive-search-form__content-wrapper unime-search__content-wrapper">
           <div
-            class="predictive-search-form__content"
+            class="predictive-search-form__content unime-search__content"
             tabindex="-1"
             ref="predictiveSearchResults"
             on:click="/handleModalClick"
@@ -116,9 +124,9 @@
             %}
           </div>
 
-          <div class="predictive-search-form__footer">
+          <div class="predictive-search-form__footer unime-search__footer">
             <button
-              class="button button-primary predictive-search__search-button"
+              class="button button-primary predictive-search__search-button unime-search__search-button"
               ref="viewAllButton"
             >
               {{ 'content.search_results_view_all' | t }}
@@ -525,5 +533,356 @@
   .predictive-search__close-modal-button:hover {
     --button-color: var(--color-foreground);
     --button-background-color: transparent;
+  }
+
+  .unime-search .unime-search__overlay {
+    --modal-width: 100vw;
+
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--unime-search-accent) 6%, transparent), transparent 28%),
+      linear-gradient(180deg, color-mix(in srgb, #ffffff 38%, var(--unime-search-bg)), var(--unime-search-bg));
+    color: var(--unime-search-text);
+  }
+
+  .unime-search .unime-search__overlay::backdrop {
+    background: rgb(58 36 36 / 0.24);
+  }
+
+  .unime-search .dialog-modal[open].search-modal__content.unime-search__overlay {
+    border-radius: 0;
+    box-shadow: none;
+    animation: unime-search-fade-in 180ms ease-out forwards;
+  }
+
+  .unime-search .dialog-modal.search-modal__content.dialog-closing.unime-search__overlay {
+    animation: unime-search-fade-out 160ms ease-in forwards;
+  }
+
+  .unime-search .unime-search__surface {
+    align-items: stretch;
+    width: 100%;
+    min-height: 100%;
+    background: transparent;
+    color: var(--unime-search-text);
+  }
+
+  .unime-search .unime-search__form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100dvh;
+  }
+
+  .unime-search .unime-search__header {
+    position: relative;
+    top: auto;
+    z-index: var(--layer-heightened);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: min(100%, 1380px);
+    margin: 0 auto;
+    padding: clamp(28px, 4.6vw, 58px) clamp(20px, 5vw, 72px) clamp(18px, 2.2vw, 28px);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .unime-search .unime-search__header-inner {
+    width: 33vw;
+    min-width: 320px;
+    max-width: 520px;
+    min-height: 56px;
+    border: 1px solid color-mix(in srgb, var(--unime-search-accent) 28%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, #ffffff 72%, var(--unime-search-bg));
+    color: var(--unime-search-text);
+    box-shadow: 0 18px 44px rgb(82 45 47 / 0.08);
+  }
+
+  .unime-search .unime-search__header-inner:focus-within {
+    outline: 1px solid color-mix(in srgb, var(--unime-search-accent) 56%, transparent);
+    outline-offset: 4px;
+  }
+
+  .unime-search .unime-search__input {
+    min-height: 54px;
+    padding-block: 0;
+    padding-inline: 54px 18px;
+    color: var(--unime-search-text);
+    font-family: var(--font-body--family);
+    font-size: 15px;
+    letter-spacing: 0.04em;
+  }
+
+  .unime-search .unime-search__input::placeholder {
+    color: color-mix(in srgb, var(--unime-search-text) 46%, #ffffff);
+  }
+
+  .unime-search .unime-search__icon {
+    left: 20px;
+    color: var(--unime-search-accent);
+    opacity: 0.88;
+  }
+
+  .unime-search .unime-search__reset {
+    color: var(--unime-search-accent);
+  }
+
+  .unime-search .unime-search__close {
+    width: 48px;
+    height: 48px;
+    margin-inline-start: 18px;
+    border: 1px solid color-mix(in srgb, var(--unime-search-accent) 22%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, #ffffff 58%, transparent);
+    color: var(--unime-search-accent);
+    transition: background 180ms ease, transform 180ms ease, border-color 180ms ease;
+  }
+
+  .unime-search .unime-search__close:hover {
+    background: color-mix(in srgb, var(--unime-search-accent) 8%, #ffffff);
+    border-color: color-mix(in srgb, var(--unime-search-accent) 38%, transparent);
+    color: var(--unime-search-accent);
+    transform: translateY(-1px);
+  }
+
+  .unime-search .unime-search__content-wrapper {
+    position: relative;
+    top: auto;
+    left: auto;
+    z-index: var(--layer-base);
+    flex: 1;
+    width: 100%;
+    max-height: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .unime-search .unime-search__content {
+    max-height: none;
+    height: 100%;
+    overflow-y: auto;
+    background: transparent;
+  }
+
+  .unime-search .predictive-search-dropdown {
+    background: transparent;
+  }
+
+  .unime-search .predictive-search-results__inner {
+    padding-block: 0 clamp(28px, 5vw, 72px);
+    color: var(--unime-search-text);
+  }
+
+  .unime-search .unime-search__empty {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.34fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 96px);
+    width: min(100%, 1380px);
+    margin: 0 auto;
+    padding: clamp(12px, 1.8vw, 24px) clamp(20px, 5vw, 72px) clamp(34px, 5vw, 78px);
+  }
+
+  .unime-search .unime-search__empty-heading {
+    margin: 0 0 26px;
+    color: var(--unime-search-accent);
+    font-family: var(--font-body--family);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.18em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .unime-search .unime-search__popular-list {
+    display: grid;
+    gap: 16px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .unime-search .unime-search__popular-link {
+    display: inline-flex;
+    width: fit-content;
+    color: var(--unime-search-text);
+    font-family: var(--font-body--family);
+    font-size: 14px;
+    font-weight: 520;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 160ms ease, transform 160ms ease;
+  }
+
+  .unime-search .unime-search__popular-link:hover,
+  .unime-search .unime-search__popular-link:focus-visible {
+    color: var(--unime-search-accent);
+    transform: translateX(3px);
+  }
+
+  .unime-search .unime-search__product-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .unime-search .unime-search__product-card {
+    display: grid;
+    grid-template-rows: auto auto auto;
+    min-height: 100%;
+    padding: 0 0 14px;
+    background: color-mix(in srgb, #ffffff 54%, var(--unime-search-bg));
+    color: var(--unime-search-text);
+    text-align: center;
+    text-decoration: none;
+    transition: color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .unime-search .unime-search__product-card:hover,
+  .unime-search .unime-search__product-card:focus-visible {
+    color: var(--unime-search-accent);
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px rgb(82 45 47 / 0.1);
+  }
+
+  .unime-search .unime-search__product-media {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--unime-search-bg) 72%, #ffffff);
+  }
+
+  .unime-search .unime-search__product-image,
+  .unime-search .unime-search__product-placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .unime-search .unime-search__product-title {
+    margin: 14px 14px 0;
+    font-family: var(--font-body--family);
+    font-size: 13px;
+    font-weight: 680;
+    letter-spacing: 0.08em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  .unime-search .unime-search__product-price {
+    margin: 8px 14px 0;
+    color: color-mix(in srgb, var(--unime-search-text) 76%, #ffffff);
+    font-family: var(--font-body--family);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+
+  .unime-search .unime-search__empty-note {
+    margin: 0;
+    color: color-mix(in srgb, var(--unime-search-text) 68%, #ffffff);
+    font-family: var(--font-body--family);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .unime-search .unime-search__footer {
+    background: linear-gradient(0deg, var(--unime-search-bg), transparent);
+  }
+
+  .unime-search .unime-search__search-button {
+    background: var(--unime-search-accent);
+    color: #fffaf6;
+  }
+
+  @keyframes unime-search-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes unime-search-fade-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .unime-search .unime-search__overlay {
+      overflow-y: auto;
+    }
+
+    .unime-search .unime-search__header {
+      gap: 12px;
+      padding: 20px 16px 12px;
+    }
+
+    .unime-search .unime-search__header-inner {
+      width: calc(100vw - 86px);
+      min-width: 0;
+      max-width: none;
+      min-height: 50px;
+    }
+
+    .unime-search .unime-search__input {
+      min-height: 50px;
+      padding-inline: 48px 12px;
+      font-size: 14px;
+    }
+
+    .unime-search .unime-search__icon {
+      left: 16px;
+    }
+
+    .unime-search .unime-search__close {
+      flex: 0 0 46px;
+      width: 46px;
+      height: 46px;
+      margin-inline-start: 0;
+    }
+
+    .unime-search .unime-search__empty {
+      grid-template-columns: 1fr;
+      gap: 30px;
+      padding: 18px 16px 42px;
+    }
+
+    .unime-search .unime-search__empty-heading {
+      margin-bottom: 16px;
+    }
+
+    .unime-search .unime-search__popular-list {
+      gap: 12px;
+    }
+
+    .unime-search .unime-search__product-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
   }
 {% endstylesheet %}
