@@ -2,10 +2,11 @@
 
 {% liquid
 	assign full_image = section.settings.full_image
+	assign mobile_full_image = section.settings.mobile_full_image
 	assign header_info_button = section.settings.header_info_button
+	assign header_info_button_url = section.settings.header_info_button_url
     assign header_info_title = section.settings.header_info_title
     assign header_info_detail = section.settings.header_info_detail
-	assign footer_info_button = section.settings.footer_info_button
     assign footer_info_button_text = section.settings.footer_info_button_text
     assign footer_info_button_url = section.settings.footer_info_button_url
     assign footer_info_button_target = section.settings.footer_info_button_target
@@ -16,10 +17,36 @@
 
 
 <section>
-	<div class="section-buttons-full-img-container">
+	<div class="section-buttons-full-img-container" data-section-buttons-full-img="{{ section.id }}">
 		{% if full_image != blank  %}
 		<div class="full-img">
-			{% render 'image', image: section.settings.full_image %}
+			{% if mobile_full_image != blank %}
+				<picture class="full-img__picture">
+					<source
+						media="(max-width: 768px)"
+						srcset="{{ mobile_full_image | image_url: width: 900 }}"
+					>
+					{{
+						full_image
+						| image_url: width: 2200
+						| image_tag:
+							class: 'full-img__media',
+							loading: 'lazy',
+							widths: '750, 1100, 1500, 1800, 2200',
+							sizes: '100vw'
+					}}
+				</picture>
+			{% else %}
+				{{
+					full_image
+					| image_url: width: 2200
+					| image_tag:
+						class: 'full-img__media',
+						loading: 'lazy',
+						widths: '750, 1100, 1500, 1800, 2200',
+						sizes: '100vw'
+				}}
+			{% endif %}
 			<div class="full-img-info">
 				
 				{% if header_info_title != blank  %}
@@ -29,9 +56,15 @@
 				{% endif %}
 
                 {% if header_info_button != blank  %}
-                    <div class="header-info-button" >
-                        {{ header_info_button }}
-                    </div>
+					{% if header_info_button_url != blank %}
+						<a href="{{ header_info_button_url }}" class="header-info-button">
+							{{ header_info_button }}
+						</a>
+					{% else %}
+						<div class="header-info-button" >
+							{{ header_info_button }}
+						</div>
+					{% endif %}
                 {% endif %}
                 
 
@@ -63,9 +96,44 @@
 
 			
 			{% for block in blocks %}
-			<div class="full-img-buttons" style="top: {{ block.settings.button_top }}%; left: {{ block.settings.button_left }}%;" data-button-index="{{ forloop.index0 }}" >
+			{% liquid
+				assign hotspot_product = block.settings.product
+				assign popup_image = block.settings.small_img
+				assign popup_title = block.settings.small_img_title
+				assign popup_now_price = block.settings.small_img_detail_now_price
+				assign popup_pre_price = block.settings.small_img_detail_pre_price
+				assign popup_url = block.settings.small_img_url
+				assign popup_url_text = block.settings.small_img_url_text | default: 'View Product'
+
+				if hotspot_product != blank
+					assign popup_title = hotspot_product.title
+					assign popup_now_price = hotspot_product.price | money
+					assign popup_url = hotspot_product.url
+
+					if hotspot_product.featured_image != blank
+						assign popup_image = hotspot_product.featured_image
+					endif
+
+					if hotspot_product.compare_at_price != blank and hotspot_product.compare_at_price > hotspot_product.price
+						assign popup_pre_price = hotspot_product.compare_at_price | money
+					else
+						assign popup_pre_price = blank
+					endif
+				endif
+			%}
+			<div
+				class="full-img-buttons"
+				style="
+					--button-top-desktop: {{ block.settings.button_top }}%;
+					--button-left-desktop: {{ block.settings.button_left }}%;
+					--button-top-mobile: {{ block.settings.mobile_button_top }}%;
+					--button-left-mobile: {{ block.settings.mobile_button_left }}%;
+				"
+				data-button-index="{{ forloop.index0 }}"
+				{{ block.shopify_attributes }}
+			>
 				<div class="full-img-button">
-					<div class="button-circle js-toggle-btn">
+					<div class="button-circle js-toggle-btn" role="button" tabindex="0" aria-expanded="false">
 						
 						<div class="button-circle-solid">
 							
@@ -75,45 +143,55 @@
 				
 					
 
-						<div class="small-img—popup">
-							{% if block.settings.small_img != blank %}
+						<div class="small-img-popup small-img—popup">
+							{% if popup_image != blank %}
 							<div class="small-img-wrapper">
-								{% render 'image', image: block.settings.small_img %}
+								{% if hotspot_product != blank and hotspot_product.featured_image != blank %}
+									{{
+										hotspot_product.featured_image
+										| image_url: width: 420
+										| image_tag:
+											class: 'small-img-image',
+											loading: 'lazy',
+											widths: '180, 260, 360, 420',
+											sizes: '(max-width: 768px) 36vw, 200px'
+									}}
+								{% else %}
+									{% render 'image', image: popup_image, class: 'small-img-image' %}
+								{% endif %}
 							</div>
 							{% endif %}
 							
 							<div class="small-img-info">
-								{% if block.settings.small_img_title != blank %}
+								{% if popup_title != blank %}
 								<div class="small-img-title">
-									{{ block.settings.small_img_title }}
+									{{ popup_title }}
 								</div>
 								{% endif %}
 									
 								<div class="small-img-detail">
 		
-									{% if block.settings.small_img_detail_now_price != blank %}
+									{% if popup_now_price != blank %}
 									<div class="small-img-detail-now-price">
-										{{ block.settings.small_img_detail_now_price }}
+										{{ popup_now_price }}
 									</div>
 									{% endif %}
 
-									{% if block.settings.small_img_detail_pre_price != blank %}
+									{% if popup_pre_price != blank %}
 									<div class="small-img-detail-pre-price">
-										{{ block.settings.small_img_detail_pre_price }}
+										{{ popup_pre_price }}
 									</div>
 									{% endif %}
 								</div>
 								
-							{% if block.settings.small_img_url_text != blank %}	
-								{% comment %} {% if block.settings.small_img_url != blank %} {% endcomment %}
-								<a href="{{ block.settings.small_img_url }}" class="small-img-url">
+							{% if popup_url_text != blank and popup_url != blank %}	
+								<a href="{{ popup_url }}" class="small-img-url">
 									
 										<div class="small-img-url_text">
-											{{  block.settings.small_img_url_text }}
+											{{ popup_url_text }}
 										</div>
 
 								</a>
-								{% comment %} {% endif %} {% endcomment %}
 							{% endif %}
 							</div>
 						</div>
@@ -127,153 +205,128 @@
 	</div>
 </section>
 
-{% comment %} <script>
-(function() {
-    function initButtonPopups() {
-        const buttons = document.querySelectorAll('.full-img-buttons');
-        
-        buttons.forEach(function(button) {
-            const buttonElement = button.querySelector('.full-img-button');
-            const popup = button.querySelector('.full-small-img');
-            
-            if (!buttonElement || !popup) return;
-            
-            function adjustPopupPosition() {
-                // 先显示popup以获取其尺寸
-                popup.style.visibility = 'visible';
-                popup.style.opacity = '1';
-                popup.style.pointerEvents = 'auto';
-                
-                const buttonRect = buttonElement.getBoundingClientRect();
-                const popupRect = popup.getBoundingClientRect();
-                const viewportWidth = window.innerWidth;
-                const viewportHeight = window.innerHeight;
-                const padding = 20;
-                
-                // 重置位置
-                popup.style.left = '';
-                popup.style.right = '';
-                popup.style.top = '';
-                popup.style.bottom = '';
-                popup.style.transform = '';
-                
-                const popupWidth = popupRect.width;
-                const popupHeight = popupRect.height;
-                const buttonCenterX = buttonRect.left + buttonRect.width / 2;
-                const buttonCenterY = buttonRect.top + buttonRect.height / 2;
-                
-                // 决定水平位置：优先右侧，空间不足则左侧
-                let horizontalPosition = 'right';
-                if (buttonRect.right + popupWidth + padding > viewportWidth - padding) {
-                    if (buttonRect.left - popupWidth - padding >= padding) {
-                        horizontalPosition = 'left';
-                    } else {
-                        // 两侧空间都不足，选择空间更大的一侧
-                        const rightSpace = viewportWidth - buttonRect.right - padding;
-                        const leftSpace = buttonRect.left - padding;
-                        horizontalPosition = rightSpace > leftSpace ? 'right' : 'left';
-                    }
-                }
-                
-                // 决定垂直位置：优先居中，空间不足则调整
-                let verticalPosition = 'center';
-                let topOffset = 0;
-                
-                if (buttonCenterY - popupHeight / 2 < padding) {
-                    // 顶部空间不足
-                    verticalPosition = 'top';
-                    topOffset = padding - buttonRect.top;
-                } else if (buttonCenterY + popupHeight / 2 > viewportHeight - padding) {
-                    // 底部空间不足
-                    verticalPosition = 'bottom';
-                    topOffset = viewportHeight - padding - popupHeight - buttonRect.top;
-                } else {
-                    // 可以居中
-                    topOffset = buttonCenterY - buttonRect.top - popupHeight / 2;
-                }
-                
-                // 应用水平位置
-                if (horizontalPosition === 'left') {
-                    popup.style.right = (viewportWidth - buttonRect.left + padding) + 'px';
-                    popup.style.left = 'auto';
-                } else {
-                    popup.style.left = (buttonRect.width / 2 + padding) + 'px';
-                    popup.style.right = 'auto';
-                }
-                
-                // 应用垂直位置
-                popup.style.top = topOffset + 'px';
-                if (verticalPosition === 'center') {
-                    popup.style.transform = 'translateY(0)';
-                } else {
-                    popup.style.transform = 'translateY(0)';
-                }
-            }
-            
-            // 鼠标进入时调整位置
-            buttonElement.addEventListener('mouseenter', function() {
-                requestAnimationFrame(function() {
-                    adjustPopupPosition();
-                });
-            });
-            
-            // 鼠标离开时隐藏
-            buttonElement.addEventListener('mouseleave', function() {
-                popup.style.visibility = 'hidden';
-                popup.style.opacity = '0';
-                popup.style.pointerEvents = 'none';
-            });
-            
-            // 窗口大小改变时重新调整（仅在显示时）
-            let resizeTimer;
-            window.addEventListener('resize', function() {
-                if (popup.style.opacity === '1') {
-                    clearTimeout(resizeTimer);
-                    resizeTimer = setTimeout(function() {
-                        adjustPopupPosition();
-                    }, 100);
-                }
-            });
-        });
-    }
-    
-    // 页面加载完成后初始化
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initButtonPopups);
-    } else {
-        initButtonPopups();
-    }
-})();
-</script> {% endcomment %}
-
 <script>
-document.addEventListener('click', (e) => {
-  const clickedBtn = e.target.closest('.js-toggle-btn');      // 是否点在圆点(或圆点内部)
-  const clickedPopup = e.target.closest('.small-img—popup');   // 是否点在弹窗(或弹窗内部)
+(() => {
+  const sectionId = {{ section.id | json }};
+  const root = document.querySelector(`[data-section-buttons-full-img="${sectionId}"]`);
 
-  // 情况 A：点在弹窗内部 -> 什么都不做（允许点击图片/文字/链接）
-  if (clickedPopup) return;
+  if (!root || root.dataset.hotspotsReady === 'true') return;
 
-  // 情况 B：点在某个圆点上
-  if (clickedBtn) {
-    // 关闭其他圆点的弹窗
-    document.querySelectorAll('.js-toggle-btn.is-active').forEach((el) => {
-      if (el !== clickedBtn) el.classList.remove('is-active');
+  root.dataset.hotspotsReady = 'true';
+
+  const clamp = (value, min, max) => {
+    if (max < min) return min;
+    return Math.min(Math.max(value, min), max);
+  };
+
+  const closeButton = (button) => {
+    button.classList.remove('is-active');
+    button.setAttribute('aria-expanded', 'false');
+  };
+
+  const closeAll = (exceptButton = null) => {
+    root.querySelectorAll('.js-toggle-btn.is-active').forEach((button) => {
+      if (button !== exceptButton) closeButton(button);
     });
+  };
 
-    // 只切换当前圆点（再点一次才关闭）
-    clickedBtn.classList.toggle('is-active');
-    return;
-  }
+  const positionPopup = (button) => {
+    const popup = button.querySelector('.small-img-popup');
+    const media = button.closest('.full-img');
 
-  // 情况 C：点在页面其它任何地方 -> 关闭所有弹窗
-  document.querySelectorAll('.js-toggle-btn.is-active').forEach((el) => {
-    el.classList.remove('is-active');
+    if (!popup || !media) return;
+
+    popup.style.removeProperty('--popup-left');
+    popup.style.removeProperty('--popup-top');
+    popup.style.removeProperty('--popup-fallback-y');
+
+    const mediaRect = media.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const popupRect = popup.getBoundingClientRect();
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
+    const padding = isMobile ? 12 : 16;
+    const gap = isMobile ? 12 : 16;
+    let left;
+    let top;
+
+    if (isMobile) {
+      left = padding;
+      top = mediaRect.height - popupRect.height - padding;
+    } else {
+      const rightLeft = buttonRect.right - mediaRect.left + gap;
+      const leftLeft = buttonRect.left - mediaRect.left - popupRect.width - gap;
+      const rightFits = rightLeft + popupRect.width <= mediaRect.width - padding;
+      const leftFits = leftLeft >= padding;
+
+      if (rightFits) {
+        left = rightLeft;
+      } else if (leftFits) {
+        left = leftLeft;
+      } else {
+        left = clamp(rightLeft, padding, mediaRect.width - popupRect.width - padding);
+      }
+
+      const centeredTop = buttonRect.top - mediaRect.top + (buttonRect.height / 2) - (popupRect.height / 2);
+      top = clamp(centeredTop, padding, mediaRect.height - popupRect.height - padding);
+    }
+
+    left = clamp(left, padding, mediaRect.width - popupRect.width - padding);
+    top = clamp(top, padding, mediaRect.height - popupRect.height - padding);
+
+    popup.style.setProperty('--popup-left', `${left - (buttonRect.left - mediaRect.left)}px`);
+    popup.style.setProperty('--popup-top', `${top - (buttonRect.top - mediaRect.top)}px`);
+    popup.style.setProperty('--popup-fallback-y', '0px');
+  };
+
+  const openButton = (button) => {
+    closeAll(button);
+    button.classList.add('is-active');
+    button.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => positionPopup(button));
+  };
+
+  root.addEventListener('click', (event) => {
+    const clickedPopup = event.target.closest('.small-img-popup');
+    const clickedButton = event.target.closest('.js-toggle-btn');
+
+    if (clickedPopup) return;
+
+    if (clickedButton && root.contains(clickedButton)) {
+      if (clickedButton.classList.contains('is-active')) {
+        closeButton(clickedButton);
+      } else {
+        openButton(clickedButton);
+      }
+    }
   });
-});
 
+  root.addEventListener('keydown', (event) => {
+    const button = event.target.closest('.js-toggle-btn');
 
+    if (!button) return;
 
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (button.classList.contains('is-active')) {
+        closeButton(button);
+      } else {
+        openButton(button);
+      }
+    }
+
+    if (event.key === 'Escape') {
+      closeButton(button);
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!root.contains(event.target)) closeAll();
+  });
+
+  window.addEventListener('resize', () => {
+    root.querySelectorAll('.js-toggle-btn.is-active').forEach(positionPopup);
+  });
+})();
 </script>
 
 {% schema %}
@@ -285,6 +338,11 @@ document.addEventListener('click', (e) => {
 				"type": "image_picker",
 				"id": "full_image",
 				"label": "Full Image"
+			},
+			{
+				"type": "image_picker",
+				"id": "mobile_full_image",
+				"label": "Mobile Full Image"
 			},
 			{
 				"type": "text",
@@ -357,34 +415,60 @@ document.addEventListener('click', (e) => {
 						"unit": "%"
 					},
 					{
+						"type": "range",
+						"id": "mobile_button_top",
+						"label": "Mobile Button Top Position (%)",
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"default": 50,
+						"unit": "%"
+					},
+					{
+						"type": "range",
+						"id": "mobile_button_left",
+						"label": "Mobile Button Left Position (%)",
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"default": 50,
+						"unit": "%"
+					},
+					{
+						"type": "product",
+						"id": "product",
+						"label": "Product"
+					},
+					{
 						"type": "image_picker",
 						"id": "small_img",
-						"label": "Small Img"
+						"label": "Fallback Small Img"
 					},
                     {
                         "type": "text",
                         "id": "small_img_title",
-                        "label": "Small Img Title"
+                        "label": "Fallback Small Img Title"
                     },
 					{
                         "type": "text",
                         "id": "small_img_detail_now_price",
-                        "label": "Small Img Detail Now Price"
+                        "label": "Fallback Small Img Detail Now Price"
                     },
 					{
                         "type": "text",
                         "id": "small_img_detail_pre_price",
-                        "label": "Small Img Detail Pre Price"
+                        "label": "Fallback Small Img Detail Pre Price"
                     },
                     {
                         "type": "url",
                         "id": "small_img_url",
-                        "label": "Small Img Url"
+                        "label": "Fallback Small Img Url"
                     },
 					{
                         "type": "text",
                         "id": "small_img_url_text",
-                        "label": "Small Img Url Text"
+                        "label": "Product Link Text",
+						"default": "View Product"
                     }
                 ]
             }

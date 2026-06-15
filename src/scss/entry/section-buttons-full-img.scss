@@ -18,6 +18,14 @@
     }
        
     }
+    .full-img__picture,
+    .full-img__media,
+    .full-img > img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
     .full-img-info {
         z-index: 1;
         display: flex;
@@ -31,10 +39,16 @@
         
         @media (max-width: 768px){
             align-items: flex-start;
+
+            left: 0%;
+            top: 40%;
         }
 
     }
     .header-info-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         font-family: $font-myriad;
         font-size: 14px;
         line-height: 24px;
@@ -43,6 +57,7 @@
         text-align: center;
         width: 132px;
         color: #fff;
+        text-decoration: none;
 
         @media (max-width: 768px){
             font-size: 10px;
@@ -55,7 +70,7 @@
         line-height: 45px;
         color: #fff;
         @media (max-width: 768px){
-            font-size: 27px;
+            font-size: 33px;
             line-height: 15px;
         }
     }
@@ -67,7 +82,7 @@
         width: 526px;
 
         @media (max-width: 768px){
-            font-size: 10px;
+            font-size: 18px;
             width: 380px;
         }
     }
@@ -93,7 +108,9 @@
         cursor: pointer;
 
         @media (max-width: 768px){
-            left: 80%;
+            left: 7%;
+            top: 53%;
+            bottom: none;
             font-size: 11px;
             width: 120px;
             height: 40px;
@@ -108,8 +125,15 @@
     .full-img-buttons{
         z-index: 1;
         position: absolute;
-        // transform: translate(-50%, -50%);
+        top: var(--button-top-desktop);
+        left: var(--button-left-desktop);
         cursor: pointer;
+
+        @media (max-width: 768px){
+            top: var(--button-top-mobile);
+            left: var(--button-left-mobile);
+        }
+
         .full-img-button{
         transform: translate(-50%, -50%);
 
@@ -122,6 +146,13 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
+                outline: none;
+
+                &:focus-visible {
+                    .button-circle-solid {
+                        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+                    }
+                }
                 
                 .button-circle-solid{
                     position: absolute;
@@ -145,7 +176,7 @@
                 }   
 
                
-                 &.is-active {
+                &.is-active {
                     .btn-default {
                     background-color:rgba(255, 255, 255, 1)
                     }
@@ -155,37 +186,40 @@
     }
 
     
-    .small-img—popup {
-        // display: flex;
-        // flex-direction: column;
+    .small-img-popup {
         width: 240px;
-        height: 376px;
+        min-height: 320px;
         position: absolute;
         display: none;
-        top: 50%;
-        left: calc(100% + 16px);
-        transform: translateY(-50%);
+        top: var(--popup-top, 50%);
+        left: var(--popup-left, calc(100% + 16px));
         z-index: 50;
-
         background-color: rgba(255, 255, 255, 0.3);
         border: 1px solid white;
         backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
         overflow: hidden;
-        /* ✅ 关键：初始隐藏（可动画） */
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        /* ✅ 初始状态：稍微往右 + 微缩放（更高级） */
-        transform: translate(12px, -50%) scale(0.98);
+        transform: translate(12px, var(--popup-fallback-y, -50%)) scale(0.98);
       
-        /* ✅ 动画：opacity/transform 可动画；visibility 延迟隐藏 */
         transition:
           opacity 0.25s ease,
           transform 0.25s ease,
           visibility 0s linear 0.25s;
 
+        @media (max-width: 768px){
+            width: calc(100vw - 24px);
+            max-width: 340px;
+            min-height: unset;
+            flex-direction: row;
+            align-items: stretch;
+            transform: translate(0, 14px) scale(0.98);
+        }
+
     }
-    .button-circle.is-active .small-img—popup {
+    .button-circle.is-active .small-img-popup {
         display: flex;            
         flex-direction: column;
 
@@ -193,20 +227,24 @@
         visibility: visible;
         pointer-events: auto;
 
-        transform: translate(0, -50%) scale(1);
+        transform: translate(0, var(--popup-fallback-y, -50%)) scale(1);
 
         transition:
         opacity 0.25s ease,
         transform 0.25s ease,
         visibility 0s linear 0s;
+
+        @media (max-width: 768px){
+            flex-direction: row;
+            transform: translate(0, 0) scale(1);
+        }
       }
 
 
       
     .small-img-wrapper {
-        // height: 100%;
-
         position: relative;
+        flex: 0 0 auto;
         &::after{
             content: '';
             display: block;
@@ -223,15 +261,42 @@
             padding: 25.5px 20px 0 20px;
         }
 
+        @media (max-width: 768px){
+            width: 112px;
+            min-height: 112px;
+
+            &::after{
+                padding-top: 100%;
+            }
+
+            img {
+                padding: 10px;
+            }
+        }
+
     }
     .small-img-info{
         padding: 16px 20px 25.5px 20px ;
+
+        @media (max-width: 768px){
+            display: flex;
+            flex: 1 1 auto;
+            min-width: 0;
+            flex-direction: column;
+            justify-content: center;
+            padding: 14px 14px 14px 0;
+        }
     }
     .small-img-title{
         font-family: $font-myriad;
         font-size: 16px;
         line-height: 18px;
         color: white;
+
+        @media (max-width: 768px){
+            font-size: 14px;
+            line-height: 17px;
+        }
     }
     .small-img-detail{
         display: flex;
@@ -239,6 +304,7 @@
         font-family: $font-myriad;
         font-size: 16px;
         gap: 12px;
+        margin-top: 8px;
         // line-height: 18px;
       .small-img-detail-now-price{
         color: white;
@@ -247,6 +313,13 @@
         color: rgb(236 226 226 / 35%);
         text-decoration: line-through;
         text-decoration-thickness: 2px;
+      }
+
+      @media (max-width: 768px){
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 13px;
+        margin-top: 7px;
       }
     }
 
@@ -257,5 +330,11 @@
         color: white;
         text-decoration: underline;
         text-decoration-thickness: 2px;
+
+        @media (max-width: 768px){
+            font-size: 13px;
+            line-height: 120%;
+            margin-top: 12px;
+        }
     }
 }

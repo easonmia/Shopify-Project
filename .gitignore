@@ -10,6 +10,7 @@ config/settings_data.json
 shopify.theme.toml
 sections/*.json
 templates/*.json
+!templates/page.press-on-guide.json
 
 # Auto generated files
 **.autojs.**
