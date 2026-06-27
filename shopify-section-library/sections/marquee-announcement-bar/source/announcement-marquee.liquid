@@ -1,0 +1,59 @@
+{{ 'announcement-marquee.css' | asset_url | stylesheet_tag }}
+
+{% schema %}
+{
+  "name": "Marquee Announcement",
+  "settings": [
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement Text",
+      "default": "SIGN UP FOR 10% OFF"
+    },
+    {
+      "type": "url",
+      "id": "announcement_link",
+      "label": "Link URL"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#6a40d4"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Marquee Announcement Bar"
+    }
+  ]
+}
+{% endschema %}
+
+
+
+{%- assign visibility_class = '' -%}
+{%- if section.settings.display_mode == 'desktop' -%}
+  {%- assign visibility_class = 'desktop-only' -%}
+{%- elsif section.settings.display_mode == 'mobile' -%}
+  {%- assign visibility_class = 'mobile-only' -%}
+{%- endif -%}
+
+<div class="marquee-bar {{ visibility_class }}"
+  style="
+  --bg-color: {{ section.settings.bg_color }};
+  --text-color: {{ section.settings.text_color }};">
+  <a href="{{ section.settings.announcement_link }}">
+    <div class="marquee-content">
+      {% for i in (1..10) %}
+        <span>{{ section.settings.announcement_text }}</span>
+      {% endfor %}
+    </div>
+  </a>
+</div>

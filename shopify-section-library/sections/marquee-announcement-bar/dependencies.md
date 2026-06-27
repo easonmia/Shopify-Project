@@ -1,17 +1,21 @@
-# Marquee Announcement Bar Dependencies
+# Marquee Announcement Bar Dependencies / 依赖
 
-## Source File
+## Required Files / 必需文件
 
-- sections/announcement-marquee.liquid
+- `source/announcement-marquee.liquid`
+- `source/announcement-marquee.css`
 
-## Related Assets / Templates
+## Theme Runtime Paths / Shopify Theme 中的位置
 
-- assets/announcement-marquee.css
+- `sections/announcement-marquee.liquid`
+- `assets/announcement-marquee.css`
 
-## Missing Before Reuse
+## External Dependencies / 外部依赖
 
-- Real storefront screenshots.
-- Theme Editor settings screenshot.
-- Manual testing notes.
-- Accessibility review.
-- Clean reusable code decision.
+None. / 无。
+
+## Missing Before Portfolio Ready / 作品集发布前还缺
+
+- Real storefront desktop screenshot. / 真实桌面端效果截图。
+- Real storefront mobile screenshot. / 真实移动端效果截图。
+- Optional GIF or short video showing the marquee motion. / 可选：展示滚动效果的 GIF 或短视频。
