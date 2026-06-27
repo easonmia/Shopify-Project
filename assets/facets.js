@@ -858,6 +858,117 @@ if (!customElements.get('facet-status-component')) {
   customElements.define('facet-status-component', FacetStatusComponent);
 }
 
+class UnimeFilterFocusManager extends HTMLElement {
+  /** @type {HTMLElement | null} */
+  #lastTrigger = null;
+
+  /** @type {AbortController | null} */
+  #controller = null;
+
+  connectedCallback() {
+    const drawer = this.closest('dialog-component');
+    if (!(drawer instanceof HTMLElement)) return;
+
+    this.#controller = new AbortController();
+    const { signal } = this.#controller;
+
+    document.addEventListener('click', this.#rememberTrigger, { capture: true, signal });
+    drawer.addEventListener('dialog:open', this.#handleOpen, { signal });
+    drawer.addEventListener('dialog:close', this.#handleClose, { signal });
+    drawer.addEventListener('toggle', this.#handleDisclosureToggle, { capture: true, signal });
+    this.#syncDisclosures(drawer);
+  }
+
+  disconnectedCallback() {
+    this.#controller?.abort();
+    this.#controller = null;
+  }
+
+  /**
+   * @param {MouseEvent} event
+   */
+  #rememberTrigger = (event) => {
+    if (!(event.target instanceof Element)) return;
+
+    const drawer = this.closest('dialog-component');
+    if (!(drawer instanceof HTMLElement)) return;
+
+    const trigger = event.target.closest('[data-unime-filter-trigger]');
+    if (!(trigger instanceof HTMLElement)) return;
+    if (trigger.getAttribute('aria-controls') !== drawer.id) return;
+
+    this.#lastTrigger = trigger;
+  };
+
+  #handleOpen = () => {
+    const drawer = this.closest('dialog-component');
+    if (!(drawer instanceof HTMLElement)) return;
+
+    this.#setTriggerExpanded(drawer, true);
+    this.#syncDisclosures(drawer);
+
+    requestAnimationFrame(() => {
+      const closeButton = drawer.querySelector('[data-unime-filter-close]');
+      if (closeButton instanceof HTMLElement) closeButton.focus();
+    });
+  };
+
+  #handleClose = () => {
+    const drawer = this.closest('dialog-component');
+    if (!(drawer instanceof HTMLElement)) return;
+
+    this.#setTriggerExpanded(drawer, false);
+
+    if (this.#lastTrigger?.isConnected) {
+      this.#lastTrigger.focus();
+    }
+  };
+
+  /**
+   * @param {ToggleEvent} event
+   */
+  #handleDisclosureToggle = (event) => {
+    if (!(event.target instanceof HTMLDetailsElement)) return;
+    if (!event.target.matches('[data-unime-filter-disclosure]')) return;
+
+    this.#syncDisclosure(event.target);
+  };
+
+  /**
+   * @param {HTMLElement} drawer
+   * @param {boolean} isExpanded
+   */
+  #setTriggerExpanded(drawer, isExpanded) {
+    const selector = `[data-unime-filter-trigger][aria-controls="${drawer.id}"]`;
+    document.querySelectorAll(selector).forEach((trigger) => {
+      trigger.setAttribute('aria-expanded', isExpanded.toString());
+    });
+  }
+
+  /**
+   * @param {HTMLElement} root
+   */
+  #syncDisclosures(root) {
+    root.querySelectorAll('details[data-unime-filter-disclosure]').forEach((details) => {
+      if (details instanceof HTMLDetailsElement) this.#syncDisclosure(details);
+    });
+  }
+
+  /**
+   * @param {HTMLDetailsElement} details
+   */
+  #syncDisclosure(details) {
+    const summary = details.querySelector('summary');
+    if (!(summary instanceof HTMLElement)) return;
+
+    summary.setAttribute('aria-expanded', details.open.toString());
+  }
+}
+
+if (!customElements.get('unime-filter-focus-manager')) {
+  customElements.define('unime-filter-focus-manager', UnimeFilterFocusManager);
+}
+
 /**
  * Default currency decimals used in most currenies
  * @constant {number}

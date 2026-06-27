@@ -1,0 +1,711 @@
+{{ 'unime-contact-page.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign heading = section.settings.heading | default: 'Contact Unime'
+  assign support_email = section.settings.support_email | default: shop.email
+  assign hero_image = section.settings.hero_image
+  assign hero_mobile_image = section.settings.hero_mobile_image
+  assign detail_image = section.settings.detail_image
+  assign opt_out_subject = section.settings.opt_out_subject | default: 'Email preference opt out' | url_encode
+%}
+
+{% style %}
+  #shopify-section-{{ section.id }} {
+    --unime-contact-bg: {{ section.settings.background_color }};
+    --unime-contact-surface: {{ section.settings.surface_color }};
+    --unime-contact-surface-soft: {{ section.settings.soft_surface_color }};
+    --unime-contact-heading: {{ section.settings.heading_color }};
+    --unime-contact-text: {{ section.settings.text_color }};
+    --unime-contact-muted: {{ section.settings.muted_text_color }};
+    --unime-contact-accent: {{ section.settings.accent_color }};
+    --unime-contact-accent-soft: {{ section.settings.soft_accent_color }};
+    --unime-contact-border: {{ section.settings.border_color }};
+    --unime-contact-hero-image: url('{{ 'butterfly-bp- desktop.png' | asset_url }}');
+    --unime-contact-hero-mobile-image: url('{{ 'butterfly-bp-mobile.png' | asset_url }}');
+    --unime-contact-detail-image: url('{{ 'unime-red-logo.png' | asset_url }}');
+  }
+
+  {% if hero_image != blank %}
+    #shopify-section-{{ section.id }} {
+      --unime-contact-hero-image: url('{{ hero_image | image_url: width: 2400 }}');
+    }
+  {% endif %}
+
+  {% if hero_mobile_image != blank %}
+    #shopify-section-{{ section.id }} {
+      --unime-contact-hero-mobile-image: url('{{ hero_mobile_image | image_url: width: 1400 }}');
+    }
+  {% elsif hero_image != blank %}
+    #shopify-section-{{ section.id }} {
+      --unime-contact-hero-mobile-image: url('{{ hero_image | image_url: width: 1400 }}');
+    }
+  {% endif %}
+
+  {% if detail_image != blank %}
+    #shopify-section-{{ section.id }} {
+      --unime-contact-detail-image: url('{{ detail_image | image_url: width: 520 }}');
+    }
+  {% endif %}
+{% endstyle %}
+
+<section
+  class="unime-contact"
+  data-unime-contact-section="{{ section.id }}"
+  aria-label="{{ heading | escape }}"
+>
+  <div class="unime-contact__layout unime-contact__main-grid">
+    <div class="unime-contact__intro unime-contact__hero">
+      {% if section.settings.kicker != blank %}
+        <p class="unime-contact__kicker">{{ section.settings.kicker | escape }}</p>
+      {% endif %}
+
+      <h1 class="unime-contact__heading">{{ heading | escape }}</h1>
+
+      <div class="unime-contact__divider" aria-hidden="true">
+        <span></span>
+        <b>{{ section.settings.divider_symbol | default: '&hearts;' }}</b>
+        <span></span>
+      </div>
+
+      {% if section.settings.intro_text != blank %}
+        <div class="unime-contact__intro-text">
+          {{ section.settings.intro_text | escape | newline_to_br }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.hero_badges != blank %}
+        <div class="unime-contact__badges" aria-label="{{ section.settings.hero_badges_label | escape }}">
+          {% assign badge_values = section.settings.hero_badges | split: ',' %}
+          {% for badge in badge_values %}
+            {% assign badge_text = badge | strip %}
+            {% if badge_text != blank %}
+              <span>{{ badge_text | escape }}</span>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="unime-contact-form-card">
+      {% if section.settings.form_kicker != blank %}
+        <p class="unime-contact-card__kicker">{{ section.settings.form_kicker | escape }}</p>
+      {% endif %}
+      <h2>{{ section.settings.form_heading | escape }}</h2>
+
+      <div class="unime-contact-card__divider" aria-hidden="true">
+        <span></span>
+        <b>{{ section.settings.divider_symbol | default: '&hearts;' }}</b>
+        <span></span>
+      </div>
+
+      {% assign contact_form_id = 'UnimeContactForm-' | append: section.id %}
+      {% form 'contact', id: contact_form_id, class: 'unime-contact-form' %}
+        {% if form.errors %}
+          <div class="unime-contact-form__message unime-contact-form__message--error" tabindex="-1" autofocus>
+            {{ form.errors | default_errors }}
+          </div>
+        {% endif %}
+
+        {% if form.posted_successfully? %}
+          <div class="unime-contact-form__message unime-contact-form__message--success" tabindex="-1" autofocus>
+            {{ section.settings.success_message | escape }}
+          </div>
+        {% endif %}
+
+        <div class="unime-contact-form__row">
+          <div class="unime-contact-field">
+            <label for="{{ contact_form_id }}-name">{{ section.settings.name_label | escape }}</label>
+            <input
+              id="{{ contact_form_id }}-name"
+              type="text"
+              name="contact[name]"
+              autocomplete="name"
+              value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+              placeholder="{{ section.settings.name_label | escape }}"
+            >
+          </div>
+
+          <div class="unime-contact-field">
+            <label for="{{ contact_form_id }}-email">{{ section.settings.email_label | escape }}</label>
+            <input
+              id="{{ contact_form_id }}-email"
+              type="email"
+              name="contact[email]"
+              autocomplete="email"
+              spellcheck="false"
+              autocapitalize="off"
+              value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+              aria-required="true"
+              required
+              {% if form.errors contains 'email' %}
+                aria-invalid="true"
+              {% endif %}
+              placeholder="{{ section.settings.email_label | escape }}"
+            >
+          </div>
+        </div>
+
+        <div class="unime-contact-field">
+          <label for="{{ contact_form_id }}-order">{{ section.settings.order_label | escape }}</label>
+          <input
+            id="{{ contact_form_id }}-order"
+            type="text"
+            name="contact[Order number]"
+            autocomplete="off"
+            placeholder="{{ section.settings.order_label | escape }}"
+          >
+        </div>
+
+        <div class="unime-contact-field unime-contact-field--select">
+          <label for="{{ contact_form_id }}-topic">{{ section.settings.topic_label | escape }}</label>
+          <select id="{{ contact_form_id }}-topic" name="contact[Topic]" aria-label="{{ section.settings.topic_label | escape }}">
+            <option value="">{{ section.settings.topic_label | escape }}</option>
+            {% assign topic_options = section.settings.topic_options | split: ',' %}
+            {% for topic in topic_options %}
+              {% assign topic_text = topic | strip %}
+              {% if topic_text != blank %}
+                <option value="{{ topic_text | escape }}">{{ topic_text | escape }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="unime-contact-field">
+          <label for="{{ contact_form_id }}-message">{{ section.settings.message_label | escape }}</label>
+          <textarea
+            id="{{ contact_form_id }}-message"
+            name="contact[body]"
+            rows="7"
+            placeholder="{{ section.settings.message_label | escape }}"
+          >{{ form.body }}</textarea>
+        </div>
+
+        <input type="hidden" name="contact[Source page]" value="{{ heading | escape }}">
+
+        <div class="unime-contact-form__footer">
+          {% if section.settings.form_note != blank %}
+            <p>{{ section.settings.form_note | escape }}</p>
+          {% endif %}
+          <button type="submit">{{ section.settings.submit_label | escape }}</button>
+        </div>
+      {% endform %}
+    </div>
+
+    <aside class="unime-contact-quick-help" aria-label="{{ section.settings.quick_help_heading | escape }}">
+      <h2>{{ section.settings.quick_help_heading | escape }}</h2>
+
+      <div class="unime-contact-quick-help__list">
+        {% for block in section.blocks %}
+          {% if block.type == 'quick_help' %}
+            <a
+              class="unime-contact-card"
+              href="{{ block.settings.link | default: '#' }}"
+              {{ block.shopify_attributes }}
+            >
+              <span class="unime-contact-card__icon" aria-hidden="true">
+                {% case block.settings.icon %}
+                  {% when 'orders' %}
+                    {{ 'icon-orders.svg' | inline_asset_content }}
+                  {% when 'reset' %}
+                    {{ 'icon-reset.svg' | inline_asset_content }}
+                  {% when 'cart' %}
+                    {{ 'icon-cart.svg' | inline_asset_content }}
+                  {% when 'available' %}
+                    {{ 'icon-available.svg' | inline_asset_content }}
+                  {% else %}
+                    {{ 'icon-info.svg' | inline_asset_content }}
+                {% endcase %}
+              </span>
+              <span class="unime-contact-card__copy">
+                <strong>{{ block.settings.title | escape }}</strong>
+                {% if block.settings.text != blank %}
+                  <small>{{ block.settings.text | escape }}</small>
+                {% endif %}
+              </span>
+              <span class="unime-contact-card__arrow" aria-hidden="true">
+                {{ 'icon-arrow.svg' | inline_asset_content }}
+              </span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </aside>
+
+    <aside class="unime-contact-email" aria-label="{{ section.settings.email_preferences_heading | escape }}">
+      <h2>{{ section.settings.email_preferences_heading | escape }}</h2>
+      {% if section.settings.email_preferences_text != blank %}
+        <p>{{ section.settings.email_preferences_text | escape }}</p>
+      {% endif %}
+
+      {% assign newsletter_form_id = 'UnimeNewsletterForm-' | append: section.id %}
+      {% form 'customer', id: newsletter_form_id, class: 'unime-contact-email__form' %}
+        {% if form.posted_successfully? %}
+          <p class="unime-contact-email__message">{{ section.settings.newsletter_success_message | escape }}</p>
+        {% elsif form.errors %}
+          <div class="unime-contact-email__message unime-contact-email__message--error">
+            {{ form.errors | default_errors }}
+          </div>
+        {% endif %}
+
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <label class="visually-hidden" for="{{ newsletter_form_id }}-email">
+          {{ section.settings.email_label | escape }}
+        </label>
+        <input
+          id="{{ newsletter_form_id }}-email"
+          type="email"
+          name="contact[email]"
+          autocomplete="email"
+          placeholder="{{ section.settings.email_label | escape }}"
+          required
+        >
+        <div class="unime-contact-email__actions">
+          <button type="submit">{{ section.settings.opt_in_label | escape }}</button>
+          <a href="mailto:{{ support_email }}?subject={{ opt_out_subject }}">{{ section.settings.opt_out_label | escape }}</a>
+        </div>
+      {% endform %}
+    </aside>
+  </div>
+
+  <div class="unime-contact-detail">
+    <span class="unime-contact-detail__image" aria-hidden="true"></span>
+    <div>
+      <h2>{{ section.settings.detail_heading | escape }}</h2>
+      <div class="unime-contact-card__divider" aria-hidden="true">
+        <span></span>
+        <b>{{ section.settings.divider_symbol | default: '&hearts;' }}</b>
+        <span></span>
+      </div>
+      {% if section.settings.detail_text != blank %}
+        <div class="unime-contact-detail__text">
+          {{ section.settings.detail_text | escape | newline_to_br }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <footer class="unime-contact-footer" aria-label="{{ section.settings.footer_label | escape }}">
+    <div>
+      <p>{{ section.settings.footer_left_heading | escape }}</p>
+      <span>
+        {{ section.settings.footer_left_text | escape }}
+        {% if support_email != blank %}
+          <a href="mailto:{{ support_email }}">{{ support_email | escape }}</a>
+        {% endif %}
+      </span>
+    </div>
+
+    <strong>{{ section.settings.footer_monogram | escape }}</strong>
+
+    <div>
+      <p>{{ section.settings.reply_time_heading | escape }}</p>
+      <span>{{ section.settings.reply_time_text | escape }}</span>
+    </div>
+  </footer>
+</section>
+
+{% schema %}
+{
+  "name": "Unime Contact Page",
+  "class": "shopify-section-unime-contact-page",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Hero"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Customer Care"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact Unime"
+    },
+    {
+      "type": "textarea",
+      "id": "intro_text",
+      "label": "Intro text",
+      "default": "We're here to help with sizing, orders, delivery, returns, or anything about our press-on nails. Send us the details and we'll take care of the rest."
+    },
+    {
+      "type": "text",
+      "id": "divider_symbol",
+      "label": "Divider symbol",
+      "default": "&hearts;"
+    },
+    {
+      "type": "text",
+      "id": "hero_badges_label",
+      "label": "Badge group label",
+      "default": "Contact topics"
+    },
+    {
+      "type": "text",
+      "id": "hero_badges",
+      "label": "Badges",
+      "default": "Orders, Sizing, Returns, Customer Care",
+      "info": "Separate badges with commas."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_mobile_image",
+      "label": "Hero mobile background image"
+    },
+    {
+      "type": "header",
+      "content": "Contact form"
+    },
+    {
+      "type": "text",
+      "id": "form_kicker",
+      "label": "Form kicker",
+      "default": "Send an enquiry"
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "Form heading",
+      "default": "Tell us what you need"
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "Name label",
+      "default": "Name"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "order_label",
+      "label": "Order field label",
+      "default": "Order number (if known)"
+    },
+    {
+      "type": "text",
+      "id": "topic_label",
+      "label": "Topic label",
+      "default": "Topic"
+    },
+    {
+      "type": "text",
+      "id": "topic_options",
+      "label": "Topic options",
+      "default": "Order help, Sizing help, Returns, Shipping, Product question, Other",
+      "info": "Separate options with commas."
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "Message label",
+      "default": "Message"
+    },
+    {
+      "type": "textarea",
+      "id": "form_note",
+      "label": "Form note",
+      "default": "Please include as much detail as possible so we can help you faster."
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit label",
+      "default": "Submit"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you. Your message has been sent."
+    },
+    {
+      "type": "header",
+      "content": "Quick help"
+    },
+    {
+      "type": "text",
+      "id": "quick_help_heading",
+      "label": "Quick help heading",
+      "default": "Quick help"
+    },
+    {
+      "type": "header",
+      "content": "Email preferences"
+    },
+    {
+      "type": "text",
+      "id": "email_preferences_heading",
+      "label": "Email preferences heading",
+      "default": "Email preferences"
+    },
+    {
+      "type": "textarea",
+      "id": "email_preferences_text",
+      "label": "Email preferences text",
+      "default": "Manage launch updates and restocks."
+    },
+    {
+      "type": "text",
+      "id": "opt_in_label",
+      "label": "Opt in label",
+      "default": "Opt in"
+    },
+    {
+      "type": "text",
+      "id": "opt_out_label",
+      "label": "Opt out label",
+      "default": "Opt out"
+    },
+    {
+      "type": "text",
+      "id": "opt_out_subject",
+      "label": "Opt out email subject",
+      "default": "Email preference opt out"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_success_message",
+      "label": "Newsletter success message",
+      "default": "Thanks. Your email preference has been received."
+    },
+    {
+      "type": "header",
+      "content": "Detail card"
+    },
+    {
+      "type": "image_picker",
+      "id": "detail_image",
+      "label": "Detail card image"
+    },
+    {
+      "type": "text",
+      "id": "detail_heading",
+      "label": "Detail heading",
+      "default": "Before you send, a little detail helps"
+    },
+    {
+      "type": "textarea",
+      "id": "detail_text",
+      "label": "Detail text",
+      "default": "For order issues, please include your order number and photos if relevant.\nFor sizing help, share your nail measurements or a clear photo of your natural nails."
+    },
+    {
+      "type": "header",
+      "content": "Footer"
+    },
+    {
+      "type": "text",
+      "id": "footer_label",
+      "label": "Footer label",
+      "default": "Contact support details"
+    },
+    {
+      "type": "text",
+      "id": "support_email",
+      "label": "Support email",
+      "default": "hello@unimenails.com"
+    },
+    {
+      "type": "text",
+      "id": "footer_left_heading",
+      "label": "Left footer heading",
+      "default": "Need immediate help?"
+    },
+    {
+      "type": "textarea",
+      "id": "footer_left_text",
+      "label": "Left footer text",
+      "default": "Check our FAQ or email us at"
+    },
+    {
+      "type": "text",
+      "id": "footer_monogram",
+      "label": "Footer monogram",
+      "default": "UN"
+    },
+    {
+      "type": "text",
+      "id": "reply_time_heading",
+      "label": "Reply time heading",
+      "default": "We aim to reply within"
+    },
+    {
+      "type": "text",
+      "id": "reply_time_text",
+      "label": "Reply time text",
+      "default": "1-2 business days"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#fff7f3"
+    },
+    {
+      "type": "color",
+      "id": "surface_color",
+      "label": "Surface",
+      "default": "#fffdfb"
+    },
+    {
+      "type": "color",
+      "id": "soft_surface_color",
+      "label": "Soft surface",
+      "default": "#f7e5e2"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#842342"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#4b3c3c"
+    },
+    {
+      "type": "color",
+      "id": "muted_text_color",
+      "label": "Muted text",
+      "default": "#8a7170"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#8b1f3f"
+    },
+    {
+      "type": "color",
+      "id": "soft_accent_color",
+      "label": "Soft accent",
+      "default": "#f1d9d5"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "default": "#ead3cd"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quick_help",
+      "name": "Quick help item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "info",
+              "label": "Info"
+            },
+            {
+              "value": "orders",
+              "label": "Orders"
+            },
+            {
+              "value": "cart",
+              "label": "Cart"
+            },
+            {
+              "value": "reset",
+              "label": "Returns"
+            },
+            {
+              "value": "available",
+              "label": "Sizing"
+            }
+          ],
+          "default": "info"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "FAQs"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Answers to common questions"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Unime Contact Page",
+      "blocks": [
+        {
+          "type": "quick_help",
+          "settings": {
+            "icon": "info",
+            "title": "FAQs",
+            "text": "Answers to common questions"
+          }
+        },
+        {
+          "type": "quick_help",
+          "settings": {
+            "icon": "available",
+            "title": "Press-on Guide",
+            "text": "How to apply and remove"
+          }
+        },
+        {
+          "type": "quick_help",
+          "settings": {
+            "icon": "orders",
+            "title": "Shipping",
+            "text": "Delivery times and tracking"
+          }
+        },
+        {
+          "type": "quick_help",
+          "settings": {
+            "icon": "reset",
+            "title": "Returns",
+            "text": "Returns and exchanges"
+          }
+        },
+        {
+          "type": "quick_help",
+          "settings": {
+            "icon": "cart",
+            "title": "Sizing Help",
+            "text": "Find your perfect fit"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

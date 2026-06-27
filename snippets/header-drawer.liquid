@@ -3,7 +3,6 @@
 
   @param {object} linklist - The linklist to render
   @param {string} [class] - Additional classes to add to the drawer
-  @param {string} [data_header_drawer_type] - The type of header drawer to render
   @param {object} [block] - The block that can be used to provide settings
   @param {object} [section] - The section that can be used to provide settings
 
@@ -15,6 +14,59 @@
   assign block_settings = block.settings
   assign max_featured_items = 4
   assign image_border_radius = block_settings.image_border_radius
+  assign use_unime_drawer_style = block_settings.unime_redesigned_menu | default: true, allow_false: true
+  assign use_unime_desktop_drawer = block_settings.unime_desktop_drawer | default: true, allow_false: true
+  assign show_unime_utility_links = block_settings.unime_show_utility_links | default: true, allow_false: true
+
+  if use_unime_drawer_style == false
+    assign use_unime_desktop_drawer = false
+  endif
+
+  assign unime_drawer_classes = ''
+  if use_unime_drawer_style
+    unless class contains 'unime-menu'
+      assign unime_drawer_classes = unime_drawer_classes | append: ' header-drawer--unime unime-menu'
+    endunless
+  endif
+
+  if use_unime_desktop_drawer
+    unless class contains 'unime-menu--desktop-drawer'
+      assign unime_drawer_classes = unime_drawer_classes | append: ' unime-menu--desktop-drawer'
+    endunless
+  endif
+
+  assign drawer_accordion_enabled = block_settings.drawer_accordion
+  if use_unime_drawer_style
+    assign drawer_accordion_enabled = true
+  endif
+
+  assign unime_drawer_background = block_settings.unime_menu_background | default: '#fff8f1'
+  assign unime_drawer_text = block_settings.unime_menu_text_color | default: '#873044'
+  assign unime_drawer_accent = block_settings.unime_menu_accent_color | default: '#9a304c'
+  assign unime_drawer_divider = block_settings.unime_menu_divider_color | default: '#d7aaa1'
+  assign unime_drawer_backdrop = block_settings.unime_menu_backdrop_color | default: '#2c2220'
+  assign unime_drawer_width = block_settings.unime_drawer_width | default: 38
+  assign unime_collection_trigger = block_settings.unime_collection_trigger | default: 'Collection' | handleize
+  assign unime_shop_by_length_trigger = block_settings.unime_shop_by_length_trigger | default: 'Shop By Length' | handleize
+  assign unime_shop_by_shape_trigger = block_settings.unime_shop_by_shape_trigger | default: 'Shop By Shape' | handleize
+  assign show_unime_account_links = block_settings.unime_show_account_links | default: true, allow_false: true
+  assign show_unime_account_link_1 = block_settings.unime_show_account_link_1 | default: true, allow_false: true
+  assign show_unime_account_link_2 = block_settings.unime_show_account_link_2 | default: false, allow_false: true
+  assign show_unime_contact_link = block_settings.unime_show_contact_link | default: true, allow_false: true
+  assign unime_account_orders_label = block_settings.unime_account_orders_label
+  assign unime_account_profile_label = block_settings.unime_account_profile_label
+  assign unime_account_orders_url = block_settings.unime_account_orders_link
+  assign unime_account_profile_url = block_settings.unime_account_profile_link
+  assign unime_contact_label = block_settings.unime_contact_label | default: 'Messenger'
+  assign unime_contact_url = block_settings.unime_contact_link
+
+  if unime_account_orders_url == blank
+    assign unime_account_orders_url = routes.account_url
+  endif
+
+  if unime_account_profile_url == blank
+    assign unime_account_profile_url = routes.account_url
+  endif
 
   if block_settings.menu_style == 'featured_collections'
     assign ratio = block_settings.featured_collections_aspect_ratio
@@ -44,8 +96,8 @@
 ></script>
 
 <header-drawer
-  class="header-drawer {{ class }}"
-  style="--menu-image-border-radius: {{ image_border_radius }}px; --resource-card-corner-radius: {{ image_border_radius }}px;"
+  class="header-drawer {{ class }}{{ unime_drawer_classes }}"
+  style="--menu-image-border-radius: {{ image_border_radius }}px; --resource-card-corner-radius: {{ image_border_radius }}px;{% if use_unime_drawer_style %} --unime-menu-background: {{ unime_drawer_background }}; --unime-menu-text: {{ unime_drawer_text }}; --unime-menu-accent: {{ unime_drawer_accent }}; --unime-menu-divider: {{ unime_drawer_divider }}; --unime-menu-backdrop: {{ unime_drawer_backdrop }}; --unime-menu-desktop-width: {{ unime_drawer_width }}vw;{% endif %}"
 >
   <details
     id="Details-menu-drawer-container"
@@ -57,6 +109,8 @@
     <summary
       class="header__icon header__icon--menu header__icon--summary"
       aria-label="{{ 'accessibility.menu' | t }}"
+      aria-controls="MenuDrawer-{{ block.id }}"
+      aria-expanded="false"
       on:click="/toggle"
     >
       <span class="svg-wrapper header-drawer-icon header-drawer-icon--open">
@@ -65,9 +119,16 @@
       <span class="svg-wrapper header-drawer-icon header-drawer-icon--close">
         {{- 'icon-close.svg' | inline_asset_content -}}
       </span>
+      {% if use_unime_drawer_style %}
+        <span class="unime-menu__trigger-label">Menu</span>
+      {% endif %}
     </summary>
     <div
+      id="MenuDrawer-{{ block.id }}"
       data-header-drawer
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ 'accessibility.menu' | t }}"
       class="
         menu-drawer
         motion-reduce
@@ -80,6 +141,9 @@
         aria-label="{{ 'actions.close' | t }}"
         on:click="/close"
       >
+        {% if use_unime_drawer_style %}
+          <span class="unime-menu__close-label">Close</span>
+        {% endif %}
         <span class="svg-wrapper header-drawer-icon header-drawer-icon--close">
           {{- 'icon-close.svg' | inline_asset_content -}}
         </span>
@@ -104,11 +168,25 @@
             {% assign animation_index = 0 %}
             {%- for link in linklist.links -%}
               {% assign animation_index = animation_index | plus: 1 %}
+              {% liquid
+                assign drawer_link_links = link.links
+                assign drawer_link_handle = link.title | handleize
+
+                if use_unime_drawer_style
+                  if block_settings.unime_collection_menu != blank and drawer_link_handle == unime_collection_trigger
+                    assign drawer_link_links = block_settings.unime_collection_menu.links
+                  elsif block_settings.unime_shop_by_length_menu != blank and drawer_link_handle == unime_shop_by_length_trigger
+                    assign drawer_link_links = block_settings.unime_shop_by_length_menu.links
+                  elsif block_settings.unime_shop_by_shape_menu != blank and drawer_link_handle == unime_shop_by_shape_trigger
+                    assign drawer_link_links = block_settings.unime_shop_by_shape_menu.links
+                  endif
+                endif
+              %}
               <li
                 style="--menu-drawer-animation-index: {{ animation_index }};"
-                class="{%- if block_settings.drawer_accordion -%}menu-drawer__list-item--deep{%- else -%}menu-drawer__list-item--flat{%- endif -%}{% if block_settings.drawer_dividers %} menu-drawer__list-item--divider{% endif %}"
+                class="{%- if drawer_accordion_enabled -%}menu-drawer__list-item--deep{%- else -%}menu-drawer__list-item--flat{%- endif -%}{% if block_settings.drawer_dividers %} menu-drawer__list-item--divider{% endif %}"
               >
-                {% if block_settings.drawer_accordion and link.links != blank %}
+                {% if drawer_accordion_enabled and drawer_link_links != blank %}
                   {%- comment -%}
                     Accordion for links with children, in menus with fewer than 3 levels of links
                   {%- endcomment -%}
@@ -135,9 +213,9 @@
                       {% liquid
                         assign render_link_image = false
                         if block_settings.menu_style == 'collection_images'
-                          assign catalog_links = link.links | where: 'type', 'catalog_link'
-                          assign collection_list_links = link.links | where: 'type', 'collections_link'
-                          assign collection_links = link.links | where: 'type', 'collection_link'
+                          assign catalog_links = drawer_link_links | where: 'type', 'catalog_link'
+                          assign collection_list_links = drawer_link_links | where: 'type', 'collections_link'
+                          assign collection_links = drawer_link_links | where: 'type', 'collection_link'
                           if catalog_links.size > 0 or collection_list_links.size > 0 or collection_links.size > 0
                             assign render_link_image = true
                           endif
@@ -148,7 +226,7 @@
                         role="list"
                         tabindex="-1"
                       >
-                        {%- for childlink in link.links -%}
+                        {%- for childlink in drawer_link_links -%}
                           <li
                             class="menu-drawer__list-item"
                             style="--menu-drawer-animation-index: {{ forloop.index }};"
@@ -175,7 +253,7 @@
                       </ul>
                     </details>
                   </accordion-custom>
-                {% elsif block_settings.drawer_accordion == false and link.links != blank %}
+                {% elsif drawer_accordion_enabled == false and drawer_link_links != blank %}
                   {%- comment -%}
                     Flat menus for links with children, in menus with fewer than 3 levels of links
                   {%- endcomment -%}
@@ -192,9 +270,9 @@
                   {% liquid
                     assign render_link_image = false
                     if block_settings.menu_style == 'collection_images'
-                      assign catalog_links = link.links | where: 'type', 'catalog_link'
-                      assign collection_list_links = link.links | where: 'type', 'collections_link'
-                      assign collection_links = link.links | where: 'type', 'collection_link'
+                      assign catalog_links = drawer_link_links | where: 'type', 'catalog_link'
+                      assign collection_list_links = drawer_link_links | where: 'type', 'collections_link'
+                      assign collection_links = drawer_link_links | where: 'type', 'collection_link'
                       if catalog_links.size > 0 or collection_list_links.size > 0 or collection_links.size > 0
                         assign render_link_image = true
                       endif
@@ -205,7 +283,7 @@
                     role="list"
                     tabindex="-1"
                   >
-                    {%- for childlink in link.links -%}
+                    {%- for childlink in drawer_link_links -%}
                       <li
                         class="menu-drawer__list-item"
                         style="--menu-drawer-animation-index: {{ animation_index }};"
@@ -250,11 +328,25 @@
             {% assign animation_index = 0 %}
             {%- for link in linklist.links -%}
               {% assign animation_index = animation_index | plus: 1 %}
+              {% liquid
+                assign drawer_link_links = link.links
+                assign drawer_link_handle = link.title | handleize
+
+                if use_unime_drawer_style
+                  if block_settings.unime_collection_menu != blank and drawer_link_handle == unime_collection_trigger
+                    assign drawer_link_links = block_settings.unime_collection_menu.links
+                  elsif block_settings.unime_shop_by_length_menu != blank and drawer_link_handle == unime_shop_by_length_trigger
+                    assign drawer_link_links = block_settings.unime_shop_by_length_menu.links
+                  elsif block_settings.unime_shop_by_shape_menu != blank and drawer_link_handle == unime_shop_by_shape_trigger
+                    assign drawer_link_links = block_settings.unime_shop_by_shape_menu.links
+                  endif
+                endif
+              %}
               <li
                 class="menu-drawer__list-item"
                 style="--menu-drawer-animation-index: {{ animation_index }};"
               >
-                {%- if link.links != blank -%}
+                {%- if drawer_link_links != blank -%}
                   {%- comment -%}
                     Regardless of the Accordion setting, in menus with 3 levels of links, we use a details element to handle the top level of the menu for links that have children.
                   {%- endcomment -%}
@@ -305,9 +397,9 @@
                         {% liquid
                           assign render_link_image = false
                           if block_settings.menu_style == 'collection_images'
-                            assign catalog_links = link.links | where: 'type', 'catalog_link'
-                            assign collection_list_links = link.links | where: 'type', 'collections_link'
-                            assign collection_links = link.links | where: 'type', 'collection_link'
+                            assign catalog_links = drawer_link_links | where: 'type', 'catalog_link'
+                            assign collection_list_links = drawer_link_links | where: 'type', 'collections_link'
+                            assign collection_links = drawer_link_links | where: 'type', 'collection_link'
                             if catalog_links.size > 0 or collection_list_links.size > 0 or collection_links.size > 0
                               assign render_link_image = true
                             endif
@@ -319,7 +411,7 @@
                           tabindex="-1"
                         >
                           {% assign first_accordion_open = false -%}
-                          {%- for childlink in link.links -%}
+                          {%- for childlink in drawer_link_links -%}
                             <li
                               class="
                                 menu-drawer__list-item
@@ -489,11 +581,11 @@
                         {% liquid
                           if eager_loading
                             if block_settings.menu_style == 'featured_collections'
-                              assign featured_collections = link.links | where: 'type', 'collection_link'
+                              assign featured_collections = drawer_link_links | where: 'type', 'collection_link'
                             endif
 
                             if block_settings.menu_style == 'featured_products'
-                              assign collection_linklist = link.links | where: 'type', 'collection_link' | first
+                              assign collection_linklist = drawer_link_links | where: 'type', 'collection_link' | first
                               assign featured_products_collection = collection_linklist.object
                             endif
                           else
@@ -560,7 +652,10 @@
           {% endif %}
         </ul>
       </nav>
-      {% if block_settings.drawer_secondary_menu != blank and block_settings.drawer_secondary_menu.links.size > 0 %}
+      {% if show_unime_utility_links
+        and block_settings.drawer_secondary_menu != blank
+        and block_settings.drawer_secondary_menu.links.size > 0
+      %}
         <nav
           class="menu-drawer__secondary menu-drawer__animated-element"
           aria-label="Customer care"
@@ -568,6 +663,39 @@
         >
           <ul class="menu-drawer__secondary-list list-unstyled" role="list">
             {% for secondary_link in block_settings.drawer_secondary_menu.links %}
+              {% liquid
+                assign skip_secondary_link = false
+                assign secondary_link_handle = secondary_link.title | handleize
+
+                if use_unime_drawer_style and show_unime_account_links
+                  if secondary_link_handle == 'orders'
+                    assign skip_secondary_link = true
+                  elsif secondary_link_handle == 'profile'
+                    assign skip_secondary_link = true
+                  elsif secondary_link_handle == 'account'
+                    assign skip_secondary_link = true
+                  elsif secondary_link_handle == 'my-account'
+                    assign skip_secondary_link = true
+                  endif
+
+                  if show_unime_account_link_1 and unime_account_orders_label != blank
+                    assign unime_account_orders_handle = unime_account_orders_label | handleize
+                    if secondary_link_handle == unime_account_orders_handle
+                      assign skip_secondary_link = true
+                    endif
+                  endif
+
+                  if show_unime_account_link_2 and unime_account_profile_label != blank
+                    assign unime_account_profile_handle = unime_account_profile_label | handleize
+                    if secondary_link_handle == unime_account_profile_handle
+                      assign skip_secondary_link = true
+                    endif
+                  endif
+                endif
+              %}
+              {% if skip_secondary_link %}
+                {% continue %}
+              {% endif %}
               <li class="menu-drawer__secondary-item">
                 <a
                   href="{{ secondary_link.url }}"
@@ -583,136 +711,252 @@
           </ul>
         </nav>
       {% endif %}
-      <div
-        class="menu-drawer__utility-links menu-drawer__animated-element"
-        style="--menu-drawer-animation-index: {{ linklist.links.size }};"
-      >
-        {% liquid
-          assign show_language = section.settings.show_language
-          if localization.available_languages.size <= 1
-            assign show_language = false
-          endif
-
-          assign show_country = section.settings.show_country
-          if localization.available_countries.size <= 1
-            assign show_country = false
-          endif
-        %}
-        {% if data_header_drawer_type == 'mobile-drawer' and show_country or show_language %}
+      {% if show_unime_utility_links %}
+        <div
+          class="menu-drawer__utility-links menu-drawer__animated-element"
+          style="--menu-drawer-animation-index: {{ linklist.links.size }};"
+        >
+          {% if use_unime_drawer_style and show_unime_account_links %}
+            {% if show_unime_account_link_1 and unime_account_orders_label != blank %}
+              <a
+                href="{{ unime_account_orders_url }}"
+                class="unime-menu__utility-link focus-inset"
+              >
+                <span class="unime-menu__utility-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" role="presentation" focusable="false">
+                    <path d="M5.1 6.9h9.8l-.8 8.1a1.7 1.7 0 0 1-1.7 1.5H7.6A1.7 1.7 0 0 1 5.9 15l-.8-8.1Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M7.4 7V5.8a2.6 2.6 0 0 1 5.2 0V7" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span>{{ unime_account_orders_label | escape }}</span>
+              </a>
+            {% endif %}
+            {% if show_unime_account_link_2 and unime_account_profile_label != blank %}
+              <a
+                href="{{ unime_account_profile_url }}"
+                class="unime-menu__utility-link focus-inset"
+              >
+                <span class="unime-menu__utility-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" role="presentation" focusable="false">
+                    <circle cx="10" cy="7" r="2.7" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                    <path d="M4.7 16.2c.7-2.5 2.6-4.1 5.3-4.1s4.6 1.6 5.3 4.1" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span>{{ unime_account_profile_label | escape }}</span>
+              </a>
+            {% endif %}
+          {% endif %}
+          {% if use_unime_drawer_style and show_unime_contact_link and unime_contact_label != blank and unime_contact_url != blank %}
+            <a
+              href="{{ unime_contact_url }}"
+              class="unime-menu__utility-link focus-inset"
+            >
+              <span class="unime-menu__utility-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" role="presentation" focusable="false">
+                  <path d="M4.2 13.7c-1.1-1-1.7-2.4-1.7-3.9 0-3.2 3-5.8 6.8-5.8s6.8 2.6 6.8 5.8-3 5.8-6.8 5.8c-.8 0-1.7-.1-2.4-.4l-3 1.4.3-2.9Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M7 9.8h.1M10 9.8h.1M13 9.8h.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span>{{ unime_contact_label | escape }}</span>
+            </a>
+          {% endif %}
           {% liquid
-            assign background_brightness = block.settings.color_scheme.settings.background | color_brightness
-            if background_brightness < 64
-              assign flag_shadow_size = 4
-            else
-              assign flag_shadow_size = 2
+            assign show_language = section.settings.show_language
+            if localization.available_languages.size <= 1
+              assign show_language = false
             endif
 
-            assign localization_font = '--menu-localization-font: var(--font-[localization_font]--family); ' | replace: '[localization_font]', section.settings.localization_font
-            assign color_shadow = '--color-shadow: rgb(var(--color-foreground-rgb) / var(--opacity-10-25));'
-            assign form_style = localization_font | append: color_shadow
+            assign show_country = section.settings.show_country
+            if localization.available_countries.size <= 1
+              assign show_country = false
+            endif
           %}
-          {% if show_language and show_country == false %}
-            <div class="menu-drawer__localization color-{{ settings.popover_color_scheme }}">
-              {% render 'localization-form',
-                show_country: show_country,
-                show_language: show_language,
-                block_id: block.id,
-                form_style: form_style
-              %}
-            </div>
-          {% else %}
-            <drawer-localization-component class="menu-drawer__localization">
-              <details
-                id="drawer-localization"
-                class="drawer-localization"
-                on:toggle="/toggle"
-              >
-                <summary
-                  id="HeaderDrawer-localization"
-                  class="drawer-localization__button h3 link link--text focus-inset"
-                  aria-expanded="false"
-                  on:click="header-drawer/open"
-                  style="{{ form_style }}"
+          {% if show_country or show_language %}
+            {% liquid
+              assign localization_font = '--menu-localization-font: var(--font-[localization_font]--family); ' | replace: '[localization_font]', section.settings.localization_font
+              assign color_shadow = '--color-shadow: rgb(var(--color-foreground-rgb) / var(--opacity-10-25));'
+              assign form_style = localization_font | append: color_shadow
+              assign country_form_id = 'LocalizationFormCountry-' | append: block.id
+              assign language_form_id = 'LocalizationFormLanguage-' | append: block.id
+            %}
+            {% if show_country %}
+              <drawer-localization-component class="menu-drawer__localization">
+                <details
+                  id="drawer-localization-country-{{ block.id }}"
+                  class="drawer-localization"
+                  on:toggle="/toggle"
                 >
-                  <div class="drawer-localization__button--label h6">
-                    {%- if show_country -%}
-                      <div class="mobile-localization mobile-localization--country link link--text">
-                        {%- if section.settings.country_selector_style == true -%}
-                          <span
-                            class="icon-flag"
-                            style="
-                              background-image: url({{- localization.country | image_url: width: 32 }});
-                              --size-shadow: {{ flag_shadow_size }}px;
-                              --color-shadow: rgb(var(--color-foreground-rgb) / var(--opacity-30-60));
-                            "
-                          ></span>
-                        {%- endif -%}
-                        <span class="currency-code">
-                          {{- localization.country.currency.iso_code -}}
-                        </span>
-                      </div>
-                    {%- endif -%}
-
-                    {%- if show_country and show_language -%}
-                      <span>/</span>
-                    {%- endif -%}
-
-                    {%- if show_language -%}
-                      <div class="mobile-localization mobile-localization--country link link--text">
-                        <span>
-                          {{ localization.language.iso_code | upcase }}
-                        </span>
-                      </div>
-                    {%- endif -%}
-                  </div>
-                  <span class="svg-wrapper icon-caret icon-caret--forward">
-                    {{- 'icon-caret.svg' | inline_asset_content -}}
-                  </span>
-                </summary>
-
-                <div
-                  class="menu-drawer__submenu has-submenu gradient motion-reduce color-{{ settings.drawer_color_scheme }}"
-                  style=""
-                >
-                  <div
-                    class="menu-drawer__nav-buttons"
-                    ref="navButtons"
+                  <summary
+                    id="HeaderDrawer-localization-country-{{ block.id }}"
+                    class="drawer-localization__button unime-menu__utility-link h3 link link--text focus-inset"
+                    aria-expanded="false"
+                    on:click="header-drawer/open"
+                    style="{{ form_style }}"
                   >
-                    <button
-                      class="button menu-drawer__back-button link link--text focus-inset"
-                      aria-expanded="true"
-                      on:click="header-drawer/back"
-                    >
-                      <span class="svg-wrapper icon-caret icon-caret--backward">
-                        {{- 'icon-caret.svg' | inline_asset_content -}}
-                      </span>
-                      {{ 'content.localization_region_and_language' | t }}
-                    </button>
-                    <button
-                      class="button close-button menu-drawer__close-button"
-                      type="button"
-                      aria-label="{{ 'actions.close' | t }}"
-                      on:click="header-drawer/close"
-                    >
-                      <span class="svg-wrapper header-drawer-icon header-drawer-icon--close">
-                        {{- 'icon-close.svg' | inline_asset_content -}}
-                      </span>
-                    </button>
-                  </div>
+                    <span class="unime-menu__utility-icon" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" role="presentation" focusable="false">
+                        <circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                        <path d="M7 7.7h4.1a1.9 1.9 0 0 1 0 3.8H8.2V14M7 10h4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span class="drawer-localization__button--label h6">
+                      {{- localization.country.currency.iso_code -}}
+                      {{ localization.country.currency.symbol -}}
+                    </span>
+                    <span class="svg-wrapper icon-caret icon-caret--forward">
+                      {{- 'icon-caret.svg' | inline_asset_content -}}
+                    </span>
+                  </summary>
 
-                  {% render 'localization-form',
-                    show_country: show_country,
-                    show_language: show_language,
-                    localization_style: 'drawer',
-                    form_style: form_style,
-                    block_id: block.id
-                  %}
-                </div>
-              </details>
-            </drawer-localization-component>
+                  <div
+                    class="menu-drawer__submenu has-submenu gradient motion-reduce color-{{ settings.drawer_color_scheme }}"
+                    style=""
+                  >
+                    <div
+                      class="menu-drawer__nav-buttons"
+                      ref="navButtons"
+                    >
+                      <button
+                        class="button menu-drawer__back-button link link--text focus-inset"
+                        aria-expanded="true"
+                        on:click="header-drawer/back"
+                      >
+                        <span class="svg-wrapper icon-caret icon-caret--backward">
+                          {{- 'icon-caret.svg' | inline_asset_content -}}
+                        </span>
+                        Currency
+                      </button>
+                      <button
+                        class="button close-button menu-drawer__close-button"
+                        type="button"
+                        aria-label="{{ 'actions.close' | t }}"
+                        on:click="header-drawer/close"
+                      >
+                        <span class="svg-wrapper header-drawer-icon header-drawer-icon--close">
+                          {{- 'icon-close.svg' | inline_asset_content -}}
+                        </span>
+                      </button>
+                    </div>
+
+                    {% render 'localization-form',
+                      show_country: true,
+                      show_language: false,
+                      localization_style: 'drawer',
+                      form_style: form_style,
+                      block_id: block.id,
+                      form_id: country_form_id
+                    %}
+                  </div>
+                </details>
+              </drawer-localization-component>
+            {% endif %}
+            {% if show_language %}
+              <drawer-localization-component class="menu-drawer__localization">
+                <details
+                  id="drawer-localization-language-{{ block.id }}"
+                  class="drawer-localization"
+                  on:toggle="/toggle"
+                >
+                  <summary
+                    id="HeaderDrawer-localization-language-{{ block.id }}"
+                    class="drawer-localization__button unime-menu__utility-link h3 link link--text focus-inset"
+                    aria-expanded="false"
+                    on:click="header-drawer/open"
+                    style="{{ form_style }}"
+                  >
+                    <span class="unime-menu__utility-icon" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" role="presentation" focusable="false">
+                        <circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                        <path d="M3.4 10h13.2M10 2.8c1.9 1.9 2.8 4.3 2.8 7.2s-.9 5.3-2.8 7.2M10 2.8C8.1 4.7 7.2 7.1 7.2 10s.9 5.3 2.8 7.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                      </svg>
+                    </span>
+                    <span class="drawer-localization__button--label h6">
+                      Language
+                      <span class="unime-menu__utility-meta">{{ localization.language.iso_code | upcase }}</span>
+                    </span>
+                    <span class="svg-wrapper icon-caret icon-caret--forward">
+                      {{- 'icon-caret.svg' | inline_asset_content -}}
+                    </span>
+                  </summary>
+
+                  <div
+                    class="menu-drawer__submenu has-submenu gradient motion-reduce color-{{ settings.drawer_color_scheme }}"
+                    style=""
+                  >
+                    <div
+                      class="menu-drawer__nav-buttons"
+                      ref="navButtons"
+                    >
+                      <button
+                        class="button menu-drawer__back-button link link--text focus-inset"
+                        aria-expanded="true"
+                        on:click="header-drawer/back"
+                      >
+                        <span class="svg-wrapper icon-caret icon-caret--backward">
+                          {{- 'icon-caret.svg' | inline_asset_content -}}
+                        </span>
+                        {{ 'content.language' | t }}
+                      </button>
+                      <button
+                        class="button close-button menu-drawer__close-button"
+                        type="button"
+                        aria-label="{{ 'actions.close' | t }}"
+                        on:click="header-drawer/close"
+                      >
+                        <span class="svg-wrapper header-drawer-icon header-drawer-icon--close">
+                          {{- 'icon-close.svg' | inline_asset_content -}}
+                        </span>
+                      </button>
+                    </div>
+
+                    {% render 'localization-form',
+                      show_country: false,
+                      show_language: true,
+                      localization_style: 'drawer-language',
+                      form_style: form_style,
+                      block_id: block.id,
+                      form_id: language_form_id
+                    %}
+                  </div>
+                </details>
+              </drawer-localization-component>
+            {% endif %}
+          {%- endif -%}
+        </div>
+      {% endif %}
+
+      {% if use_unime_drawer_style %}
+        <div
+          class="unime-menu__brand menu-drawer__animated-element"
+          style="--menu-drawer-animation-index: {{ linklist.links.size | plus: 2 }};"
+        >
+          {% if block_settings.unime_menu_logo != blank %}
+            {{
+              block_settings.unime_menu_logo
+              | image_url: width: 420
+              | image_tag:
+                widths: '160, 240, 320, 420',
+                sizes: '(max-width: 749px) 160px, 220px',
+                loading: 'lazy',
+                class: 'unime-menu__brand-image',
+                alt: shop.name
+            }}
+          {% else %}
+            <img
+              src="{{ 'unime-red-logo.png' | asset_url }}"
+              alt="{{ shop.name | escape }}"
+              width="420"
+              height="236"
+              loading="lazy"
+              class="unime-menu__brand-image"
+            >
           {% endif %}
-        {%- endif -%}
-      </div>
+
+          {% if block_settings.unime_bottom_slogan != blank %}
+            <p class="unime-menu__slogan">{{ block_settings.unime_bottom_slogan | escape }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
 
       {% liquid
         if block_settings.menu_style == 'featured_collections'
@@ -1295,198 +1539,567 @@
     }
   }
 
-  .header-drawer--unime {
-    --unime-drawer-bg: #fffaf4;
-    --unime-drawer-cream: #f7eee6;
-    --unime-drawer-text: #28211e;
-    --unime-drawer-muted: #685754;
-    --unime-drawer-accent: #7c2d3a;
-    --unime-drawer-rose: #b9828c;
-    --unime-drawer-border: rgb(124 45 58 / 0.18);
+  .unime-menu {
+    --unime-menu-soft-bg: color-mix(in srgb, var(--unime-menu-background) 86%, white);
+    --unime-menu-line: color-mix(in srgb, var(--unime-menu-divider) 72%, transparent);
+    --unime-menu-muted: color-mix(in srgb, var(--unime-menu-text) 64%, transparent);
+    --unime-menu-panel: color-mix(in srgb, var(--unime-menu-background) 72%, white);
   }
 
-  .header-drawer--unime .menu-drawer {
-    width: min(82vw, 430px);
-    max-width: 430px;
-    background:
-      linear-gradient(140deg, rgb(255 250 244 / 0.98), rgb(247 238 230 / 0.98)),
-      repeating-linear-gradient(90deg, rgb(124 45 58 / 0.04) 0 1px, transparent 1px 72px);
-    border-right: 1px solid var(--unime-drawer-border);
-    box-shadow: 18px 0 42px rgb(55 33 29 / 0.18);
-    color: var(--unime-drawer-text);
-    transform: translateX(calc(-100% - 1.2rem));
+  .unime-menu .header__icon--summary {
+    position: relative;
+    gap: 0.7rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.7rem 0.9rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    overflow: visible;
     transition:
-      transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 460ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 240ms ease,
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .unime-menu--desktop-drawer .header__icon--summary {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .unime-menu .header__icon--summary::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.9rem;
+    bottom: 0.42rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--unime-menu-accent), color-mix(in srgb, var(--unime-menu-divider) 52%, transparent));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .unime-menu .header__icon--summary svg {
+    color: currentColor;
+    stroke: currentColor;
+  }
+
+  #header-component[transparent]:not(.scrolled-to-product) .unime-menu .header__icon--summary {
+    color: rgb(var(--color-foreground-rgb));
+  }
+
+  #header-component.scrolled-to-product .unime-menu .header__icon--summary,
+  #header-component.scrolled-to-product .unime-menu .header__icon--summary:hover,
+  #header-component.scrolled-to-product .unime-menu .header__icon--summary:focus-visible {
+    color: #82203e !important;
+  }
+
+  #header-component.scrolled-to-product .unime-menu .header__icon--summary svg {
+    color: #82203e !important;
+    stroke: #82203e !important;
+  }
+
+  .unime-menu .header__icon--summary:hover,
+  .unime-menu .header__icon--summary:focus-visible {
+    color: var(--unime-menu-accent);
+    transform: translateY(-1px);
+  }
+
+  .unime-menu .header__icon--summary:hover::after,
+  .unime-menu .header__icon--summary:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .unime-menu__trigger-label,
+  .unime-menu__close-label {
+    font-family: var(--font-body--family);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .unime-menu__trigger-label {
+    background: linear-gradient(90deg, currentColor, var(--unime-menu-accent), color-mix(in srgb, var(--unime-menu-divider) 76%, var(--unime-menu-accent)));
+    background-size: 0% 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition:
+      background-size 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 240ms ease;
+  }
+
+  .unime-menu .header__icon--summary:hover .unime-menu__trigger-label,
+  .unime-menu .header__icon--summary:focus-visible .unime-menu__trigger-label {
+    color: transparent;
+    background-size: 100% 100%;
+  }
+
+  .unime-menu .menu-drawer {
+    display: flex;
+    flex-direction: column;
+    width: min(86vw, 430px);
+    max-width: 430px;
+    color: var(--unime-menu-text);
+    background:
+      radial-gradient(circle at 16% 7%, color-mix(in srgb, var(--unime-menu-accent) 12%, transparent), transparent 30%),
+      linear-gradient(150deg, var(--unime-menu-background), var(--unime-menu-soft-bg));
+    border-right: 1px solid var(--unime-menu-line);
+    box-shadow: 22px 0 70px rgb(76 38 38 / 0.18);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(calc(-100% - 1rem));
+    transition:
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 520ms cubic-bezier(0.22, 1, 0.36, 1),
       opacity 320ms ease;
   }
 
-  .header-drawer--unime .menu-drawer__backdrop {
-    background: rgb(35 28 25 / 0.42);
-    backdrop-filter: blur(1.5px);
+  .unime-menu .menu-open > .menu-drawer {
+    transform: translateX(0);
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .unime-menu .menu-drawer:has(details[open]) {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .unime-menu .menu-drawer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--unime-menu-divider) 9%, transparent) 1px, transparent 1px),
+      linear-gradient(color-mix(in srgb, var(--unime-menu-divider) 7%, transparent) 1px, transparent 1px);
+    background-size: 86px 86px;
+    mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.38), transparent 72%);
+  }
+
+  .unime-menu .menu-drawer__backdrop {
+    background: color-mix(in srgb, var(--unime-menu-backdrop) 46%, transparent);
+    backdrop-filter: blur(2px);
     z-index: calc(var(--layer-menu-drawer) - 1);
   }
 
-  .header-drawer--unime .menu-drawer__close-button {
-    padding: clamp(1.35rem, 5vw, 1.9rem) clamp(1.45rem, 5.8vw, 2rem) 0;
-    color: var(--unime-drawer-text);
+  .unime-menu .menu-drawer__close-button {
+    width: 100%;
+    min-height: 68px;
+    padding: 0 clamp(1.6rem, 5vw, 2.15rem);
+    color: var(--unime-menu-text);
+    border: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: transparent;
   }
 
-  .header-drawer--unime .menu-drawer__close-button .svg-wrapper,
-  .header-drawer--unime .menu-drawer__close-button svg {
-    width: 1.45rem;
-    height: 1.45rem;
+  .unime-menu .menu-drawer__close-button .svg-wrapper,
+  .unime-menu .menu-drawer__close-button svg {
+    width: 1.35rem;
+    height: 1.35rem;
   }
 
-  .header-drawer--unime .menu-drawer__navigation {
-    padding: clamp(2.8rem, 7.5vh, 5rem) clamp(1.45rem, 5.8vw, 2rem) clamp(1.6rem, 4vh, 2.6rem);
+  .unime-menu .menu-drawer__navigation {
+    flex: 0 0 auto;
+    padding: clamp(1.65rem, 4.2vh, 2.8rem) clamp(1.65rem, 5vw, 2.25rem) clamp(1.4rem, 3vh, 2.2rem);
   }
 
-  .header-drawer--unime .menu-drawer__menu {
+  .unime-menu .menu-drawer__menu {
     --menu-drawer-inline-padding: 0;
 
+    margin: 0;
     padding: 0;
   }
 
-  .header-drawer--unime .menu-drawer__menu.has-submenu {
-    margin: 0;
-  }
-
-  .header-drawer--unime .menu-drawer__menu > .menu-drawer__list-item {
+  .unime-menu .menu-drawer__menu > .menu-drawer__list-item {
     display: block;
     min-height: 0;
-    margin-block-end: clamp(1.05rem, 2.9vh, 1.75rem);
+    margin: 0;
   }
 
-  .header-drawer--unime .menu-drawer__menu-item {
-    min-height: 0;
+  .unime-menu .menu-drawer__menu-item {
+    min-height: 44px;
     padding: 0;
-    color: var(--unime-drawer-text);
+    color: var(--unime-menu-text);
+    text-decoration: none;
   }
 
-  .header-drawer--unime .menu-drawer__menu-item--mainlist {
+  .unime-menu .menu-drawer__list-item--divider,
+  .unime-menu .menu-drawer__menu-container--divider {
+    border: 0;
+  }
+
+  .unime-menu .menu-drawer__list-item--divider .menu-drawer__menu-item:not(.menu-drawer__menu-item--child),
+  .unime-menu .menu-drawer__list-item--divider .menu-drawer__menu-item > .svg-wrapper,
+  .unime-menu .menu-drawer__list-item--deep.menu-drawer__list-item--divider .menu-drawer__menu,
+  .unime-menu .menu-drawer__list-item--flat.menu-drawer__list-item--divider .menu-drawer__menu--grandchildlist {
+    border: 0;
+  }
+
+  .unime-menu .menu-drawer__menu-item-text {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--unime-menu-text), var(--unime-menu-accent), color-mix(in srgb, var(--unime-menu-divider) 78%, var(--unime-menu-accent)));
+    background-size: 0% 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition:
+      background-size 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 260ms ease,
+      transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .unime-menu .menu-drawer__menu-item--mainlist {
+    font-family: var(--font-heading--family);
+    font-size: clamp(2rem, 5.5vw, 2.75rem);
+    font-style: var(--font-heading--style);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.08;
+    text-transform: none;
+  }
+
+  .unime-menu .menu-drawer__menu-item--mainlist:hover,
+  .unime-menu .menu-drawer__menu-item--mainlist:focus-visible,
+  .unime-menu .menu-drawer__menu-item--active {
+    color: var(--unime-menu-accent);
+  }
+
+  .unime-menu .menu-drawer__menu-item:hover .menu-drawer__menu-item-text,
+  .unime-menu .menu-drawer__menu-item:focus-visible .menu-drawer__menu-item-text,
+  .unime-menu .menu-drawer__menu-item--active .menu-drawer__menu-item-text {
+    color: transparent;
+    background-size: 100% 100%;
+    transform: translateX(0.18rem);
+  }
+
+  .unime-menu .menu-drawer__menu-item > .svg-wrapper {
+    padding: 0;
+    color: currentColor;
+  }
+
+  .unime-menu .menu-drawer__menu-item .icon-caret,
+  .unime-menu .menu-drawer__menu-item .icon-plus {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .unime-menu .menu-drawer__menu--childlist:not(.menu-drawer__menu--grid),
+  .unime-menu .menu-drawer__menu--grandchildlist:not(.menu-drawer__menu--grid) {
+    padding-block: 0.45rem 0.8rem;
+  }
+
+  .unime-menu .menu-drawer__menu--childlist.details-content,
+  .unime-menu .menu-drawer__menu--grandchildlist.details-content {
+    margin: 0.35rem 0 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--unime-menu-divider) 34%, transparent);
+    background: color-mix(in srgb, white 23%, transparent);
+  }
+
+  .unime-menu .menu-drawer__menu-item--parent,
+  .unime-menu .menu-drawer__menu-item--child {
+    color: var(--unime-menu-muted);
     font-family: var(--font-body--family);
-    font-size: clamp(1rem, 4.8vw, 1.42rem);
-    font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: 0.12em;
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.25;
     text-transform: uppercase;
   }
 
-  .header-drawer--unime .menu-drawer__menu-item--mainlist:hover,
-  .header-drawer--unime .menu-drawer__menu-item--mainlist:focus-visible,
-  .header-drawer--unime .menu-drawer__menu-item--active {
-    color: var(--unime-drawer-accent);
+  .unime-menu .menu-drawer__menu-item--parent:hover,
+  .unime-menu .menu-drawer__menu-item--parent:focus-visible,
+  .unime-menu .menu-drawer__menu-item--child:hover,
+  .unime-menu .menu-drawer__menu-item--child:focus-visible {
+    color: var(--unime-menu-accent);
   }
 
-  .header-drawer--unime .menu-drawer__menu-item > .svg-wrapper {
-    padding: 0;
-    color: var(--unime-drawer-text);
-  }
-
-  .header-drawer--unime .menu-drawer__menu-item .icon-caret,
-  .header-drawer--unime .menu-drawer__menu-item .icon-plus {
-    width: 1.15rem;
-    height: 1.15rem;
-  }
-
-  .header-drawer--unime .menu-drawer__submenu {
+  .unime-menu .menu-drawer__submenu {
+    color: var(--unime-menu-text);
     background:
-      linear-gradient(140deg, rgb(255 250 244 / 0.99), rgb(247 238 230 / 0.99)),
-      repeating-linear-gradient(90deg, rgb(124 45 58 / 0.04) 0 1px, transparent 1px 72px);
-    color: var(--unime-drawer-text);
+      radial-gradient(circle at 18% 8%, color-mix(in srgb, var(--unime-menu-accent) 10%, transparent), transparent 29%),
+      linear-gradient(150deg, var(--unime-menu-background), var(--unime-menu-soft-bg));
   }
 
-  .header-drawer--unime .menu-drawer__nav-buttons {
-    padding-block-end: clamp(1.6rem, 5vh, 2.8rem);
+  .unime-menu .menu-drawer__nav-buttons {
+    min-height: 72px;
+    border-bottom: 1px solid var(--unime-menu-line);
   }
 
-  .header-drawer--unime .menu-drawer__back-button {
-    padding: clamp(1.35rem, 5vw, 1.9rem) clamp(1.45rem, 5.8vw, 2rem);
-    color: var(--unime-drawer-accent);
-    font-family: var(--font-body--family);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  .unime-menu .menu-drawer__back-button {
+    color: var(--unime-menu-text);
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.9rem, 5vw, 2.45rem);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
-  .header-drawer--unime .menu-drawer__menu-item--parent {
-    color: var(--unime-drawer-accent);
-    font-family: var(--font-body--family);
-    font-size: 0.9rem;
-    font-weight: 700;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
+  .unime-menu .menu-drawer__secondary {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: clamp(1.15rem, 3vh, 1.65rem) clamp(1.65rem, 5vw, 2.25rem);
+    border-block: 1px solid var(--unime-menu-line);
+    background: color-mix(in srgb, var(--unime-menu-background) 48%, transparent);
   }
 
-  .header-drawer--unime .menu-drawer__menu-item--child {
-    color: var(--unime-drawer-muted);
-    font-family: var(--font-body--family);
-    font-size: 0.92rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+  .unime-menu .menu-drawer__secondary:not(:has(.menu-drawer__secondary-item)) {
+    display: none;
   }
 
-  .header-drawer--unime .menu-drawer__secondary {
-    margin: auto clamp(1.45rem, 5.8vw, 2rem) 0;
-    padding-block: clamp(1.25rem, 4vh, 1.9rem);
-    border-block: 1px solid var(--unime-drawer-border);
+  .unime-menu .menu-drawer__navigation + .menu-drawer__secondary {
+    margin-top: auto;
   }
 
-  .header-drawer--unime .menu-drawer__secondary-list {
+  .unime-menu .menu-drawer__secondary-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 1.6rem;
+    gap: 0.85rem 1.25rem;
     margin: 0;
     padding: 0;
   }
 
-  .header-drawer--unime .menu-drawer__secondary-link {
-    color: var(--unime-drawer-text);
+  .unime-menu .menu-drawer__secondary-link {
     display: inline-flex;
+    min-height: 32px;
+    color: var(--unime-menu-text);
     font-family: var(--font-body--family);
-    font-size: 0.84rem;
-    letter-spacing: 0.12em;
-    line-height: 1.25;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
     text-decoration: none;
     text-transform: uppercase;
   }
 
-  .header-drawer--unime .menu-drawer__secondary-link:hover,
-  .header-drawer--unime .menu-drawer__secondary-link:focus-visible,
-  .header-drawer--unime .menu-drawer__secondary-link--active {
-    color: var(--unime-drawer-accent);
+  .unime-menu .menu-drawer__secondary-link:hover,
+  .unime-menu .menu-drawer__secondary-link:focus-visible,
+  .unime-menu .menu-drawer__secondary-link--active {
+    color: var(--unime-menu-accent);
   }
 
-  .header-drawer--unime .menu-drawer__utility-links {
-    margin: 0 clamp(1.45rem, 5.8vw, 2rem) clamp(1rem, 4vh, 1.65rem);
-    padding-block-start: clamp(0.95rem, 3vh, 1.35rem);
+  .unime-menu .menu-drawer__utility-links {
+    flex: 0 0 auto;
+    display: grid;
+    gap: 0;
+    margin: clamp(0.85rem, 2vh, 1.15rem) clamp(1.65rem, 5vw, 2.25rem) clamp(1rem, 2.4vh, 1.4rem);
+    padding: 0.45rem 0;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, white 18%, transparent), transparent),
+      var(--unime-menu-panel);
+    border-block: 1px solid var(--unime-menu-line);
+    box-shadow: 0 12px 32px rgb(122 53 65 / 0.05);
+  }
+
+  .unime-menu .menu-drawer__utility-links:not(:has(.unime-menu__utility-link, .drawer-localization__button)) {
+    display: none;
+  }
+
+  .unime-menu .menu-drawer__localization {
+    width: 100%;
+  }
+
+  .unime-menu .drawer-localization {
+    width: 100%;
+  }
+
+  .unime-menu__utility-link,
+  .unime-menu .drawer-localization__button {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.48rem 0.35rem;
+    color: var(--unime-menu-text);
+    font-family: var(--font-body--family);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    line-height: 1.2;
+    text-decoration: none;
+    text-transform: uppercase;
     background: transparent;
     border: 0;
+    transition:
+      color 240ms ease,
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .header-drawer--unime .drawer-localization__button {
-    color: var(--unime-drawer-text);
-    font-family: var(--font-body--family);
-    font-size: 0.85rem;
+  .unime-menu__utility-link:not(:last-child),
+  .unime-menu .menu-drawer__localization:not(:last-child) .drawer-localization__button {
+    border-bottom: 1px solid color-mix(in srgb, var(--unime-menu-divider) 20%, transparent);
+  }
+
+  .unime-menu .drawer-localization__button::-webkit-details-marker {
+    display: none;
+  }
+
+  .unime-menu__utility-link:hover,
+  .unime-menu__utility-link:focus-visible,
+  .unime-menu .drawer-localization__button:hover,
+  .unime-menu .drawer-localization__button:focus-visible {
+    color: var(--unime-menu-accent);
+    transform: translateX(0.12rem);
+  }
+
+  .unime-menu__utility-icon,
+  .unime-menu__utility-icon svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: 0 0 1.05rem;
+  }
+
+  .unime-menu .drawer-localization__button {
+    justify-content: flex-start;
+    list-style: none;
+  }
+
+  .unime-menu .drawer-localization__button .drawer-localization__button--label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+  }
+
+  .unime-menu__utility-meta {
+    color: var(--unime-menu-muted);
+    font-size: 0.68rem;
     letter-spacing: 0.1em;
+  }
+
+  .unime-menu .drawer-localization__button .icon-caret {
+    width: 0.88rem;
+    height: 0.88rem;
+    margin-left: auto;
+    color: currentColor;
+  }
+
+  .unime-menu__brand {
+    margin: 0 clamp(1.65rem, 5vw, 2.25rem) clamp(1.2rem, 3vh, 1.8rem);
+    padding-top: clamp(1.1rem, 3vh, 1.55rem);
+    border-top: 0;
+    text-align: center;
+  }
+
+  .unime-menu__brand-image {
+    display: block;
+    width: min(62%, 210px);
+    height: auto;
+    margin: 0 auto;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 18px rgb(112 43 57 / 0.1));
+  }
+
+  .unime-menu__slogan {
+    margin: 0.35rem 0 0;
+    color: var(--unime-menu-muted);
+    font-family: var(--font-body--family);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.2;
     text-transform: uppercase;
   }
 
-  .header-drawer--unime .menu-drawer-container[open] .menu-drawer__animated-element {
-    animation-duration: 520ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    animation-delay: calc(120ms + (var(--menu-drawer-animation-index) - 1) * 48ms);
+  .unime-menu .menu-drawer__featured-content {
+    display: none;
   }
 
-  @media screen and (max-width: 380px) {
-    .header-drawer--unime .menu-drawer {
-      width: 86vw;
+  .unime-menu .menu-drawer-container[open] .menu-drawer__animated-element {
+    animation-duration: 540ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-delay: calc(100ms + (var(--menu-drawer-animation-index) - 1) * 42ms);
+  }
+
+  @media screen and (min-width: 750px) {
+    .header__drawer:has(> .unime-menu--desktop-drawer) {
+      display: flex !important;
     }
 
-    .header-drawer--unime .menu-drawer__secondary-list {
+    .header__columns:has(.unime-menu--desktop-drawer) header-menu {
+      display: none;
+    }
+
+    #header-component:has(.unime-menu--desktop-drawer) .dropdown-localization,
+    .header__columns:has(.unime-menu--desktop-drawer) .dropdown-localization {
+      display: none !important;
+    }
+
+    .unime-menu--desktop-drawer .menu-drawer {
+      width: clamp(380px, var(--unime-menu-desktop-width), 560px);
+      max-width: 560px;
+      height: 100dvh;
+    }
+
+    .unime-menu--desktop-drawer .menu-drawer__menu-item--mainlist {
+      font-size: clamp(2.05rem, 2.45vw, 2.75rem);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .unime-menu .menu-drawer {
+      width: 100vw;
+      max-width: none;
+      height: 100dvh;
+      border-right: 0;
+      transform: translateY(-100%);
+    }
+
+    .unime-menu .menu-open > .menu-drawer {
+      transform: translateY(0);
+    }
+
+    .unime-menu .menu-drawer__navigation {
+      padding-inline: clamp(1.45rem, 6vw, 1.9rem);
+    }
+
+    .unime-menu .menu-drawer__menu-item--mainlist {
+      min-height: 58px;
+      padding-block: 0.35rem;
+      border-bottom: 0;
+      font-size: clamp(2.15rem, 9vw, 3rem);
+    }
+
+    .unime-menu .menu-drawer__menu.has-submenu {
+      border-top: 0;
+    }
+
+    .unime-menu .menu-drawer__secondary-list {
       grid-template-columns: 1fr;
+    }
+
+    .unime-menu .header__icon--summary {
+      width: 44px;
+      min-width: 44px;
+      padding-inline: 0.35rem;
+      gap: 0;
+    }
+
+    .unime-menu .header__icon--summary::after,
+    .unime-menu .unime-menu__trigger-label {
+      display: none;
+    }
+
+    .header__drawer:has(> .unime-menu) {
+      width: 44px;
+      min-width: 44px;
+      flex: 0 0 44px;
+    }
+
+    .unime-menu__brand-image {
+      width: min(54%, 180px);
     }
   }
 {% endstylesheet %}

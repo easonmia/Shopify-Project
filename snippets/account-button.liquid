@@ -47,18 +47,24 @@
 
 {% stylesheet %}
   .account-button {
-    color: var(--color-foreground);
+    color: var(--button-color, var(--color-foreground));
     appearance: none;
-    border: none;
-    background: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
     height: var(--button-size);
     width: var(--button-size);
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    align-content: center;
+    border-radius: 0;
     transition: color var(--animation-speed) var(--animation-easing);
     anchor-name: --account-button-trigger;
+  }
+
+  .account-button:hover {
+    color: var(--button-color, var(--color-foreground));
+    background: transparent;
   }
 
   .account-button__avatar {

@@ -9,15 +9,12 @@
 {% liquid
   assign block_settings = block.settings
   assign animation_speed = 200
-  assign enable_unime_drawer_style = true
-  assign enable_unime_shop_menu_style = true
+  assign enable_unime_drawer_style = block_settings.unime_redesigned_menu | default: true, allow_false: true
+  assign enable_unime_desktop_drawer = block_settings.unime_desktop_drawer | default: true, allow_false: true
+  assign enable_unime_shop_menu_style = block_settings.unime_shop_menu_style | default: true, allow_false: true
 
-  if block_settings.unime_drawer_style == false
-    assign enable_unime_drawer_style = false
-  endif
-
-  if block_settings.unime_shop_menu_style == false
-    assign enable_unime_shop_menu_style = false
+  if enable_unime_drawer_style == false
+    assign enable_unime_desktop_drawer = false
   endif
 %}
 
@@ -25,12 +22,23 @@
   {% when 'mobile' %}
     {% liquid
       assign drawer_classes = 'header__drawer--mobile'
+      assign drawer_container_classes = 'header__drawer'
+
+      unless enable_unime_desktop_drawer
+        assign drawer_container_classes = drawer_container_classes | append: ' desktop:hidden'
+      endunless
+
       if enable_unime_drawer_style
-        assign drawer_classes = drawer_classes | append: ' header-drawer--unime'
+        assign drawer_classes = drawer_classes | append: ' header-drawer--unime unime-menu'
+      endif
+
+      if enable_unime_desktop_drawer
+        assign drawer_classes = drawer_classes | append: ' unime-menu--desktop-drawer'
+        assign drawer_container_classes = drawer_container_classes | append: ' header__drawer--unime-desktop'
       endif
     %}
     <div
-      class="header__drawer desktop:hidden"
+      class="{{ drawer_container_classes }}"
       ref="headerDrawerContainer"
       {{ block.shopify_attributes }}
     >
@@ -190,7 +198,7 @@
 
     <header-menu
       ref="headerMenu"
-      class="header-menu{% if enable_unime_shop_menu_style %} header-menu--unime{% endif %} mobile:hidden"
+      class="header-menu{% if enable_unime_shop_menu_style %} header-menu--unime{% endif %}{% if enable_unime_desktop_drawer %} header-menu--unime-drawer-hidden{% endif %} mobile:hidden"
       data-animation-delay="{{ animation_speed }}"
       {{ block.shopify_attributes }}
       style="--submenu-animation-speed: {{ animation_speed }}ms;"
@@ -745,6 +753,10 @@
     --unime-menu-border: rgb(124 45 58 / 0.18);
   }
 
+  .header-menu--unime-drawer-hidden {
+    display: none;
+  }
+
   .header-menu--unime .menu-list__link {
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1079,15 +1091,199 @@
     },
     {
       "type": "checkbox",
-      "id": "unime_drawer_style",
-      "label": "Use Unime mobile drawer style",
+      "id": "unime_redesigned_menu",
+      "label": "Enable redesigned Unime menu",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "unime_drawer_style",
+      "label": "Legacy Unime drawer style toggle",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "unime_desktop_drawer",
+      "label": "Use Unime desktop drawer",
+      "default": true,
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "range",
+      "id": "unime_drawer_width",
+      "label": "Desktop drawer width",
+      "min": 32,
+      "max": 48,
+      "step": 1,
+      "default": 38,
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_desktop_drawer }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "unime_menu_logo",
+      "label": "Drawer logo",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "text",
+      "id": "unime_bottom_slogan",
+      "label": "Bottom slogan",
+      "default": "Handmade with love",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "color",
+      "id": "unime_menu_background",
+      "label": "Drawer background",
+      "default": "#fff8f1",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "color",
+      "id": "unime_menu_text_color",
+      "label": "Drawer text",
+      "default": "#873044",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "color",
+      "id": "unime_menu_accent_color",
+      "label": "Drawer accent",
+      "default": "#9a304c",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "color",
+      "id": "unime_menu_divider_color",
+      "label": "Drawer divider",
+      "default": "#d7aaa1",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "color",
+      "id": "unime_menu_backdrop_color",
+      "label": "Backdrop color",
+      "default": "#2c2220",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "unime_show_utility_links",
+      "label": "Show utility links",
+      "default": true,
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "unime_show_account_links",
+      "label": "Show account quick links",
+      "default": true,
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "text",
+      "id": "unime_account_orders_label",
+      "label": "Account link 1 label",
+      "default": "Orders",
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_show_account_links }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "unime_show_account_link_1",
+      "label": "Show account link 1",
+      "default": true,
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_show_account_links }}"
+    },
+    {
+      "type": "url",
+      "id": "unime_account_orders_link",
+      "label": "Account link 1 URL",
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_show_account_links and block.settings.unime_show_account_link_1 }}"
+    },
+    {
+      "type": "text",
+      "id": "unime_account_profile_label",
+      "label": "Account link 2 label",
+      "default": "Profile",
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_show_account_links }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "unime_show_account_link_2",
+      "label": "Show account link 2",
+      "default": false,
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_show_account_links }}"
+    },
+    {
+      "type": "url",
+      "id": "unime_account_profile_link",
+      "label": "Account link 2 URL",
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_show_account_links and block.settings.unime_show_account_link_2 }}"
     },
     {
       "type": "link_list",
       "id": "drawer_secondary_menu",
-      "label": "Mobile drawer secondary menu",
-      "visible_if": "{{ block.settings.unime_drawer_style }}"
+      "label": "Drawer utility / secondary menu",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "unime_show_contact_link",
+      "label": "Show contact utility link",
+      "default": true,
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_show_utility_links }}"
+    },
+    {
+      "type": "text",
+      "id": "unime_contact_label",
+      "label": "Contact utility label",
+      "default": "Messenger",
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_show_utility_links and block.settings.unime_show_contact_link }}"
+    },
+    {
+      "type": "url",
+      "id": "unime_contact_link",
+      "label": "Contact utility URL",
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_show_utility_links and block.settings.unime_show_contact_link }}"
+    },
+    {
+      "type": "link_list",
+      "id": "unime_collection_menu",
+      "label": "Collection submenu source",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "text",
+      "id": "unime_collection_trigger",
+      "label": "Collection trigger title",
+      "default": "Collection",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "link_list",
+      "id": "unime_shop_by_length_menu",
+      "label": "Shop By Length submenu source",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "text",
+      "id": "unime_shop_by_length_trigger",
+      "label": "Shop By Length trigger title",
+      "default": "Shop By Length",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "link_list",
+      "id": "unime_shop_by_shape_menu",
+      "label": "Shop By Shape submenu source",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "text",
+      "id": "unime_shop_by_shape_trigger",
+      "label": "Shop By Shape trigger title",
+      "default": "Shop By Shape",
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
     },
     {
       "type": "header",

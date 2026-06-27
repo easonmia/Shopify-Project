@@ -1,16 +1,31 @@
-<div class="account-actions">
-  <div class="account-actions__main-menu">
-    <header class="account-actions__header">
+{%- liquid
+  assign unime_storefront_login_url = routes.storefront_login_url
+  unless unime_storefront_login_url contains '://'
+    assign unime_storefront_login_url = unime_storefront_login_url | prepend: shop.url
+  endunless
+-%}
+
+<div class="account-actions unime-account-entry">
+  <div class="account-actions__main-menu unime-account-entry__inner">
+    <header class="account-actions__header unime-account-entry__header">
+      <p class="unime-account-entry__eyebrow">Unime Club</p>
       <h2
         id="account-drawer-heading"
-        class="account-actions__title h5"
+        class="account-actions__title unime-account-entry__heading"
       >
         {% if customer and customer.first_name != blank %}
           {{ 'content.account_title_personalized' | t: first_name: customer.first_name }}
         {% else %}
-          {{ 'content.account_title' | t }}
+          Sign in or join
         {% endif %}
       </h2>
+      <p class="unime-account-entry__description">
+        {% if customer %}
+          View your orders, profile, and Unime Club details in one place.
+        {% else %}
+          Access orders, saved details, and a smoother checkout through Shopify's secure customer accounts.
+        {% endif %}
+      </p>
       {% if customer %}
         <span class="account-actions__email">
           {% if customer.email %}
@@ -32,30 +47,33 @@
           type="module"
           fetchpriority="low"
         ></script>
-        <account-login-actions class="account-actions__shop-login">
+        <account-login-actions class="account-actions__shop-login unime-account-entry__shop-login">
           {{ shop | login_button }}
         </account-login-actions>
 
         <a
-          href="{% if request.design_mode %}{{ routes.account_url }}{% else %}{{ routes.storefront_login_url }}{% endif %}"
-          class="account-actions__link button"
+          href="{% if request.design_mode %}{{ routes.account_url }}{% else %}{{ unime_storefront_login_url }}{% endif %}"
+          class="account-actions__link button unime-account-entry__button"
         >
           <span class="account-actions__sign-in-text">
-            {{ 'actions.sign_in_options' | t }}
+            Continue with email
           </span>
           <span class="account-actions__fallback-text">
-            {{ 'actions.log_in' | t }}
+            Sign in / Join
           </span>
         </a>
+        <p class="unime-account-entry__note">
+          No separate password form is stored on this site.
+        </p>
       </div>
     {% endunless %}
 
-    <nav class="account-actions__nav">
+    <nav class="account-actions__nav" aria-label="{{ 'accessibility.account' | t }}">
       <ul class="account-actions__list">
         <li class="account-actions__list-item">
           <a
             href="{{ routes.account_url }}"
-            class="account-actions__link button-secondary"
+            class="account-actions__link button-secondary unime-account-entry__card"
           >
             <span
               class="account-actions__icon"
@@ -69,7 +87,7 @@
         <li class="account-actions__list-item">
           <a
             href="{{ routes.account_addresses_url }}"
-            class="account-actions__link button-secondary"
+            class="account-actions__link button-secondary unime-account-entry__card"
           >
             <span
               class="account-actions__icon"
@@ -87,7 +105,18 @@
 
 {% stylesheet %}
   .account-actions {
-    background-color: var(--color-background);
+    --unime-account-bg: #fff8f4;
+    --unime-account-panel: #fffdfb;
+    --unime-account-text: #4b3835;
+    --unime-account-muted: #826d68;
+    --unime-account-accent: #8f2944;
+    --unime-account-border: #ecd8d1;
+    --unime-account-soft: #f8ebe7;
+
+    background:
+      radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--unime-account-accent) 11%, transparent), transparent 34%),
+      var(--unime-account-bg);
+    color: var(--unime-account-text);
     display: flex;
     flex-direction: column;
     position: relative;
@@ -99,38 +128,54 @@
   }
 
   .account-actions__header {
-    padding: var(--padding-xl);
+    padding: 28px 28px 16px;
     display: flex;
     flex-direction: column;
-    gap: var(--gap-2xs);
+    gap: 8px;
+    text-align: center;
   }
 
   .account-actions__title {
-    /* Ideally we set the font-size here, but specificity issues make this necessary */
-    --font-h5--size: var(--font-size--lg);
-
     margin: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    color: var(--unime-account-accent);
+    font-family: var(--font-heading--family);
+    font-size: clamp(28px, 3vw, 42px);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .unime-account-entry__eyebrow {
+    margin: 0;
+    color: var(--unime-account-muted);
+    font-family: var(--font-body--family);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .unime-account-entry__description {
+    margin: 0 auto;
+    max-width: 28rem;
+    color: var(--unime-account-muted);
+    font-size: 13px;
+    line-height: 1.55;
   }
 
   .account-actions__email {
-    display: flex;
-    align-items: center;
-    gap: var(--gap-2xs);
-    color: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+    display: inline-flex;
+    justify-content: center;
+    color: var(--unime-account-accent);
+    font-size: 12px;
     max-width: var(--account-actions-max-width);
     word-break: break-all;
   }
 
   .account-actions__sign-ins {
-    padding: var(--padding-xl);
-    padding-block-start: 0;
-    padding-block-end: var(--padding-md);
+    padding: 4px 28px 18px;
     display: flex;
     flex-direction: column;
-    gap: var(--gap-sm);
+    gap: 10px;
   }
 
   .account-actions__sign-in-text {
@@ -158,9 +203,30 @@
     --buttons-radius: var(--style-border-radius-buttons-primary);
   }
 
+  .unime-account-entry__button {
+    min-height: 46px;
+    border-radius: 999px;
+    background: var(--unime-account-accent);
+    color: #ffffff;
+    border-color: var(--unime-account-accent);
+    box-shadow: 0 14px 28px color-mix(in srgb, var(--unime-account-accent) 20%, transparent);
+  }
+
+  .unime-account-entry__button:hover {
+    background: color-mix(in srgb, var(--unime-account-accent) 92%, #000000 8%);
+    color: #ffffff;
+  }
+
+  .unime-account-entry__note {
+    margin: 0;
+    color: var(--unime-account-muted);
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
   .account-actions__nav {
-    padding: var(--padding-xl);
-    padding-block-start: 0;
+    padding: 0 28px 28px;
   }
 
   .account-actions__list {
@@ -182,7 +248,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: var(--gap-2xs);
+    gap: 8px;
   }
 
   .account-actions__icon {
@@ -192,14 +258,24 @@
     margin-block: -4px;
   }
 
-  /* This triggers iOS < 16.4. The outline bug is not recognized as a lack of @supports */
+  .unime-account-entry__card {
+    min-height: 52px;
+    border: 1px solid var(--unime-account-border);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--unime-account-panel) 86%, transparent);
+    color: var(--unime-account-text);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .unime-account-entry__card:hover {
+    border-color: color-mix(in srgb, var(--unime-account-accent) 36%, var(--unime-account-border));
+    background: var(--unime-account-soft);
+    color: var(--unime-account-accent);
+  }
 
   @supports not (background-color: rgb(from red 150 g b / alpha)) {
-    /**
-    There is a bug in safari < 16.4 that causes the outline to not follow the elements border radius. This is a workaround.
-    Using element selector to increase specificity.
-  **/
-
     .account-actions :is(a.button, a.button-secondary):focus-visible {
       outline: none;
       overflow: visible;

@@ -65,7 +65,7 @@
   >
 {%- endif -%}
 <product-card
-  class="product-card"
+  class="product-card unime-product-card"
   data-product-id="{{ product.id }}"
   id="product-card-{{ block.id }}"
   data-product-transition="{{ settings.transition_to_main_product }}"
@@ -89,6 +89,7 @@
   <div
     class="
       product-card__content
+      unime-product-card__content
       layout-panel-flex
       layout-panel-flex--column
       product-grid__card

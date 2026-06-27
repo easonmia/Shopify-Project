@@ -1,0 +1,105 @@
+{%- doc -%}
+  Renders the Unime card heart action. It reuses the native product form for
+  clear single-variant products and defers multi-option products to quick add.
+
+  @param {object} product - Product to render the action for.
+  @param {string} section_id - Current section id for cart section rendering.
+  @param {string} [location] - Optional unique location suffix.
+{%- enddoc -%}
+
+{%- liquid
+  assign heart_variant = product.selected_or_first_available_variant
+  assign variant_count = product.variants.size
+  assign action_mode = 'choose'
+  assign heart_label = 'actions.choose' | t
+  assign heart_location = location | default: 'card'
+  assign product_form_id = 'UnimeCardHeart-ProductForm-' | append: section_id | append: '-' | append: heart_location | append: '-' | append: product.id
+  assign product_variant_media = heart_variant.featured_media.preview_image | image_url: width: 100
+
+  if heart_variant.featured_media.preview_image == blank
+    assign product_variant_media = product.featured_media.preview_image | image_url: width: 100
+  endif
+
+  if product.available == false
+    assign action_mode = 'unavailable'
+    assign heart_label = 'content.product_badge_sold_out' | t
+  elsif variant_count == 1 and heart_variant.available
+    assign action_mode = 'add'
+    assign heart_label = 'actions.add_to_cart' | t
+  endif
+-%}
+
+{%- if product != blank -%}
+  {%- if action_mode == 'add' -%}
+    <product-form-component
+      data-section-id="{{ section_id }}"
+      data-product-id="{{ product.id }}"
+      on:submit="/handleSubmit"
+      class="unime-card-heart-form"
+    >
+      <div
+        class="visually-hidden"
+        aria-live="assertive"
+        role="status"
+        aria-atomic="true"
+        ref="liveRegion"
+      ></div>
+      {%- form 'product', product, id: product_form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+        <input
+          type="hidden"
+          name="id"
+          ref="variantId"
+          value="{{ heart_variant.id }}"
+        >
+        <input
+          type="hidden"
+          name="quantity"
+          value="{% if heart_variant.quantity_rule.min %}{{ heart_variant.quantity_rule.min }}{% else %}1{% endif %}"
+        >
+        <add-to-cart-component
+          ref="addToCartButtonContainer"
+          data-product-variant-media="{{ product_variant_media }}"
+          data-add-to-cart-animation="{{ settings.add_to_cart_animation }}"
+        >
+          <button
+            type="submit"
+            name="add"
+            ref="addToCartButton"
+            on:click="/handleClick"
+            class="unime-card-heart"
+            data-unime-card-heart
+            data-unime-card-heart-mode="add"
+            data-product-id="{{ product.id }}"
+            data-variant-id="{{ heart_variant.id }}"
+            aria-label="{{ heart_label }} - {{ product.title | escape }}"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 20 20" focusable="false" class="unime-card-heart__icon">
+              {% render 'icon', icon: 'heart' %}
+            </svg>
+            <span class="visually-hidden">{{ heart_label }}</span>
+          </button>
+        </add-to-cart-component>
+      {%- endform -%}
+    </product-form-component>
+  {%- else -%}
+    <button
+      type="button"
+      class="unime-card-heart"
+      data-unime-card-heart
+      data-unime-card-heart-mode="{{ action_mode }}"
+      data-product-id="{{ product.id }}"
+      data-product-url="{{ product.url }}"
+      {% if action_mode == 'unavailable' %}
+        disabled
+      {% endif %}
+      aria-label="{{ heart_label }} - {{ product.title | escape }}"
+      aria-pressed="false"
+    >
+      <svg viewBox="0 0 20 20" focusable="false" class="unime-card-heart__icon">
+        {% render 'icon', icon: 'heart' %}
+      </svg>
+      <span class="visually-hidden">{{ heart_label }}</span>
+    </button>
+  {%- endif -%}
+{%- endif -%}

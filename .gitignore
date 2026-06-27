@@ -6,19 +6,24 @@
 # Shopify Credentials
 .env
 *.env
+.env.local
+.env.development.local
+.env.production.local
 config/settings_data.json
 shopify.theme.toml
-sections/*.json
-templates/*.json
-!templates/page.press-on-guide.json
 
 # Auto generated files
-**.autojs.**
-**.autostyle.**
+.superpowers/
+.codex-backups/
+design-previews/
 
 # Node artifact files
 node_modules/
 dist/
+build/
+.next/
+.cache/
+coverage/
 bun.lockb
 
 # Compiled Java class files
@@ -73,4 +78,4 @@ Thumbs.db
 *.mov
 *.wmv
 
-.shopify
+.shopify/

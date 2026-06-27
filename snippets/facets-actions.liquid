@@ -8,6 +8,7 @@
   @param {boolean} [should_show_clear_all] - whether to show the clear all button
   @param {number} [shadow_opacity] - the opacity of the shadow for the sticky action bar
   @param {string} [clear_all_button_style] - button class for clear all button ('button-unstyled' for filter bar, 'button-secondary' for drawer)
+  @param {string} [clear_all_label] - translation key for the clear all button
 {%- enddoc -%}
 
 <div
@@ -30,7 +31,11 @@
           on:keydown="/removeFilter?form="
         {% endif %}
       >
-        {{- 'actions.clear_all' | t -}}
+        {% if clear_all_label == 'actions.reset' %}
+          {{- 'actions.reset' | t -}}
+        {% else %}
+          {{- 'actions.clear_all' | t -}}
+        {% endif %}
       </button>
     </facet-remove-component>
   {% endif %}

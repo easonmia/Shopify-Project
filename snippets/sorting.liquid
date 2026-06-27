@@ -33,7 +33,7 @@
       for="sort-select-{{ section_id }}"
       class="facets__label"
     >
-      {{- 'actions.sort' | t -}}
+      {{- 'actions.sort' | t -}} By
     </label>
     <div class="sorting-filter__select-wrapper">
       <select
@@ -89,11 +89,14 @@
         aria-controls="sorting-options-{{ section_id }}"
         ref="summary"
       >
+        <span class="unime-filter__group-icon unime-filter__group-icon--sort" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M7 5v14"/><path d="M4.5 8 7 5l2.5 3"/><path d="M17 19V5"/><path d="M14.5 16 17 19l2.5-3"/></svg>
+        </span>
         <span
           class="facets__label"
           id="sort-label-{{ section_id }}"
         >
-          {{- 'actions.sort' | t -}}
+          {{- 'actions.sort' | t -}} By
         </span>
         <span
           class="facets__status h6 desktop:hidden"

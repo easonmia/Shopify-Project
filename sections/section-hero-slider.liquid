@@ -1,3 +1,10 @@
+{% liquid
+  assign unime_storefront_login_url = routes.storefront_login_url
+  unless unime_storefront_login_url contains '://'
+    assign unime_storefront_login_url = unime_storefront_login_url | prepend: shop.url
+  endunless
+%}
+
 {{ 'section-hero-slider.css' | asset_url | stylesheet_tag }}
 
 <div class="hero-slider-section" data-section-id="{{ section.id }}">
@@ -14,7 +21,7 @@
       </div>
 
       <div class="header-right">
-        <a href="/account/login" class="header-link">SIGN IN</a>
+        <a href="{% if request.design_mode %}{{ routes.account_url }}{% else %}{{ unime_storefront_login_url }}{% endif %}" class="header-link">SIGN IN</a>
         <a href="/pages/wishlist" class="header-link">WISHLIST</a>
         <a href="/cart" class="header-link cart-link">BAG (<span class="cart-count">0</span>)</a>
       </div>

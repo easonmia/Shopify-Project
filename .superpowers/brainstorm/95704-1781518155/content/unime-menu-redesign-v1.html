@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unime Menu Drawer Redesign Preview</title>
+  <style>
+    :root {
+      --ivory: #fff8f1;
+      --cream: #f8ede4;
+      --blush: #f6d9d7;
+      --blush-soft: #fbebe7;
+      --apricot: #f2c9aa;
+      --burgundy: #873044;
+      --burgundy-deep: #6f2435;
+      --rose-line: rgba(135, 48, 68, 0.26);
+      --ink: #382a2a;
+      --muted: rgba(56, 42, 42, 0.66);
+      --shadow: 0 26px 70px rgba(84, 36, 36, 0.18);
+      --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--burgundy);
+      background:
+        radial-gradient(circle at 14% 4%, rgba(242, 201, 170, 0.35), transparent 34%),
+        linear-gradient(135deg, #fffaf5 0%, #f7e8e2 100%);
+      font-family: var(--sans);
+    }
+
+    .page {
+      padding: 34px;
+    }
+
+    .intro {
+      max-width: 1080px;
+      margin: 0 auto 24px;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .intro h1 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: clamp(34px, 4vw, 62px);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--burgundy-deep);
+    }
+
+    .intro p {
+      margin: 0;
+      max-width: 680px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    .badge {
+      border: 1px solid var(--rose-line);
+      padding: 9px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      font-size: 11px;
+      color: var(--burgundy);
+      background: rgba(255, 248, 241, 0.7);
+      white-space: nowrap;
+    }
+
+    .board {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(720px, 1fr) 390px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .mock-shell {
+      border: 1px solid var(--rose-line);
+      background: rgba(255, 248, 241, 0.74);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mock-title {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--rose-line);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 11px;
+      color: var(--burgundy);
+      background: rgba(255, 250, 245, 0.72);
+    }
+
+    .desktop-stage {
+      height: 620px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(49, 35, 34, 0.34), rgba(49, 35, 34, 0.36)),
+        radial-gradient(circle at 75% 30%, rgba(255, 255, 255, 0.38), transparent 23%),
+        linear-gradient(145deg, #e8d3c8, #a77b75 46%, #f1d7c8);
+    }
+
+    .site-header {
+      height: 86px;
+      display: grid;
+      grid-template-columns: 160px 1fr 160px;
+      align-items: center;
+      padding: 0 36px;
+      border-bottom: 1px solid rgba(135, 48, 68, 0.24);
+      background: rgba(255, 248, 241, 0.82);
+      backdrop-filter: blur(10px);
+      color: var(--burgundy);
+    }
+
+    .menu-button,
+    .close-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--rose-line);
+      background: rgba(255, 248, 241, 0.44);
+      color: var(--burgundy);
+      padding: 13px 18px;
+      min-height: 44px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .hamburger {
+      width: 18px;
+      height: 12px;
+      position: relative;
+      display: inline-block;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+
+    .hamburger::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      width: 18px;
+      border-top: 1px solid currentColor;
+    }
+
+    .brand {
+      text-align: center;
+      font-family: var(--serif);
+      letter-spacing: 0.18em;
+      font-size: 28px;
+      color: var(--burgundy-deep);
+    }
+
+    .header-icons {
+      justify-self: end;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      font-size: 18px;
+    }
+
+    .hero-copy {
+      position: absolute;
+      left: 56%;
+      top: 48%;
+      transform: translate(-20%, -50%);
+      color: rgba(255, 248, 241, 0.9);
+      width: 360px;
+    }
+
+    .hero-copy h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 52px;
+      line-height: 0.98;
+      margin: 0 0 20px;
+    }
+
+    .hero-copy p {
+      line-height: 1.55;
+      color: rgba(255, 248, 241, 0.72);
+      margin: 0 0 24px;
+    }
+
+    .hero-copy span {
+      border: 1px solid rgba(255, 248, 241, 0.42);
+      padding: 12px 22px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 11px;
+    }
+
+    .drawer {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: min(38vw, 560px);
+      min-width: 390px;
+      background:
+        linear-gradient(180deg, rgba(255, 248, 241, 0.96), rgba(250, 229, 222, 0.98)),
+        radial-gradient(circle at 24% 12%, rgba(242, 201, 170, 0.23), transparent 32%);
+      border-right: 1px solid rgba(135, 48, 68, 0.3);
+      box-shadow: 22px 0 70px rgba(54, 32, 32, 0.2);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-head {
+      min-height: 72px;
+      border-bottom: 1px solid var(--rose-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+    }
+
+    .close-button {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-weight: 700;
+    }
+
+    .x {
+      width: 22px;
+      height: 22px;
+      position: relative;
+    }
+
+    .x::before,
+    .x::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 0;
+      height: 22px;
+      border-left: 1px solid currentColor;
+    }
+
+    .x::before {
+      transform: rotate(45deg);
+    }
+
+    .x::after {
+      transform: rotate(-45deg);
+    }
+
+    .drawer-body {
+      padding: 30px 34px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .nav-link {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--serif);
+      font-size: 31px;
+      line-height: 1;
+      color: var(--burgundy);
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+
+    .nav-link .plus {
+      font-family: var(--sans);
+      font-size: 24px;
+      font-weight: 300;
+    }
+
+    .utility {
+      margin-top: auto;
+      border-top: 1px solid var(--rose-line);
+      padding-top: 24px;
+      display: grid;
+      gap: 13px;
+    }
+
+    .utility a {
+      color: var(--burgundy);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-logo {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rose-line);
+      text-align: center;
+      font-family: var(--serif);
+      letter-spacing: 0.18em;
+      font-size: 26px;
+      color: var(--burgundy-deep);
+    }
+
+    .mini-logo small {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: 0.28em;
+    }
+
+    .phone {
+      height: 690px;
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+      background: var(--blush-soft);
+      border: 1px solid var(--rose-line);
+      box-shadow: var(--shadow);
+    }
+
+    .phone .drawer-head {
+      padding: 0 26px;
+      min-height: 78px;
+      background: rgba(248, 221, 219, 0.94);
+    }
+
+    .phone-body {
+      padding: 22px 26px 0;
+      min-height: 100%;
+      background:
+        linear-gradient(180deg, rgba(248, 221, 219, 0.98), rgba(251, 232, 225, 0.98));
+    }
+
+    .phone .nav-list {
+      gap: 0;
+      border-top: 1px solid var(--rose-line);
+      margin-left: -26px;
+      margin-right: -26px;
+    }
+
+    .phone .nav-link {
+      padding: 19px 26px;
+      font-size: 30px;
+      border-bottom: 1px solid var(--rose-line);
+    }
+
+    .phone .utility {
+      margin: 24px -26px 0;
+      padding: 24px 26px;
+      border-top: 1px solid var(--rose-line);
+      border-bottom: 1px solid var(--rose-line);
+      background: rgba(255, 248, 241, 0.22);
+    }
+
+    .phone .mini-logo {
+      border: 0;
+      margin-top: 30px;
+      padding-top: 0;
+    }
+
+    .submenu-board {
+      grid-column: 1 / -1;
+    }
+
+    .submenu-stage {
+      min-height: 410px;
+      background:
+        linear-gradient(rgba(49, 35, 34, 0.25), rgba(49, 35, 34, 0.25)),
+        linear-gradient(135deg, #ead5c8 0%, #f8ede4 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .drawer.submenu {
+      width: min(46vw, 690px);
+      min-width: 520px;
+    }
+
+    .submenu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      padding: 0 4px;
+    }
+
+    .back-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--serif);
+      font-size: 38px;
+      color: var(--burgundy);
+      margin-bottom: 30px;
+    }
+
+    .subcol h3 {
+      font-family: var(--serif);
+      font-size: 25px;
+      font-style: italic;
+      font-weight: 600;
+      margin: 0 0 18px;
+    }
+
+    .subcol a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 36px;
+      color: var(--burgundy);
+      text-decoration: none;
+      font-family: var(--serif);
+      font-size: 22px;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .subcol.panel {
+      background: rgba(255, 248, 241, 0.32);
+      border: 1px solid rgba(135, 48, 68, 0.12);
+      padding: 18px 20px;
+    }
+
+    .notes {
+      max-width: 1380px;
+      margin: 24px auto 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .note {
+      border: 1px solid var(--rose-line);
+      background: rgba(255, 248, 241, 0.72);
+      padding: 18px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .note strong {
+      display: block;
+      color: var(--burgundy);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 11px;
+    }
+
+    @media (max-width: 1180px) {
+      .board,
+      .notes {
+        grid-template-columns: 1fr;
+      }
+
+      .desktop-stage {
+        height: 600px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 18px;
+      }
+
+      .intro {
+        display: block;
+      }
+
+      .badge {
+        display: inline-block;
+        margin-top: 14px;
+      }
+
+      .desktop-stage {
+        height: 590px;
+      }
+
+      .drawer,
+      .drawer.submenu {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .submenu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="intro">
+      <div>
+        <h1>Unime Menu Drawer Direction</h1>
+        <p>
+          Soft editorial drawer with warm ivory, dusty rose and muted burgundy. It keeps the existing Horizon menu trigger,
+          but changes the interaction into a premium drawer/full-screen overlay with expandable Shopify navigation.
+        </p>
+      </div>
+      <span class="badge">Recommended preview</span>
+    </section>
+
+    <section class="board">
+      <article class="mock-shell" data-choice="desktop-drawer" onclick="toggleSelect && toggleSelect(this)">
+        <div class="mock-title">Desktop drawer open</div>
+        <div class="desktop-stage">
+          <header class="site-header">
+            <button class="menu-button"><span class="hamburger"></span> Menu</button>
+            <div class="brand">UNIME<br><span style="font-size:10px;letter-spacing:.28em">NAILS</span></div>
+            <div class="header-icons">S A C</div>
+          </header>
+
+          <div class="hero-copy">
+            <h2>Handcrafted to Perfection</h2>
+            <p>Premium press-on nails shaped for soft luxury and thoughtful details.</p>
+            <span>Shop now</span>
+          </div>
+
+          <aside class="drawer" aria-label="Menu drawer preview">
+            <div class="drawer-head">
+              <button class="close-button">Close</button>
+              <span class="x"></span>
+            </div>
+            <div class="drawer-body">
+              <ul class="nav-list">
+                <li><a class="nav-link" href="#">Shop All</a></li>
+                <li><a class="nav-link" href="#">New Arrivals</a></li>
+                <li><a class="nav-link" href="#">Collection <span class="plus">+</span></a></li>
+                <li><a class="nav-link" href="#">Best Sellers</a></li>
+                <li><a class="nav-link" href="#">Shop By Length <span class="plus">+</span></a></li>
+                <li><a class="nav-link" href="#">Shop By Shape <span class="plus">+</span></a></li>
+                <li><a class="nav-link" href="#">Tools & Accessories</a></li>
+                <li><a class="nav-link" href="#">Tutorials</a></li>
+                <li><a class="nav-link" href="#">Rewards</a></li>
+              </ul>
+              <nav class="utility" aria-label="Utility preview">
+                <a href="#">Message <span style="margin-left:auto">-></span></a>
+                <a href="#">Currency: NZD <span style="margin-left:auto">-></span></a>
+                <a href="#">Language <span style="margin-left:auto">-></span></a>
+                <a href="#">FAQs</a>
+              </nav>
+              <div class="mini-logo">UNIME<small>NAILS</small></div>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      <article class="mock-shell" data-choice="mobile-drawer" onclick="toggleSelect && toggleSelect(this)">
+        <div class="mock-title">Mobile full-screen menu</div>
+        <div class="phone">
+          <div class="drawer-head">
+            <button class="close-button">Close</button>
+            <span class="x"></span>
+          </div>
+          <div class="phone-body">
+            <ul class="nav-list">
+              <li><a class="nav-link" href="#">Shop All</a></li>
+              <li><a class="nav-link" href="#">New Arrivals</a></li>
+              <li><a class="nav-link" href="#">Collection <span class="plus">+</span></a></li>
+              <li><a class="nav-link" href="#">Best Sellers</a></li>
+              <li><a class="nav-link" href="#">Shop By Length <span class="plus">+</span></a></li>
+              <li><a class="nav-link" href="#">Shop By Shape <span class="plus">+</span></a></li>
+              <li><a class="nav-link" href="#">Tools & Accessories</a></li>
+              <li><a class="nav-link" href="#">Tutorials</a></li>
+              <li><a class="nav-link" href="#">Rewards</a></li>
+            </ul>
+            <nav class="utility" aria-label="Mobile utility preview">
+              <a href="#">Message <span style="margin-left:auto">-></span></a>
+              <a href="#">Currency: NZD <span style="margin-left:auto">-></span></a>
+              <a href="#">Language <span style="margin-left:auto">-></span></a>
+              <a href="#">FAQs</a>
+            </nav>
+            <div class="mini-logo">UNIME<small>NAILS</small></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="mock-shell submenu-board" data-choice="submenu-state" onclick="toggleSelect && toggleSelect(this)">
+        <div class="mock-title">Collection submenu state</div>
+        <div class="submenu-stage">
+          <aside class="drawer submenu" aria-label="Submenu preview">
+            <div class="drawer-head">
+              <button class="close-button">Close</button>
+              <span class="x"></span>
+            </div>
+            <div class="drawer-body">
+              <div class="back-row"><span>&lt;</span><span>Shop</span></div>
+              <div class="submenu-grid">
+                <div class="subcol panel">
+                  <h3>Collections</h3>
+                  <a href="#">The Soft Neutrals <span>></span></a>
+                  <a href="#">Blush Atelier <span>></span></a>
+                  <a href="#">French Edit <span>></span></a>
+                  <a href="#">Champagne Glow <span>></span></a>
+                  <a href="#">Velvet Bloom <span>></span></a>
+                  <a href="#">Limited Edition <span>></span></a>
+                </div>
+                <div class="subcol">
+                  <h3>Shop By Shape</h3>
+                  <a href="#">Almond</a>
+                  <a href="#">Coffin</a>
+                  <a href="#">Stiletto</a>
+                  <a href="#">Round</a>
+                  <a href="#">Square</a>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </article>
+    </section>
+
+    <section class="notes">
+      <div class="note">
+        <strong>Interaction</strong>
+        Desktop slides in from the left with a soft backdrop. Mobile uses a full-screen panel with top-to-bottom motion and larger tap targets.
+      </div>
+      <div class="note">
+        <strong>Theme editor</strong>
+        Menus, utility links, colors, optional logo mark, bottom slogan and drawer width stay configurable in the header menu block.
+      </div>
+      <div class="note">
+        <strong>SEO and access</strong>
+        Links remain real anchor text, submenus use accessible buttons, and existing Shopify cart/account/search logic stays separate.
+      </div>
+    </section>
+  </main>
+</body>
+</html>

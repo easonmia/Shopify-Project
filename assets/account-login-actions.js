@@ -19,7 +19,11 @@ class AccountLoginActions extends HTMLElement {
       // Do this only if New Customer Account is ALWAYS the sign in option (and never Classic Customer Account)
       this.shopLoginButton.setAttribute('analytics-context', 'loginWithShopSelfServe');
       this.shopLoginButton.setAttribute('flow-version', 'account-actions-popover');
-      this.shopLoginButton.setAttribute('return-uri', window.location.href);
+
+      const localPreviewHosts = ['localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]'];
+      if (window.location.protocol === 'https:' && !localPreviewHosts.includes(window.location.hostname)) {
+        this.shopLoginButton.setAttribute('return-uri', window.location.href);
+      }
 
       // Reload the page after the login is completed, otherwise the page state is incorrect
       this.shopLoginButton.addEventListener('completed', () => {

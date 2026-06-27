@@ -17,9 +17,21 @@
   assign has_badges = false
   assign badge_position = null
   if product != blank
-    if product.available == false or product.compare_at_price > product.price
+    if product.available == false
       assign has_badges = true
       assign badge_position = settings.badge_position
+    elsif product.metafields.custom.badge != blank or product.metafields.custom.product_badge != blank or product.metafields.custom.card_badge != blank or product.metafields.custom.label != blank
+      assign has_badges = true
+      assign badge_position = settings.badge_position
+    else
+      for tag in product.tags
+        assign tag_handle = tag | handleize
+        if tag_handle == 'new' or tag_handle == 'new-arrival' or tag_handle == 'new-arrivel' or tag_handle == 'pre-order' or tag_handle == 'preorder' or tag_handle == 'online-only' or tag_handle == 'bogo' or tag_handle == 'bogo-free' or tag_handle == 'buy-one-get-one' or tag_handle == 'blind-box' or tag_handle == 'full-collection' or tag_handle == 'seasonal' or tag_handle == 'limited-editon' or tag_handle == 'limited-edition'
+          assign has_badges = true
+          assign badge_position = settings.badge_position
+          break
+        endif
+      endfor
     endif
   endif
 

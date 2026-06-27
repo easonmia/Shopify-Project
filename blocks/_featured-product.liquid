@@ -12,7 +12,12 @@
   </div>
 {% endcapture %}
 
-{% render 'product-card', children: product_card_children, product: closest.product, product_card_gap: 8 %}
+{% render 'product-card',
+  children: product_card_children,
+  product: closest.product,
+  product_card_gap: 8,
+  section_id: section.id
+%}
 
 {% stylesheet %}
   .featured-product-content-top {

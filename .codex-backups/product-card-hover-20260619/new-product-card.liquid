@@ -1,0 +1,31 @@
+<div class="new-product-card">
+                <div class="new-product-card-img">
+                  {% render 'unime-product-badges', product: product, position: 'top-right', max_badges: 2 %}
+                  <!-- 图片链接 -->
+                  <a class="new-product-card__media-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+                    {{
+                      product.featured_image
+                      | image_url: width: 640
+                      | image_tag:
+                        widths: '320, 480, 640, 800',
+                        sizes: '(min-width: 750px) 260px, 72vw',
+                        loading: 'lazy',
+                        class: 'new-product-card__image'
+                    }}
+                  </a>
+                </div>
+                <!-- 标题链接 -->
+                <div class="new-product-card-ifo">
+                  <a class="new-product-card__title-link" href="{{ product.url }}">{{ product.title }}</a>
+                </div>
+                <!-- 新增价格区 -->
+                <div class="product-price">
+                  {% if product.compare_at_price > product.price %}
+                    <span class="compare-price">{{ product.compare_at_price | money }}</span>
+                    <span class="sale-price">{{ product.price | money }}</span>
+                  {% else %}
+                    <span class="regular-price">{{ product.price | money }}</span>
+                  {% endif %}
+                </div>
+                
+              </div>

@@ -1,0 +1,27 @@
+ M .gitignore
+ M assets/facets.js
+ M blocks/_featured-product.liquid
+ M blocks/_product-card-gallery.liquid
+ M blocks/_product-card.liquid
+ M blocks/filters.liquid
+ M blocks/product-card.liquid
+ M sections/main-collection.liquid
+ M sections/product-recommendations.liquid
+ M sections/section-eight-card-slide.liquid
+ M snippets/card-gallery.liquid
+ M snippets/facets-actions.liquid
+ M snippets/list-filter.liquid
+ M snippets/new-product-card.liquid
+ M snippets/product-card.liquid
+ M snippets/scripts.liquid
+ M snippets/sorting.liquid
+ M snippets/stylesheets.liquid
+ M src/scss/entry/section-eight-card-slide.scss
+ M src/scss/new-product-card.scss
+?? .codex-backups/
+?? assets/unime-card-heart.js
+?? assets/unime-filter.autostyle.css
+?? assets/unime-product-card.autostyle.css
+?? scripts/
+?? snippets/unime-card-heart.liquid
+?? snippets/unime-product-badges.liquid

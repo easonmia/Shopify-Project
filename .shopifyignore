@@ -9,6 +9,13 @@ config/settings_data.json
 sections/*.json
 templates/*.json
 !templates/page.press-on-guide.json
+!templates/page.contact.json
+!templates/page.unime-faq.json
+!templates/page.unime-contact.json
+!templates/page.sre.json
+!templates/page.unime-sre.json
+!templates/page.terms-legals.json
+!templates/page.unime-terms-legals.json
 locales/*.json
 !locales/*.schema.json
 

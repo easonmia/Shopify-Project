@@ -71,7 +71,7 @@
 
           <ul
             id="predictive-search-products"
-            class="predictive-search-results__list predictive-search-results__wrapper-products unime-search__product-list"
+            class="predictive-search-results__list predictive-search-results__wrapper-products unime-search__product-list unime-search__product-grid"
             role="listbox"
             aria-label="{{ popular_products_heading | escape }}"
             {% if products_test_id %}
@@ -225,6 +225,11 @@
           {% if has_selected_products == false and popular_collection == blank %}
             <p class="unime-search__empty-note">{{ 'content.no_products_found' | t }}</p>
           {% endif %}
+
+          <div
+            class="unime-search__recently-viewed"
+            data-recently-viewed-target
+          ></div>
         </section>
       {% endif %}
 

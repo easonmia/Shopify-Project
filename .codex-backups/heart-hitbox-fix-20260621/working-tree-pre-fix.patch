@@ -1,0 +1,1469 @@
+diff --git a/.gitignore b/.gitignore
+index f79cfe7..67eda72 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -15,6 +15,8 @@ templates/*.json
+ # Auto generated files
+ **.autojs.**
+ **.autostyle.**
++!assets/unime-filter.autostyle.css
++!assets/unime-product-card.autostyle.css
+ 
+ # Node artifact files
+ node_modules/
+diff --git a/assets/base.css b/assets/base.css
+index f7c0ca5..04477ad 100644
+--- a/assets/base.css
++++ b/assets/base.css
+@@ -4064,63 +4064,6 @@ text-component {
+         /* object-fit: cover; // 保持比例 + 填满 */
+     }
+ }
+-
+-
+-
+-  /* 标签容器 */
+-  .product-badges {
+-    position: absolute;
+-    top: 10px;
+-    right: 10px;
+-    display: flex;
+-    flex-direction: column;
+-    gap: 6px;
+-    z-index: 3;
+-  }
+-  
+-  /* 基础样式 */
+-  .badge {
+-    font-size: 11px;
+-    padding: 5px 8px;
+-    color: #fff;
+-    font-weight: 600;
+-    border-radius: 2px;
+-    letter-spacing: 0.5px;
+-  }
+-  
+-  /* 不同颜色 */
+-  .badge.sale {
+-    background: #e53935;
+-  }
+-  
+-  .badge.new {
+-    background: #832d2dda;
+-  }
+-  
+-  .badge.bogo {
+-    background: #f9a825;
+-  }
+-  
+-  .badge.online {
+-    background: #8bc34a;
+-  }
+-  .badge.blind-box {
+-    background: #8bc34a;
+-  }
+-  .badge.full-collection {
+-    background: #8bc34a;
+-  }
+-  .badge.sold-out {
+-    background: #8bc34a;
+-  }
+-  .badge.seasonal {
+-    background: #8bc34a;
+-  }
+-  .badge.limited-editon {
+-    background: #8bc34a;
+-  }
+-
+-
+ /* 产品链接样式 */
+ .new-product-card-img a {
+     display: block;
+@@ -4170,4 +4113,4 @@ text-component {
+     .regular-price {
+     color: #111;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/assets/facets.js b/assets/facets.js
+index 90eabfc..dd67312 100644
+--- a/assets/facets.js
++++ b/assets/facets.js
+@@ -858,6 +858,117 @@ if (!customElements.get('facet-status-component')) {
+   customElements.define('facet-status-component', FacetStatusComponent);
+ }
+ 
++class UnimeFilterFocusManager extends HTMLElement {
++  /** @type {HTMLElement | null} */
++  #lastTrigger = null;
++
++  /** @type {AbortController | null} */
++  #controller = null;
++
++  connectedCallback() {
++    const drawer = this.closest('dialog-component');
++    if (!(drawer instanceof HTMLElement)) return;
++
++    this.#controller = new AbortController();
++    const { signal } = this.#controller;
++
++    document.addEventListener('click', this.#rememberTrigger, { capture: true, signal });
++    drawer.addEventListener('dialog:open', this.#handleOpen, { signal });
++    drawer.addEventListener('dialog:close', this.#handleClose, { signal });
++    drawer.addEventListener('toggle', this.#handleDisclosureToggle, { capture: true, signal });
++    this.#syncDisclosures(drawer);
++  }
++
++  disconnectedCallback() {
++    this.#controller?.abort();
++    this.#controller = null;
++  }
++
++  /**
++   * @param {MouseEvent} event
++   */
++  #rememberTrigger = (event) => {
++    if (!(event.target instanceof Element)) return;
++
++    const drawer = this.closest('dialog-component');
++    if (!(drawer instanceof HTMLElement)) return;
++
++    const trigger = event.target.closest('[data-unime-filter-trigger]');
++    if (!(trigger instanceof HTMLElement)) return;
++    if (trigger.getAttribute('aria-controls') !== drawer.id) return;
++
++    this.#lastTrigger = trigger;
++  };
++
++  #handleOpen = () => {
++    const drawer = this.closest('dialog-component');
++    if (!(drawer instanceof HTMLElement)) return;
++
++    this.#setTriggerExpanded(drawer, true);
++    this.#syncDisclosures(drawer);
++
++    requestAnimationFrame(() => {
++      const closeButton = drawer.querySelector('[data-unime-filter-close]');
++      if (closeButton instanceof HTMLElement) closeButton.focus();
++    });
++  };
++
++  #handleClose = () => {
++    const drawer = this.closest('dialog-component');
++    if (!(drawer instanceof HTMLElement)) return;
++
++    this.#setTriggerExpanded(drawer, false);
++
++    if (this.#lastTrigger?.isConnected) {
++      this.#lastTrigger.focus();
++    }
++  };
++
++  /**
++   * @param {ToggleEvent} event
++   */
++  #handleDisclosureToggle = (event) => {
++    if (!(event.target instanceof HTMLDetailsElement)) return;
++    if (!event.target.matches('[data-unime-filter-disclosure]')) return;
++
++    this.#syncDisclosure(event.target);
++  };
++
++  /**
++   * @param {HTMLElement} drawer
++   * @param {boolean} isExpanded
++   */
++  #setTriggerExpanded(drawer, isExpanded) {
++    const selector = `[data-unime-filter-trigger][aria-controls="${drawer.id}"]`;
++    document.querySelectorAll(selector).forEach((trigger) => {
++      trigger.setAttribute('aria-expanded', isExpanded.toString());
++    });
++  }
++
++  /**
++   * @param {HTMLElement} root
++   */
++  #syncDisclosures(root) {
++    root.querySelectorAll('details[data-unime-filter-disclosure]').forEach((details) => {
++      if (details instanceof HTMLDetailsElement) this.#syncDisclosure(details);
++    });
++  }
++
++  /**
++   * @param {HTMLDetailsElement} details
++   */
++  #syncDisclosure(details) {
++    const summary = details.querySelector('summary');
++    if (!(summary instanceof HTMLElement)) return;
++
++    summary.setAttribute('aria-expanded', details.open.toString());
++  }
++}
++
++if (!customElements.get('unime-filter-focus-manager')) {
++  customElements.define('unime-filter-focus-manager', UnimeFilterFocusManager);
++}
++
+ /**
+  * Default currency decimals used in most currenies
+  * @constant {number}
+diff --git a/blocks/_featured-product.liquid b/blocks/_featured-product.liquid
+index 8634a51..8b40aab 100644
+--- a/blocks/_featured-product.liquid
++++ b/blocks/_featured-product.liquid
+@@ -12,7 +12,12 @@
+   </div>
+ {% endcapture %}
+ 
+-{% render 'product-card', children: product_card_children, product: closest.product, product_card_gap: 8 %}
++{% render 'product-card',
++  children: product_card_children,
++  product: closest.product,
++  product_card_gap: 8,
++  section_id: section.id
++%}
+ 
+ {% stylesheet %}
+   .featured-product-content-top {
+diff --git a/blocks/_product-card-gallery.liquid b/blocks/_product-card-gallery.liquid
+index 1b2907a..e40d375 100644
+--- a/blocks/_product-card-gallery.liquid
++++ b/blocks/_product-card-gallery.liquid
+@@ -4,28 +4,7 @@
+ 
+ {% capture children %}
+   {% unless product == blank %}
+-    <div
+-      class="product-badges product-badges--{{ settings.badge_position }}"
+-      style="
+-        --badge-border-radius: {{ settings.badge_corner_radius }}px;
+-        --badge-font-family: var(--font-{{ settings.badge_font_family }}--family); --badge-font-weight: var(--font-{{ settings.badge_font_family }}--weight); --badge-text-transform: {{ settings.badge_text_transform }};
+-      "
+-    >
+-      {%- if product.available == false or product.compare_at_price > product.price -%}
+-        <div
+-          class="
+-            product-badges__badge product-badges__badge--rectangle
+-            {% if product.available == false %} color-{{ settings.badge_sold_out_color_scheme }}{% elsif product.compare_at_price > product.price %} color-{{ settings.badge_sale_color_scheme }}{% endif %}
+-          "
+-        >
+-          {%- if product.available == false -%}
+-            {{ 'content.product_badge_sold_out' | t }}
+-          {%- elsif product.compare_at_price > product.price -%}
+-            {{ 'content.product_badge_sale' | t }}
+-          {%- endif -%}
+-        </div>
+-      {%- endif -%}
+-    </div>
++    {% render 'unime-product-badges', product: product, position: 'top-left', max_badges: 2 %}
+     {%  if settings.quick_add or settings.mobile_quick_add %}
+       {% render 'quick-add', product: product, section_id: section.id %}
+     {% endif %}
+diff --git a/blocks/_product-card.liquid b/blocks/_product-card.liquid
+index 4c2f9bb..c7da693 100644
+--- a/blocks/_product-card.liquid
++++ b/blocks/_product-card.liquid
+@@ -8,7 +8,7 @@
+   {% content_for 'blocks', closest.product: product %}
+ {% endcapture %}
+ 
+-{% render 'product-card', children: children, product: product %}
++{% render 'product-card', children: children, product: product, section_id: section.id %}
+ 
+ {% schema %}
+ {
+diff --git a/blocks/filters.liquid b/blocks/filters.liquid
+index cae3629..a2cd9ce 100644
+--- a/blocks/filters.liquid
++++ b/blocks/filters.liquid
+@@ -81,7 +81,7 @@
+   {% if block_settings.filter_style == 'vertical' %}
+     {% # These elements are always rendered in the horizontal bar that's why we apply the .facets--horizontal class %}
+     <div
+-      class="facets facets--horizontal facets-controls-wrapper spacing-style"
++      class="unime-filter unime-filter-controlbar facets facets--horizontal facets-controls-wrapper spacing-style"
+       style="{% render 'spacing-style', settings: block_settings %}{% if block_settings.text_label_case == 'uppercase' %} --facet-label-transform: uppercase;{% endif %}"
+     >
+       {% if block_settings.enable_filtering %}
+@@ -124,6 +124,8 @@
+       {% if should_show_pane == false %}
+         hidden
+       {% endif %}
++      unime-filter
++      unime-filter-bar
+       facets-block-wrapper
+       facets-block-wrapper--{{ block_settings.filter_style }}
+       {%- if block_settings.inherit_color_scheme == false %} color-{{ block_settings.color_scheme }}{% endif %}
+@@ -143,7 +145,7 @@
+     {{ block.shopify_attributes }}
+   >
+     <div
+-      class="facets facets--{{ block_settings.filter_style }} spacing-style"
++      class="unime-filter__facets facets facets--{{ block_settings.filter_style }} spacing-style"
+       style="{% render 'spacing-style', settings: block_settings %}{% if block_settings.text_label_case == 'uppercase' %} --facet-label-transform: uppercase;{% endif %}"
+       aria-label="{{ 'accessibility.filters' | t }}"
+     >
+@@ -271,7 +273,7 @@
+   </div>
+ 
+   <div
+-    class="facets-toggle{% if block_settings.enable_filtering == false %} facets-toggle--no-filters{% endif %}{% if block_settings.filter_style == 'horizontal' and block_settings.inherit_color_scheme == false %} color-{{ block_settings.color_scheme }}{% endif %}"
++    class="unime-filter unime-filter-toggle facets-toggle{% if block_settings.enable_filtering == false %} facets-toggle--no-filters{% endif %}{% if block_settings.filter_style == 'horizontal' and block_settings.inherit_color_scheme == false %} color-{{ block_settings.color_scheme }}{% endif %}"
+     style="
+       --facets-inner-padding-block: {{ block_settings.padding-block-start }}px {{ block_settings.padding-block-end }}px; --facets-inner-padding-inline: var(--padding-lg);
+       {{ facets_margin_style }}
+@@ -281,6 +283,10 @@
+       <div class="facets-toggle__wrapper">
+         <button
+           class="button facets-toggle__button button-unstyled button-unstyled--with-icon"
++          data-unime-filter-trigger
++          aria-controls="filters-drawer"
++          aria-expanded="false"
++          aria-haspopup="dialog"
+           on:click="#filters-drawer/showDialog"
+           type="button"
+         >
+@@ -288,7 +294,7 @@
+             {{ 'icon-filter.svg' | inline_asset_content }}
+           </span>
+ 
+-          {{ 'actions.show_filters' | t }}
++          {{ 'actions.show_filters' | t }} &amp; {{ 'actions.sort' | t }}
+ 
+           {% if total_active_values > 0 %}
+             <div
+@@ -344,6 +350,9 @@
+         </facets-form-component>
+       {% endif %}
+       {% if block_settings.enable_grid_density %}
++        <span class="unime-filter-toggle__view-label">
++          View
++        </span>
+         {% render 'grid-density-controls', viewport: 'mobile' %}
+       {% endif %}
+     </div>
+@@ -355,13 +364,16 @@
+ {% if block_settings.enable_filtering %}
+   <dialog-component
+     id="filters-drawer"
+-    class="facets-block-wrapper facets-block-wrapper--vertical facets-block-wrapper--drawer color-{{ settings.drawer_color_scheme }}"
++    class="unime-filter unime-filter-drawer facets-block-wrapper facets-block-wrapper--vertical facets-block-wrapper--drawer color-{{ settings.drawer_color_scheme }}"
+   >
++    <unime-filter-focus-manager></unime-filter-focus-manager>
+     <dialog
+       ref="dialog"
+-      class="facets facets--drawer dialog-modal drawer dialog-drawer dialog-drawer--right spacing-style"
++      class="unime-filter unime-filter__dialog facets facets--drawer dialog-modal drawer dialog-drawer dialog-drawer--right spacing-style"
+       style="{% render 'spacing-style', settings: block_settings %}"
+       scroll-lock
++      role="dialog"
++      aria-modal="true"
+       aria-labelledby="filters-drawer-heading"
+     >
+       {% assign form_component = 'FacetFiltersFormComponent--' | append: section.id | append: '-overflow' %}
+@@ -384,7 +396,7 @@
+               id="filters-drawer-heading"
+               class="facets-drawer__title h3"
+             >
+-              {{ 'blocks.filter' | t }}
++              {{ 'content.filters' | t }}
+ 
+               {% if total_active_values > 0 %}
+                 <span
+@@ -402,6 +414,8 @@
+               class="button facets-drawer__close button-unstyled close-button"
+               on:click="dialog-component/closeDialog"
+               type="button"
++              aria-label="{{ 'actions.close' | t }}"
++              data-unime-filter-close
+             >
+               <span
+                 class="svg-wrapper svg-wrapper--small"
+@@ -473,7 +487,8 @@
+         products_count: products_count,
+         form_component: form_component,
+         should_show_clear_all: true,
+-        clear_all_button_style: 'button-secondary'
++        clear_all_button_style: 'button-secondary',
++        clear_all_label: 'actions.reset'
+       %}
+     </dialog>
+   </dialog-component>
+diff --git a/blocks/product-card.liquid b/blocks/product-card.liquid
+index cd15348..66754cb 100644
+--- a/blocks/product-card.liquid
++++ b/blocks/product-card.liquid
+@@ -8,7 +8,7 @@
+   {% content_for 'blocks', closest.product: product %}
+ {% endcapture %}
+ 
+-{% render 'product-card', children: children, product: product %}
++{% render 'product-card', children: children, product: product, section_id: section.id %}
+ 
+ {% schema %}
+ {
+diff --git a/sections/main-collection.liquid b/sections/main-collection.liquid
+index d76193e..70fa232 100644
+--- a/sections/main-collection.liquid
++++ b/sections/main-collection.liquid
+@@ -35,6 +35,65 @@
+   <div
+     class="collection-wrapper grid gap-style{% if section.settings.product_grid_width == 'full-width' %} collection-wrapper--grid-full-width{% endif %}"
+   >
++    {%- liquid
++      assign show_collection_intro = section.settings.show_collection_intro
++      assign collection_intro_title = collection.title | default: page_title
++      assign collection_intro_description = collection.description | strip
++      assign collection_intro_eyebrow = section.settings.collection_intro_eyebrow
++    -%}
++
++    {% if show_collection_intro and collection_intro_title != blank %}
++      <section
++        class="unime-collection-intro"
++        aria-labelledby="UnimeCollectionIntroTitle-{{ section.id }}"
++        style="
++          --unime-collection-intro-height-desktop: {{ section.settings.collection_intro_height_desktop | default: 150 }}px;
++          --unime-collection-intro-height-mobile: {{ section.settings.collection_intro_height_mobile | default: 118 }}px;
++        "
++      >
++        <div class="unime-collection-intro__inner">
++          {% if collection_intro_eyebrow != blank %}
++            <p class="unime-collection-intro__eyebrow">{{ collection_intro_eyebrow }}</p>
++          {% endif %}
++
++          {% if section.settings.collection_intro_show_decor %}
++            <div
++              class="unime-collection-intro__rule"
++              aria-hidden="true"
++            >
++              <span></span>
++              <b>&hearts;</b>
++              <span></span>
++            </div>
++          {% endif %}
++
++          <h1
++            id="UnimeCollectionIntroTitle-{{ section.id }}"
++            class="unime-collection-intro__title"
++          >
++            {{ collection_intro_title }}
++          </h1>
++
++          {% if section.settings.collection_intro_show_description and collection_intro_description != blank %}
++            <div class="unime-collection-intro__description rte">
++              {{ collection.description }}
++            </div>
++          {% endif %}
++
++          {% if section.settings.collection_intro_show_decor %}
++            <div
++              class="unime-collection-intro__flourish"
++              aria-hidden="true"
++            >
++              <span></span>
++              <b>&#10048;</b>
++              <span></span>
++            </div>
++          {% endif %}
++        </div>
++      </section>
++    {% endif %}
++
+     {% content_for 'block',
+       type: 'filters',
+       id: 'filters',
+@@ -230,6 +289,54 @@
+       "default": 24,
+       "visible_if": "{{ section.settings.enable_infinite_scroll == false }}"
+     },
++    {
++      "type": "header",
++      "content": "Collection intro"
++    },
++    {
++      "type": "checkbox",
++      "id": "show_collection_intro",
++      "label": "Show compact collection intro",
++      "default": true
++    },
++    {
++      "type": "text",
++      "id": "collection_intro_eyebrow",
++      "label": "Intro eyebrow",
++      "default": "Unime Nails Collection"
++    },
++    {
++      "type": "checkbox",
++      "id": "collection_intro_show_description",
++      "label": "Show collection description",
++      "default": false
++    },
++    {
++      "type": "checkbox",
++      "id": "collection_intro_show_decor",
++      "label": "Show decorative dividers",
++      "default": true
++    },
++    {
++      "type": "range",
++      "id": "collection_intro_height_desktop",
++      "label": "Desktop intro height",
++      "min": 110,
++      "max": 260,
++      "step": 10,
++      "unit": "px",
++      "default": 150
++    },
++    {
++      "type": "range",
++      "id": "collection_intro_height_mobile",
++      "label": "Mobile intro height",
++      "min": 90,
++      "max": 220,
++      "step": 10,
++      "unit": "px",
++      "default": 120
++    },
+     {
+       "type": "header",
+       "content": "t:content.layout"
+diff --git a/sections/product-recommendations.liquid b/sections/product-recommendations.liquid
+index 04e3cc7..e037b4e 100644
+--- a/sections/product-recommendations.liquid
++++ b/sections/product-recommendations.liquid
+@@ -1,4 +1,3 @@
+-{{ "new-product-card.scss" | asset_url | stylesheet_tag }}
+ <script
+   src="{{ 'product-recommendations.js' | asset_url }}"
+   type="module"
+@@ -81,7 +80,7 @@
+       {% capture list_items %}
+         {% for product in products limit: section.settings.max_products %}
+           <div class="resource-list__item ">
+-            {% render 'new-product-card', product: product %}
++            {% render 'new-product-card', product: product, section_id: section.id %}
+             {% comment %} {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %} {% endcomment %}
+           </div>
+           {% unless forloop.last %}
+@@ -481,78 +480,6 @@
+           "settings": {
+             "text": "t:html_defaults.related_product"
+           }
+-        },
+-        "static-product-card": {
+-          "type": "_product-card",
+-          "name": "t:names.product_card",
+-          "static": true,
+-          "settings": {
+-            "product_card_gap": 4
+-          },
+-          "blocks": {
+-            "product-card-gallery": {
+-              "type": "_product-card-gallery",
+-              "name": "t:names.product_card_media",
+-              "settings": {
+-                "image_ratio": "adapt",
+-                "border": "none",
+-                "border_width": 1,
+-                "border_opacity": 100,
+-                "border_radius": 0,
+-                "padding-block-start": 0,
+-                "padding-block-end": 0,
+-                "padding-inline-start": 0,
+-                "padding-inline-end": 0
+-              }
+-            },
+-            "product_title": {
+-              "type": "product-title",
+-              "name": "t:names.product_title",
+-              "settings": {
+-                "width": "fit-content",
+-                "max_width": "normal",
+-                "alignment": "left",
+-                "type_preset": "rte",
+-                "font": "var(--font-body--family)",
+-                "font_size": "1rem",
+-                "line_height": "normal",
+-                "letter_spacing": "normal",
+-                "case": "none",
+-                "wrap": "pretty",
+-                "color": "var(--color-foreground)",
+-                "background": false,
+-                "background_color": "#00000026",
+-                "corner_radius": 0,
+-                "padding-block-start": 4,
+-                "padding-block-end": 0,
+-                "padding-inline-start": 0,
+-                "padding-inline-end": 0
+-              }
+-            },
+-            "price": {
+-              "type": "price",
+-              "name": "t:names.product_price",
+-              "settings": {
+-                "show_sale_price_first": true,
+-                "show_installments": false,
+-                "show_tax_info": false,
+-                "type_preset": "h6",
+-                "width": "100%",
+-                "alignment": "left",
+-                "font": "var(--font-body--family)",
+-                "font_size": "1rem",
+-                "line_height": "normal",
+-                "letter_spacing": "normal",
+-                "case": "none",
+-                "color": "var(--color-foreground)",
+-                "padding-block-start": 0,
+-                "padding-block-end": 0,
+-                "padding-inline-start": 0,
+-                "padding-inline-end": 0
+-              }
+-            }
+-          },
+-          "block_order": ["product-card-gallery", "product_title", "price"]
+         }
+       },
+       "block_order": ["header"]
+diff --git a/sections/section-eight-card-slide.liquid b/sections/section-eight-card-slide.liquid
+index dab82b3..06a29cb 100644
+--- a/sections/section-eight-card-slide.liquid
++++ b/sections/section-eight-card-slide.liquid
+@@ -2,13 +2,9 @@
+ 
+ {% liquid
+   assign header_text_title = section.settings.header_text_title
+-  assign header_button_text = section.settings.header_button_text
+-  assign button_text = section.settings.button_text
+-  assign button_link = section.settings.button_link
+   assign all_blocks = section.blocks
+   
+-  assign button_blocks = all_blocks | where: 'type', 'button' | limit: 6
+-  assign card_blocks = all_blocks | where: 'type', 'card' | limit: 8
++  assign button_blocks = all_blocks | where: 'type', 'button'
+ %}
+ 
+ <script>
+@@ -82,7 +78,7 @@
+     {% endif %}
+ 
+     <div class="eight-card-slide-header-buttons">
+-      {% for block in button_blocks %}
++      {% for block in button_blocks limit: 6 %}
+         {% assign collection = collections[block.settings.collection] %}
+         <div 
+           class="eight-card-slide-header-button{% if forloop.first %} is-active{% endif %}"
+@@ -94,7 +90,7 @@
+     </div>
+ 
+     <div class="eight-card-slide-items">
+-      {% for block in button_blocks %}
++      {% for block in button_blocks limit: 6 %}
+         {% assign collection = collections[block.settings.collection] %}
+         {% if collection != blank %}
+           <div 
+@@ -102,7 +98,7 @@
+             data-collection="{{ block.settings.collection }}"
+           >
+             {% for product in collection.products limit: 8 %}
+-              {% render 'new-product-card', product: product %}
++              {% render 'new-product-card', product: product, section_id: section.id %}
+             {% endfor %}
+           </div>
+         {% endif %}
+@@ -118,6 +114,55 @@
+   </div>
+ </section>
+ 
++{% stylesheet %}
++  .eight-card-slide-container .eight-card-slide-items .new-product-card {
++    display: flex;
++    flex: 0 0 min(260px, 72vw);
++    flex-direction: column;
++    max-width: 260px;
++    aspect-ratio: auto;
++  }
++
++  .eight-card-slide-container .eight-card-slide-items .new-product-card-img {
++    height: auto;
++    aspect-ratio: 1;
++    overflow: hidden;
++    background: #fbf6f1;
++  }
++
++  .eight-card-slide-container .eight-card-slide-items .new-product-card__media-link {
++    display: block;
++    width: 100%;
++    height: 100%;
++    text-decoration: none;
++  }
++
++  .eight-card-slide-container .eight-card-slide-items .new-product-card__image {
++    display: block;
++    width: 100%;
++    height: 100%;
++    object-fit: cover;
++    object-position: center;
++  }
++
++  .eight-card-slide-container .eight-card-slide-items .new-product-card-ifo {
++    min-height: 1.7em;
++    margin-block-start: 8px;
++  }
++
++  .eight-card-slide-container .eight-card-slide-items .product-price {
++    min-height: 1.5em;
++    margin-block: 6px 0 0;
++  }
++
++  @media screen and (max-width: 749px) {
++    .eight-card-slide-container .eight-card-slide-items .new-product-card {
++      flex-basis: min(220px, 72vw);
++      max-width: 220px;
++    }
++  }
++{% endstylesheet %}
++
+ {% schema %}
+ {
+   "name": "Eight Card Slide",
+@@ -170,4 +215,4 @@
+     }
+   ]
+ }
+-{% endschema %}
+\ No newline at end of file
++{% endschema %}
+diff --git a/snippets/card-gallery.liquid b/snippets/card-gallery.liquid
+index 9442647..32701cd 100644
+--- a/snippets/card-gallery.liquid
++++ b/snippets/card-gallery.liquid
+@@ -17,9 +17,21 @@
+   assign has_badges = false
+   assign badge_position = null
+   if product != blank
+-    if product.available == false or product.compare_at_price > product.price
++    if product.available == false
+       assign has_badges = true
+       assign badge_position = settings.badge_position
++    elsif product.metafields.custom.badge != blank or product.metafields.custom.product_badge != blank or product.metafields.custom.card_badge != blank or product.metafields.custom.label != blank
++      assign has_badges = true
++      assign badge_position = settings.badge_position
++    else
++      for tag in product.tags
++        assign tag_handle = tag | handleize
++        if tag_handle == 'new' or tag_handle == 'new-arrival' or tag_handle == 'new-arrivel' or tag_handle == 'pre-order' or tag_handle == 'preorder' or tag_handle == 'online-only' or tag_handle == 'bogo' or tag_handle == 'bogo-free' or tag_handle == 'buy-one-get-one' or tag_handle == 'blind-box' or tag_handle == 'full-collection' or tag_handle == 'seasonal' or tag_handle == 'limited-editon' or tag_handle == 'limited-edition'
++          assign has_badges = true
++          assign badge_position = settings.badge_position
++          break
++        endif
++      endfor
+     endif
+   endif
+ 
+diff --git a/snippets/facets-actions.liquid b/snippets/facets-actions.liquid
+index 190069e..a591db8 100644
+--- a/snippets/facets-actions.liquid
++++ b/snippets/facets-actions.liquid
+@@ -8,6 +8,7 @@
+   @param {boolean} [should_show_clear_all] - whether to show the clear all button
+   @param {number} [shadow_opacity] - the opacity of the shadow for the sticky action bar
+   @param {string} [clear_all_button_style] - button class for clear all button ('button-unstyled' for filter bar, 'button-secondary' for drawer)
++  @param {string} [clear_all_label] - translation key for the clear all button
+ {%- enddoc -%}
+ 
+ <div
+@@ -30,7 +31,11 @@
+           on:keydown="/removeFilter?form="
+         {% endif %}
+       >
+-        {{- 'actions.clear_all' | t -}}
++        {% if clear_all_label == 'actions.reset' %}
++          {{- 'actions.reset' | t -}}
++        {% else %}
++          {{- 'actions.clear_all' | t -}}
++        {% endif %}
+       </button>
+     </facet-remove-component>
+   {% endif %}
+diff --git a/snippets/list-filter.liquid b/snippets/list-filter.liquid
+index 5f25ca8..ed118d7 100644
+--- a/snippets/list-filter.liquid
++++ b/snippets/list-filter.liquid
+@@ -22,10 +22,30 @@
+   if filter.presentation == 'image'
+     assign is_image = true
+   endif
++
++  assign filter_handle = filter.label | handleize
++  assign icon_key = 'default'
++  if filter_handle contains 'availability'
++    assign icon_key = 'availability'
++  elsif filter_handle contains 'size'
++    assign icon_key = 'size'
++  elsif filter_handle contains 'shape'
++    assign icon_key = 'shape'
++  elsif filter_handle contains 'length'
++    assign icon_key = 'length'
++  elsif filter_handle contains 'style'
++    assign icon_key = 'style'
++  elsif filter_handle contains 'colour'
++    assign icon_key = 'colour'
++  elsif filter_handle contains 'color'
++    assign icon_key = 'colour'
++  elsif filter_handle contains 'collection'
++    assign icon_key = 'collection'
++  endif
+ %}
+ 
+ <accordion-custom
+-  class="facets__item"
++  class="facets__item unime-filter__group unime-filter__group--{{ filter_handle }}"
+   {% if filter_style == 'horizontal' %}
+     data-disable-animation-on-desktop="true"
+     data-close-with-escape="true"
+@@ -41,6 +61,8 @@
+   <details
+     id="Facet-Details-{{ sectionId }}-{{ filter.param_name | escape | replace: '.', '-' }}"
+     class="facets__panel"
++    data-unime-filter-disclosure
++    data-unime-filter-label="{{ filter_handle }}"
+     {% if filter_style == 'horizontal' %}
+       data-auto-close-details="desktop"
+     {% endif %}
+@@ -48,7 +70,32 @@
+       open
+     {% endif %}
+   >
+-    <summary class="facets__summary">
++    <summary
++      class="facets__summary"
++      role="button"
++      aria-expanded="{% if filter_style == 'vertical' %}true{% else %}false{% endif %}"
++      aria-controls="facet-inputs-{{ filter.param_name | escape | replace: '.', '-' }}"
++    >
++      <span class="unime-filter__group-icon unime-filter__group-icon--{{ icon_key }}" aria-hidden="true">
++        {% case icon_key %}
++          {% when 'availability' %}
++            <svg viewBox="0 0 24 24" focusable="false"><path d="M7 9.5V8a5 5 0 0 1 10 0v1.5"/><path d="M5.5 9.5h13l1 10h-15l1-10Z"/></svg>
++          {% when 'size' %}
++            <svg viewBox="0 0 24 24" focusable="false"><path d="M4 17 17 4l3 3L7 20l-3-3Z"/><path d="m8 13 2 2"/><path d="m11 10 2 2"/><path d="m14 7 2 2"/></svg>
++          {% when 'shape' %}
++            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3c4 0 6.5 4.2 6.5 9.5 0 4.7-2.2 8-6.5 8s-6.5-3.3-6.5-8C5.5 7.2 8 3 12 3Z"/></svg>
++          {% when 'length' %}
++            <svg viewBox="0 0 24 24" focusable="false"><path d="M5 8h14"/><path d="M5 16h14"/><path d="M7 6v4"/><path d="M17 14v4"/></svg>
++          {% when 'style' %}
++            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"/><path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14Z"/></svg>
++          {% when 'colour' %}
++            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3s6 6.2 6 10.4A6 6 0 0 1 6 13.4C6 9.2 12 3 12 3Z"/></svg>
++          {% when 'collection' %}
++            <svg viewBox="0 0 24 24" focusable="false"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
++          {% else %}
++            <svg viewBox="0 0 24 24" focusable="false"><path d="M5 7h14"/><path d="M8 12h8"/><path d="M10 17h4"/></svg>
++        {% endcase %}
++      </span>
+       <span class="facets__label">{{ filter.label }}</span>
+ 
+       <div class="facets__status-wrapper">
+@@ -146,13 +193,6 @@
+           endif
+           assign should_use_pills = true
+ 
+-          for value in filter.values
+-            if value.label.size > 3
+-              assign should_use_pills = false
+-              break
+-            endif
+-          endfor
+-
+           if filter.type == 'boolean'
+             assign should_use_pills = false
+           endif
+@@ -316,7 +356,7 @@
+                         {% endif %}
+                       </div>
+                       <label
+-                        class="{% if show_swatch_label %}facets__swatch-label{% else %}hidden{% endif %}"
++                        class="{% if show_swatch_label or in_drawer %}facets__swatch-label{% else %}hidden{% endif %}"
+                         for="{{ input_id }}"
+                         tabindex="-1"
+                       >
+diff --git a/snippets/new-product-card.liquid b/snippets/new-product-card.liquid
+index 9016002..8f3c3c5 100644
+--- a/snippets/new-product-card.liquid
++++ b/snippets/new-product-card.liquid
+@@ -1,52 +1,76 @@
+-<div class="new-product-card">
+-                <div class="new-product-card-img">
+-                  <!-- 标签 -->
+-                  <div class="product-badges">
+-                    {% comment %} 打折标签 {% endcomment %}
+-                    {% comment %} {% if product.compare_at_price > product.price %}
+-                      <span class="badge sale">ON SALE</span>
+-                    {% endif %} {% endcomment %}
+-                    {% for tag in product.tags %}
+-                      {% if tag == 'new' %}
+-                        <span class="badge new">NEW ARRIVEL</span>
+-                      {% endif %}
+-                      {% if tag == 'bogo' %}
+-                        <span class="badge bogo">BOGOFREE</span>
+-                      {% endif %}
+-                      {% if tag == 'online-only' %}
+-                        <span class="badge online">ONLINE ONLY</span>
+-                      {% endif %}
+-                      {% if tag == 'blind-box' %}
+-                        <span class="badge blind-box">BLIND BOX</span>
+-                      {% endif %}
+-                      {% if tag == 'full-collection' %}
+-                        <span class="badge full-collection">FULL COLLECTION</span>
+-                      {% endif %}
+-                      {% if tag == 'seasonal' %}
+-                        <span class="badge seasonal">SEASONAL</span>
+-                      {% endif %}
+-                      {% if tag == 'limited-editon' %}
+-                        <span class="badge limited-editon">LIMITED EDITON</span>
+-                      {% endif %}
+-                    {% endfor %}
+-                  </div>
+-                  <!-- 图片链接 -->
+-                  <a href="{{ product.url }}">
+-                    {{ product.featured_image | image_url: width: 421 | image_tag }}
+-                  </a>
+-                </div>
+-                <!-- 标题链接 -->
+-                <div class="new-product-card-ifo">
+-                  <a href="{{ product.url }}">{{ product.title }}</a>
+-                </div>
+-                <!-- 新增价格区 -->
+-                <div class="product-price">
+-                  {% if product.compare_at_price > product.price %}
+-                    <span class="compare-price">{{ product.compare_at_price | money }}</span>
+-                    <span class="sale-price">{{ product.price | money }}</span>
+-                  {% else %}
+-                    <span class="regular-price">{{ product.price | money }}</span>
+-                  {% endif %}
+-                </div>
+-                
+-              </div>
+\ No newline at end of file
++{%- doc -%}
++  Renders a compact Unime product card with shared badges, hover media, title, and price.
++
++  @param {object} product - Product to render.
++  @param {string} section_id - Current section id for cart section rendering.
++{%- enddoc -%}
++
++{%- liquid
++  assign secondary_image = blank
++  assign card_subtitle = ''
++  assign card_section_id = section_id | default: 'unime-product-card'
++
++  if product.images.size > 1
++    assign secondary_image = product.images[1]
++  endif
++
++  if product.metafields.custom.card_subtitle != blank
++    assign card_subtitle = product.metafields.custom.card_subtitle.value | default: product.metafields.custom.card_subtitle
++  elsif product.metafields.custom.subtitle != blank
++    assign card_subtitle = product.metafields.custom.subtitle.value | default: product.metafields.custom.subtitle
++  elsif product.metafields.custom.short_description != blank
++    assign card_subtitle = product.metafields.custom.short_description.value | default: product.metafields.custom.short_description
++  endif
++-%}
++
++<div class="unime-product-card new-product-card{% if secondary_image != blank %} new-product-card--has-secondary{% endif %}">
++  <div class="unime-product-card__media new-product-card-img">
++    {% render 'unime-product-badges', product: product, position: 'top-left', max_badges: 2 %}
++
++    <a class="new-product-card__media-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
++      {%- if product.featured_image != blank -%}
++        {{
++          product.featured_image
++          | image_url: width: 720
++          | image_tag:
++            widths: '320, 480, 640, 720, 900',
++            sizes: '(min-width: 750px) 260px, 72vw',
++            loading: 'lazy',
++            class: 'new-product-card__image new-product-card__image--primary'
++        }}
++      {%- endif -%}
++
++      {%- if secondary_image != blank -%}
++        {{
++          secondary_image
++          | image_url: width: 720
++          | image_tag:
++            widths: '320, 480, 640, 720, 900',
++            sizes: '(min-width: 750px) 260px, 72vw',
++            loading: 'lazy',
++            class: 'new-product-card__image new-product-card__image--secondary'
++        }}
++      {%- endif -%}
++    </a>
++  </div>
++
++  <div class="unime-product-card__details new-product-card-ifo">
++    <a class="new-product-card__title-link" href="{{ product.url }}">{{ product.title }}</a>
++    {%- if card_subtitle != blank -%}
++      <p class="unime-product-card__subtitle">{{ card_subtitle | strip_html | truncate: 78 }}</p>
++    {%- endif -%}
++
++    <div class="unime-product-card__bottom">
++      <div class="product-price">
++        {% if product.compare_at_price > product.price %}
++          <span class="compare-price">{{ product.compare_at_price | money }}</span>
++          <span class="sale-price">{{ product.price | money }}</span>
++        {% else %}
++          <span class="regular-price">{{ product.price | money }}</span>
++        {% endif %}
++      </div>
++
++      {% render 'unime-card-heart', product: product, section_id: card_section_id, location: 'new-product-card' %}
++    </div>
++  </div>
++</div>
+diff --git a/snippets/product-card.liquid b/snippets/product-card.liquid
+index f57a989..8788a6a 100644
+--- a/snippets/product-card.liquid
++++ b/snippets/product-card.liquid
+@@ -7,6 +7,7 @@
+   @param {object} children - The children of the product card
+   @param {object} [block] - The block object
+   @param {number} [product_card_gap] - The gap between the product card children (overrides block settings)
++  @param {string} [section_id] - Current section id for cart section rendering
+ {%- enddoc -%}
+ 
+ {% assign block_settings = block.settings %}
+@@ -33,6 +34,7 @@
+ 
+   assign product_card_id = 'product-card-link-' | append: block.id | append: '-' | append: product.id
+   assign product_card_gap_value = product_card_gap | default: block_settings.product_card_gap
++  assign product_card_section_id = section_id | default: 'product-card'
+ 
+   # Logic to determine which variant URL to use (matching swatch selection logic)
+   assign variant_to_link = product.selected_or_first_available_variant
+@@ -65,7 +67,7 @@
+   >
+ {%- endif -%}
+ <product-card
+-  class="product-card"
++  class="product-card unime-product-card"
+   data-product-id="{{ product.id }}"
+   id="product-card-{{ block.id }}"
+   data-product-transition="{{ settings.transition_to_main_product }}"
+@@ -89,6 +91,7 @@
+   <div
+     class="
+       product-card__content
++      unime-product-card__content
+       layout-panel-flex
+       layout-panel-flex--column
+       product-grid__card
+@@ -112,6 +115,9 @@
+     "
+   >
+     {{ children }}
++    {%- unless onboarding -%}
++      {% render 'unime-card-heart', product: product, section_id: product_card_section_id, location: block.id %}
++    {%- endunless -%}
+   </div>
+ </product-card>
+ {%- if settings.transition_to_main_product -%}
+diff --git a/snippets/scripts.liquid b/snippets/scripts.liquid
+index 6af81ef..7196706 100644
+--- a/snippets/scripts.liquid
++++ b/snippets/scripts.liquid
+@@ -145,6 +145,11 @@
+   type="module"
+   fetchpriority="low"
+ ></script>
++<script
++  src="{{ 'unime-card-heart.js' | asset_url }}"
++  type="module"
++  fetchpriority="low"
++></script>
+ <script
+   src="{{ 'fly-to-cart.js' | asset_url }}"
+   type="module"
+diff --git a/snippets/sorting.liquid b/snippets/sorting.liquid
+index 86122b2..ce38827 100644
+--- a/snippets/sorting.liquid
++++ b/snippets/sorting.liquid
+@@ -33,7 +33,7 @@
+       for="sort-select-{{ section_id }}"
+       class="facets__label"
+     >
+-      {{- 'actions.sort' | t -}}
++      {{- 'actions.sort' | t -}} By
+     </label>
+     <div class="sorting-filter__select-wrapper">
+       <select
+@@ -89,11 +89,14 @@
+         aria-controls="sorting-options-{{ section_id }}"
+         ref="summary"
+       >
++        <span class="unime-filter__group-icon unime-filter__group-icon--sort" aria-hidden="true">
++          <svg viewBox="0 0 24 24" focusable="false"><path d="M7 5v14"/><path d="M4.5 8 7 5l2.5 3"/><path d="M17 19V5"/><path d="M14.5 16 17 19l2.5-3"/></svg>
++        </span>
+         <span
+           class="facets__label"
+           id="sort-label-{{ section_id }}"
+         >
+-          {{- 'actions.sort' | t -}}
++          {{- 'actions.sort' | t -}} By
+         </span>
+         <span
+           class="facets__status h6 desktop:hidden"
+diff --git a/snippets/stylesheets.liquid b/snippets/stylesheets.liquid
+index 88668ee..a4706cb 100644
+--- a/snippets/stylesheets.liquid
++++ b/snippets/stylesheets.liquid
+@@ -1,2 +1,6 @@
+ {{ 'overflow-list.css' | asset_url | preload_tag: as: 'style' }}
+ {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
++{{ 'unime-product-card.autostyle.css' | asset_url | stylesheet_tag }}
++{% if template.name == 'collection' %}
++  {{ 'unime-filter.autostyle.css' | asset_url | stylesheet_tag }}
++{% endif %}
+diff --git a/src/scss/entry/section-eight-card-slide.scss b/src/scss/entry/section-eight-card-slide.scss
+index b9fb018..8bd7579 100644
+--- a/src/scss/entry/section-eight-card-slide.scss
++++ b/src/scss/entry/section-eight-card-slide.scss
+@@ -98,81 +98,38 @@
+         
+         // 每个卡片项样式
+         .new-product-card {
++            display: flex;
+             scroll-snap-align: start;
+-            flex-shrink: 0;
+-            width: 100%;
++            flex: 0 0 min(260px, 72vw);
++            flex-direction: column;
+             max-width: 260px;
+-            aspect-ratio: 1 / 1 ;
++            aspect-ratio: auto;
++            color: #3d1a24;
+         
+             
+         }
+ 
+         .new-product-card-img{
+             width: 100%;
+-            height: 100%;
++            height: auto;
++            aspect-ratio: 1;
++            overflow: hidden;
++            background: #fbf6f1;
+             position: relative;
+-            img{
++            .new-product-card__image{
++                position: absolute;
++                inset: 0;
+                 width: 100%;
+                 height: 100%;
+                 object-fit: cover; // 保持比例 + 填满
++                transition:
++                  opacity 260ms ease,
++                  transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
++                  filter 260ms ease;
+             }
+         }
+ 
+ 
+-        
+-          /* 标签容器 */
+-          .product-badges {
+-            position: absolute;
+-            top: 10px;
+-            right: 10px;
+-            display: flex;
+-            flex-direction: column;
+-            gap: 6px;
+-            z-index: 3;
+-          }
+-          
+-          /* 基础样式 */
+-          .badge {
+-            font-size: 11px;
+-            padding: 5px 8px;
+-            color: #fff;
+-            font-weight: 600;
+-            border-radius: 2px;
+-            letter-spacing: 0.5px;
+-          }
+-          
+-          /* 不同颜色 */
+-          .badge.sale {
+-            background: #e53935;
+-          }
+-          
+-          .badge.new {
+-            background: #832d2dda;
+-          }
+-          
+-          .badge.bogo {
+-            background: #f9a825;
+-          }
+-          
+-          .badge.online {
+-            background: #8bc34a;
+-          }
+-          .badge.blind-box {
+-            background: #8bc34a;
+-          }
+-          .badge.full-collection {
+-            background: #8bc34a;
+-          }
+-          .badge.sold-out {
+-            background: #8bc34a;
+-          }
+-          .badge.seasonal {
+-            background: #8bc34a;
+-          }
+-          .badge.limited-editon {
+-            background: #8bc34a;
+-          }
+-
+         .collection-group {
+             display: flex;
+             gap: 20px;
+@@ -200,25 +157,49 @@
+           }
+     }
+     /* 产品链接样式 */
+-.new-product-card-img a {
++.new-product-card-img .new-product-card__media-link {
+     display: block;
+     text-decoration: none;
+     width: 100%;
+     height: 100%;
+   }
+   
+-  .new-product-card-img a img {
++  .new-product-card-img .new-product-card__image {
++    position: absolute;
++    inset: 0;
+     width: 100%;
+     height: 100%;
+     object-fit: cover;
+-    transition: opacity 0.3s ease;
++    transition:
++      opacity 260ms ease,
++      transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
++      filter 260ms ease;
+   }
+   
+-  .new-product-card-img a:hover img {
+-    opacity: 0.9;
++  .new-product-card-img .new-product-card__image--primary {
++    opacity: 1;
++  }
++
++  .new-product-card-img .new-product-card__image--secondary {
++    opacity: 0;
++    transform: scale(1.02);
++  }
++
++  .new-product-card--has-secondary .new-product-card-img .new-product-card__media-link:hover .new-product-card__image--primary {
++    opacity: 0;
++  }
++
++  .new-product-card--has-secondary .new-product-card-img .new-product-card__media-link:hover .new-product-card__image--secondary {
++    opacity: 1;
++    transform: scale(1.035);
++  }
++
++  .new-product-card:not(.new-product-card--has-secondary) .new-product-card-img .new-product-card__media-link:hover .new-product-card__image--primary {
++    filter: saturate(1.03) brightness(1.02);
++    transform: scale(1.045);
+   }
+   
+-  .new-product-card-img-ifo a {
++  .new-product-card-ifo .new-product-card__title-link {
+     text-decoration: none;
+     color: inherit;
+     display: inline-block;
+@@ -226,7 +207,7 @@
+     transition: color 0.2s;
+   }
+   
+-  .new-product-card-img-ifo a:hover {
++  .new-product-card-ifo .new-product-card__title-link:hover {
+     color: #666;
+   }
+ 
+@@ -280,4 +261,4 @@
+         transition: width 0.2s ease; // 平滑过渡
+         width: 0%; // 初始宽度，由JavaScript控制
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/src/scss/new-product-card.scss b/src/scss/new-product-card.scss
+index 0a9f13a..83fbc00 100644
+--- a/src/scss/new-product-card.scss
++++ b/src/scss/new-product-card.scss
+@@ -1,101 +1,80 @@
+         // 每个卡片项样式
+         .new-product-card {
++            display: flex;
+             scroll-snap-align: start;
+-            flex-shrink: 0;
+-            width: 100%;
++            flex: 0 0 min(260px, 72vw);
++            flex-direction: column;
+             max-width: 260px;
+-            aspect-ratio: 1 / 1 ;
++            aspect-ratio: auto;
++            color: #3d1a24;
+         
+             
+         }
+ 
+         .new-product-card-img{
+             width: 100%;
+-            height: 100%;
++            height: auto;
++            aspect-ratio: 1;
++            overflow: hidden;
++            background: #fbf6f1;
+             position: relative;
+-            img{
++            .new-product-card__image{
++                position: absolute;
++                inset: 0;
+                 width: 100%;
+                 height: 100%;
+                 object-fit: cover; // 保持比例 + 填满
++                transition:
++                    opacity 260ms ease,
++                    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
++                    filter 260ms ease;
+             }
+         }
+ 
+-
+-        
+-          /* 标签容器 */
+-          .product-badges {
+-            position: absolute;
+-            top: 10px;
+-            right: 10px;
+-            display: flex;
+-            flex-direction: column;
+-            gap: 6px;
+-            z-index: 3;
+-          }
+-          
+-          /* 基础样式 */
+-          .badge {
+-            font-size: 11px;
+-            padding: 5px 8px;
+-            color: #fff;
+-            font-weight: 600;
+-            border-radius: 2px;
+-            letter-spacing: 0.5px;
+-          }
+-          
+-          /* 不同颜色 */
+-          .badge.sale {
+-            background: #e53935;
+-          }
+-          
+-          .badge.new {
+-            background: #832d2dda;
+-          }
+-          
+-          .badge.bogo {
+-            background: #f9a825;
+-          }
+-          
+-          .badge.online {
+-            background: #8bc34a;
+-          }
+-          .badge.blind-box {
+-            background: #8bc34a;
+-          }
+-          .badge.full-collection {
+-            background: #8bc34a;
+-          }
+-          .badge.sold-out {
+-            background: #8bc34a;
+-          }
+-          .badge.seasonal {
+-            background: #8bc34a;
+-          }
+-          .badge.limited-editon {
+-            background: #8bc34a;
+-          }
+-
+-    
+     /* 产品链接样式 */
+-        .new-product-card-img a {
++        .new-product-card-img .new-product-card__media-link {
+             display: block;
+             text-decoration: none;
+             width: 100%;
+             height: 100%;
+         }
+         
+-        .new-product-card-img a img {
++        .new-product-card-img .new-product-card__image {
++            position: absolute;
++            inset: 0;
+             width: 100%;
+             height: 100%;
+             object-fit: cover;
+-            transition: opacity 0.3s ease;
++            transition:
++                opacity 260ms ease,
++                transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
++                filter 260ms ease;
+         }
+         
+-        .new-product-card-img a:hover img {
+-            opacity: 0.9;
++        .new-product-card-img .new-product-card__image--primary {
++            opacity: 1;
++        }
++
++        .new-product-card-img .new-product-card__image--secondary {
++            opacity: 0;
++            transform: scale(1.02);
++        }
++
++        .new-product-card--has-secondary .new-product-card-img .new-product-card__media-link:hover .new-product-card__image--primary {
++            opacity: 0;
++        }
++
++        .new-product-card--has-secondary .new-product-card-img .new-product-card__media-link:hover .new-product-card__image--secondary {
++            opacity: 1;
++            transform: scale(1.035);
++        }
++
++        .new-product-card:not(.new-product-card--has-secondary) .new-product-card-img .new-product-card__media-link:hover .new-product-card__image--primary {
++            filter: saturate(1.03) brightness(1.02);
++            transform: scale(1.045);
+         }
+         
+-        .new-product-card-img-ifo a {
++        .new-product-card-ifo .new-product-card__title-link {
+             text-decoration: none;
+             color: inherit;
+             display: inline-block;
+@@ -103,7 +82,7 @@
+             transition: color 0.2s;
+         }
+         
+-        .new-product-card-img-ifo a:hover {
++        .new-product-card-ifo .new-product-card__title-link:hover {
+             color: #666;
+         }
+ 
+@@ -125,4 +104,4 @@
+             .regular-price {
+             color: #111;
+             }
+-        }
+\ No newline at end of file
++        }

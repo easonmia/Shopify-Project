@@ -1,0 +1,6 @@
+{{ 'overflow-list.css' | asset_url | preload_tag: as: 'style' }}
+{{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
+{{ 'unime-product-card.autostyle.css' | asset_url | stylesheet_tag }}
+{% if template.name == 'collection' %}
+  {{ 'unime-filter.autostyle.css' | asset_url | stylesheet_tag }}
+{% endif %}

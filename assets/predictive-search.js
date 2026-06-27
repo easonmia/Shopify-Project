@@ -413,9 +413,15 @@ class PredictiveSearchComponent extends Component {
         }
       }
 
+      const recentlyViewedTarget = parsedEmptySectionMarkup.querySelector('[data-recently-viewed-target]');
       const collectionElement = parsedEmptySectionMarkup.querySelector('#predictive-search-products');
-      if (!collectionElement) return;
-      collectionElement.prepend(...recentlyViewedProductsHtml.children);
+      if (recentlyViewedTarget) {
+        recentlyViewedTarget.append(...recentlyViewedProductsHtml.children);
+      } else if (collectionElement) {
+        collectionElement.after(...recentlyViewedProductsHtml.children);
+      } else {
+        return;
+      }
     }
 
     if (abortController.signal.aborted) return;

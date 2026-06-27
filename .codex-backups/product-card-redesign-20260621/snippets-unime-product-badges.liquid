@@ -1,0 +1,106 @@
+{%- doc -%}
+  Renders shared Unime product badges from real Shopify product data.
+
+  @param {object} product - The product to inspect.
+  @param {string} [position] - Badge position class suffix.
+  @param {number} [max_badges] - Maximum badges to render.
+{%- enddoc -%}
+
+{%- liquid
+  assign badge_position = position | default: settings.badge_position | default: 'top-right'
+  assign badge_limit = max_badges | default: 2
+  assign badge_count = 0
+  assign custom_badge = ''
+
+  if product.metafields.custom.badge != blank
+    assign custom_badge = product.metafields.custom.badge.value | default: product.metafields.custom.badge
+  elsif product.metafields.custom.product_badge != blank
+    assign custom_badge = product.metafields.custom.product_badge.value | default: product.metafields.custom.product_badge
+  elsif product.metafields.custom.label != blank
+    assign custom_badge = product.metafields.custom.label.value | default: product.metafields.custom.label
+  endif
+-%}
+
+{%- capture badge_items -%}
+  {%- unless product == blank -%}
+    {%- if product.available == false -%}
+      {%- assign badge_count = badge_count | plus: 1 -%}
+      <span class="unime-product-badge unime-product-badge--sold-out product-badges__badge product-badges__badge--rectangle badge sold-out">
+        {{ 'content.product_badge_sold_out' | t }}
+      </span>
+    {%- elsif product.compare_at_price > product.price -%}
+      {%- assign badge_count = badge_count | plus: 1 -%}
+      <span class="unime-product-badge unime-product-badge--sale product-badges__badge product-badges__badge--rectangle badge sale">
+        {{ 'content.product_badge_sale' | t }}
+      </span>
+    {%- endif -%}
+
+    {%- if badge_count < badge_limit and custom_badge != blank -%}
+      {%- assign badge_count = badge_count | plus: 1 -%}
+      <span class="unime-product-badge unime-product-badge--custom product-badges__badge product-badges__badge--rectangle badge custom">
+        {{ custom_badge | escape }}
+      </span>
+    {%- endif -%}
+
+    {%- for tag in product.tags -%}
+      {%- if badge_count >= badge_limit -%}
+        {%- break -%}
+      {%- endif -%}
+
+      {%- liquid
+        assign tag_handle = tag | handleize
+        assign badge_label = ''
+        assign badge_style = ''
+
+        if tag_handle == 'new' or tag_handle == 'new-arrival' or tag_handle == 'new-arrivel'
+          assign badge_label = 'New Arrival'
+          assign badge_style = 'new'
+        elsif tag_handle == 'pre-order' or tag_handle == 'preorder'
+          assign badge_label = 'Pre-order'
+          assign badge_style = 'pre-order'
+        elsif tag_handle == 'online-only'
+          assign badge_label = 'Online Only'
+          assign badge_style = 'online'
+        elsif tag_handle == 'bogo'
+          assign badge_label = 'BOGO Free'
+          assign badge_style = 'bogo'
+        elsif tag_handle == 'blind-box'
+          assign badge_label = 'Blind Box'
+          assign badge_style = 'blind-box'
+        elsif tag_handle == 'full-collection'
+          assign badge_label = 'Full Collection'
+          assign badge_style = 'full-collection'
+        elsif tag_handle == 'seasonal'
+          assign badge_label = 'Seasonal'
+          assign badge_style = 'seasonal'
+        elsif tag_handle == 'limited-editon' or tag_handle == 'limited-edition'
+          assign badge_label = 'Limited Edition'
+          assign badge_style = 'limited-edition'
+        endif
+      -%}
+
+      {%- if badge_label != blank -%}
+        {%- assign badge_count = badge_count | plus: 1 -%}
+        <span class="unime-product-badge unime-product-badge--{{ badge_style }} product-badges__badge product-badges__badge--rectangle badge {{ badge_style }}">
+          {{ badge_label }}
+        </span>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endunless -%}
+{%- endcapture -%}
+
+{%- assign badge_items = badge_items | strip -%}
+
+{%- if badge_items != blank -%}
+  <div
+    class="unime-product-badges product-badges product-badges--{{ badge_position }}"
+    style="
+      --badge-border-radius: {{ settings.badge_corner_radius }}px;
+      --badge-font-family: var(--font-{{ settings.badge_font_family }}--family);
+      --badge-font-weight: var(--font-{{ settings.badge_font_family }}--weight);
+      --badge-text-transform: {{ settings.badge_text_transform }};
+    "
+  >
+    {{ badge_items }}
+  </div>
+{%- endif -%}

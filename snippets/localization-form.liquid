@@ -4,6 +4,8 @@
   @param {boolean} show_country - Whether to show the country selector
   @param {boolean} show_language - Whether to show the language selector
   @param {string} block_id - The block ID
+  @param {string} [back] - Optional return path after localization changes
+  @param {string} [form_id] - Optional form ID
   @param {string} [form_style] - The style tag string to be applied to the form
   @param {string} [localization_style] - The style of the localization form
 
@@ -35,6 +37,8 @@
 
   assign aliases_us = 'us,usa,america,united states of america'
   assign aliases_uk = 'uk,gb,great britain'
+  assign form_return_to = back | default: request.path
+  assign localization_form_id = form_id | default: 'LocalizationForm'
 %}
 <localization-form-component
   ref="localizationForm"
@@ -45,10 +49,10 @@
   {% assign localization_label = 'content.localization_region_and_language' | t %}
 
   {%- form 'localization',
-    id: 'LocalizationForm',
+    id: localization_form_id,
     class: 'localization-form',
     ref: 'form',
-    return_to: back,
+    return_to: form_return_to,
     aria-label: localization_label
   -%}
     {% if show_country %}

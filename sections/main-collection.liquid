@@ -35,6 +35,65 @@
   <div
     class="collection-wrapper grid gap-style{% if section.settings.product_grid_width == 'full-width' %} collection-wrapper--grid-full-width{% endif %}"
   >
+    {%- liquid
+      assign show_collection_intro = section.settings.show_collection_intro
+      assign collection_intro_title = collection.title | default: page_title
+      assign collection_intro_description = collection.description | strip
+      assign collection_intro_eyebrow = section.settings.collection_intro_eyebrow
+    -%}
+
+    {% if show_collection_intro and collection_intro_title != blank %}
+      <section
+        class="unime-collection-intro"
+        aria-labelledby="UnimeCollectionIntroTitle-{{ section.id }}"
+        style="
+          --unime-collection-intro-height-desktop: {{ section.settings.collection_intro_height_desktop | default: 150 }}px;
+          --unime-collection-intro-height-mobile: {{ section.settings.collection_intro_height_mobile | default: 118 }}px;
+        "
+      >
+        <div class="unime-collection-intro__inner">
+          {% if collection_intro_eyebrow != blank %}
+            <p class="unime-collection-intro__eyebrow">{{ collection_intro_eyebrow }}</p>
+          {% endif %}
+
+          {% if section.settings.collection_intro_show_decor %}
+            <div
+              class="unime-collection-intro__rule"
+              aria-hidden="true"
+            >
+              <span></span>
+              <b>&hearts;</b>
+              <span></span>
+            </div>
+          {% endif %}
+
+          <h1
+            id="UnimeCollectionIntroTitle-{{ section.id }}"
+            class="unime-collection-intro__title"
+          >
+            {{ collection_intro_title }}
+          </h1>
+
+          {% if section.settings.collection_intro_show_description and collection_intro_description != blank %}
+            <div class="unime-collection-intro__description rte">
+              {{ collection.description }}
+            </div>
+          {% endif %}
+
+          {% if section.settings.collection_intro_show_decor %}
+            <div
+              class="unime-collection-intro__flourish"
+              aria-hidden="true"
+            >
+              <span></span>
+              <b>&#10048;</b>
+              <span></span>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+
     {% content_for 'block',
       type: 'filters',
       id: 'filters',
@@ -229,6 +288,54 @@
       "step": 4,
       "default": 24,
       "visible_if": "{{ section.settings.enable_infinite_scroll == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Collection intro"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_intro",
+      "label": "Show compact collection intro",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "collection_intro_eyebrow",
+      "label": "Intro eyebrow",
+      "default": "Unime Nails Collection"
+    },
+    {
+      "type": "checkbox",
+      "id": "collection_intro_show_description",
+      "label": "Show collection description",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "collection_intro_show_decor",
+      "label": "Show decorative dividers",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "collection_intro_height_desktop",
+      "label": "Desktop intro height",
+      "min": 110,
+      "max": 260,
+      "step": 10,
+      "unit": "px",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "collection_intro_height_mobile",
+      "label": "Mobile intro height",
+      "min": 90,
+      "max": 220,
+      "step": 10,
+      "unit": "px",
+      "default": 120
     },
     {
       "type": "header",

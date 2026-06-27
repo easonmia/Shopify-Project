@@ -81,7 +81,7 @@
   {% if block_settings.filter_style == 'vertical' %}
     {% # These elements are always rendered in the horizontal bar that's why we apply the .facets--horizontal class %}
     <div
-      class="facets facets--horizontal facets-controls-wrapper spacing-style"
+      class="unime-filter unime-filter-controlbar facets facets--horizontal facets-controls-wrapper spacing-style"
       style="{% render 'spacing-style', settings: block_settings %}{% if block_settings.text_label_case == 'uppercase' %} --facet-label-transform: uppercase;{% endif %}"
     >
       {% if block_settings.enable_filtering %}
@@ -124,6 +124,8 @@
       {% if should_show_pane == false %}
         hidden
       {% endif %}
+      unime-filter
+      unime-filter-bar
       facets-block-wrapper
       facets-block-wrapper--{{ block_settings.filter_style }}
       {%- if block_settings.inherit_color_scheme == false %} color-{{ block_settings.color_scheme }}{% endif %}
@@ -143,7 +145,7 @@
     {{ block.shopify_attributes }}
   >
     <div
-      class="facets facets--{{ block_settings.filter_style }} spacing-style"
+      class="unime-filter__facets facets facets--{{ block_settings.filter_style }} spacing-style"
       style="{% render 'spacing-style', settings: block_settings %}{% if block_settings.text_label_case == 'uppercase' %} --facet-label-transform: uppercase;{% endif %}"
       aria-label="{{ 'accessibility.filters' | t }}"
     >
@@ -271,7 +273,7 @@
   </div>
 
   <div
-    class="facets-toggle{% if block_settings.enable_filtering == false %} facets-toggle--no-filters{% endif %}{% if block_settings.filter_style == 'horizontal' and block_settings.inherit_color_scheme == false %} color-{{ block_settings.color_scheme }}{% endif %}"
+    class="unime-filter unime-filter-toggle facets-toggle{% if block_settings.enable_filtering == false %} facets-toggle--no-filters{% endif %}{% if block_settings.filter_style == 'horizontal' and block_settings.inherit_color_scheme == false %} color-{{ block_settings.color_scheme }}{% endif %}"
     style="
       --facets-inner-padding-block: {{ block_settings.padding-block-start }}px {{ block_settings.padding-block-end }}px; --facets-inner-padding-inline: var(--padding-lg);
       {{ facets_margin_style }}
@@ -281,6 +283,10 @@
       <div class="facets-toggle__wrapper">
         <button
           class="button facets-toggle__button button-unstyled button-unstyled--with-icon"
+          data-unime-filter-trigger
+          aria-controls="filters-drawer"
+          aria-expanded="false"
+          aria-haspopup="dialog"
           on:click="#filters-drawer/showDialog"
           type="button"
         >
@@ -288,7 +294,7 @@
             {{ 'icon-filter.svg' | inline_asset_content }}
           </span>
 
-          {{ 'actions.show_filters' | t }}
+          {{ 'actions.show_filters' | t }} &amp; {{ 'actions.sort' | t }}
 
           {% if total_active_values > 0 %}
             <div
@@ -344,6 +350,9 @@
         </facets-form-component>
       {% endif %}
       {% if block_settings.enable_grid_density %}
+        <span class="unime-filter-toggle__view-label">
+          View
+        </span>
         {% render 'grid-density-controls', viewport: 'mobile' %}
       {% endif %}
     </div>
@@ -355,13 +364,16 @@
 {% if block_settings.enable_filtering %}
   <dialog-component
     id="filters-drawer"
-    class="facets-block-wrapper facets-block-wrapper--vertical facets-block-wrapper--drawer color-{{ settings.drawer_color_scheme }}"
+    class="unime-filter unime-filter-drawer facets-block-wrapper facets-block-wrapper--vertical facets-block-wrapper--drawer color-{{ settings.drawer_color_scheme }}"
   >
+    <unime-filter-focus-manager></unime-filter-focus-manager>
     <dialog
       ref="dialog"
-      class="facets facets--drawer dialog-modal drawer dialog-drawer dialog-drawer--right spacing-style"
+      class="unime-filter unime-filter__dialog facets facets--drawer dialog-modal drawer dialog-drawer dialog-drawer--right spacing-style"
       style="{% render 'spacing-style', settings: block_settings %}"
       scroll-lock
+      role="dialog"
+      aria-modal="true"
       aria-labelledby="filters-drawer-heading"
     >
       {% assign form_component = 'FacetFiltersFormComponent--' | append: section.id | append: '-overflow' %}
@@ -384,7 +396,7 @@
               id="filters-drawer-heading"
               class="facets-drawer__title h3"
             >
-              {{ 'blocks.filter' | t }}
+              {{ 'content.filters' | t }}
 
               {% if total_active_values > 0 %}
                 <span
@@ -402,6 +414,8 @@
               class="button facets-drawer__close button-unstyled close-button"
               on:click="dialog-component/closeDialog"
               type="button"
+              aria-label="{{ 'actions.close' | t }}"
+              data-unime-filter-close
             >
               <span
                 class="svg-wrapper svg-wrapper--small"
@@ -473,7 +487,8 @@
         products_count: products_count,
         form_component: form_component,
         should_show_clear_all: true,
-        clear_all_button_style: 'button-secondary'
+        clear_all_button_style: 'button-secondary',
+        clear_all_label: 'actions.reset'
       %}
     </dialog>
   </dialog-component>

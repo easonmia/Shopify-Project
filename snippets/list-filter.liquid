@@ -22,10 +22,30 @@
   if filter.presentation == 'image'
     assign is_image = true
   endif
+
+  assign filter_handle = filter.label | handleize
+  assign icon_key = 'default'
+  if filter_handle contains 'availability'
+    assign icon_key = 'availability'
+  elsif filter_handle contains 'size'
+    assign icon_key = 'size'
+  elsif filter_handle contains 'shape'
+    assign icon_key = 'shape'
+  elsif filter_handle contains 'length'
+    assign icon_key = 'length'
+  elsif filter_handle contains 'style'
+    assign icon_key = 'style'
+  elsif filter_handle contains 'colour'
+    assign icon_key = 'colour'
+  elsif filter_handle contains 'color'
+    assign icon_key = 'colour'
+  elsif filter_handle contains 'collection'
+    assign icon_key = 'collection'
+  endif
 %}
 
 <accordion-custom
-  class="facets__item"
+  class="facets__item unime-filter__group unime-filter__group--{{ filter_handle }}"
   {% if filter_style == 'horizontal' %}
     data-disable-animation-on-desktop="true"
     data-close-with-escape="true"
@@ -41,6 +61,8 @@
   <details
     id="Facet-Details-{{ sectionId }}-{{ filter.param_name | escape | replace: '.', '-' }}"
     class="facets__panel"
+    data-unime-filter-disclosure
+    data-unime-filter-label="{{ filter_handle }}"
     {% if filter_style == 'horizontal' %}
       data-auto-close-details="desktop"
     {% endif %}
@@ -48,7 +70,32 @@
       open
     {% endif %}
   >
-    <summary class="facets__summary">
+    <summary
+      class="facets__summary"
+      role="button"
+      aria-expanded="{% if filter_style == 'vertical' %}true{% else %}false{% endif %}"
+      aria-controls="facet-inputs-{{ filter.param_name | escape | replace: '.', '-' }}"
+    >
+      <span class="unime-filter__group-icon unime-filter__group-icon--{{ icon_key }}" aria-hidden="true">
+        {% case icon_key %}
+          {% when 'availability' %}
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M7 9.5V8a5 5 0 0 1 10 0v1.5"/><path d="M5.5 9.5h13l1 10h-15l1-10Z"/></svg>
+          {% when 'size' %}
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M4 17 17 4l3 3L7 20l-3-3Z"/><path d="m8 13 2 2"/><path d="m11 10 2 2"/><path d="m14 7 2 2"/></svg>
+          {% when 'shape' %}
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3c4 0 6.5 4.2 6.5 9.5 0 4.7-2.2 8-6.5 8s-6.5-3.3-6.5-8C5.5 7.2 8 3 12 3Z"/></svg>
+          {% when 'length' %}
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M5 8h14"/><path d="M5 16h14"/><path d="M7 6v4"/><path d="M17 14v4"/></svg>
+          {% when 'style' %}
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"/><path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14Z"/></svg>
+          {% when 'colour' %}
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3s6 6.2 6 10.4A6 6 0 0 1 6 13.4C6 9.2 12 3 12 3Z"/></svg>
+          {% when 'collection' %}
+            <svg viewBox="0 0 24 24" focusable="false"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
+          {% else %}
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M5 7h14"/><path d="M8 12h8"/><path d="M10 17h4"/></svg>
+        {% endcase %}
+      </span>
       <span class="facets__label">{{ filter.label }}</span>
 
       <div class="facets__status-wrapper">
@@ -145,13 +192,6 @@
             endif
           endif
           assign should_use_pills = true
-
-          for value in filter.values
-            if value.label.size > 3
-              assign should_use_pills = false
-              break
-            endif
-          endfor
 
           if filter.type == 'boolean'
             assign should_use_pills = false
@@ -316,7 +356,7 @@
                         {% endif %}
                       </div>
                       <label
-                        class="{% if show_swatch_label %}facets__swatch-label{% else %}hidden{% endif %}"
+                        class="{% if show_swatch_label or in_drawer %}facets__swatch-label{% else %}hidden{% endif %}"
                         for="{{ input_id }}"
                         tabindex="-1"
                       >
