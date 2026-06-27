@@ -1,0 +1,193 @@
+{%- doc -%}
+  Renders shared Unime product badges from real Shopify product data.
+
+  @param {object} product - The product to inspect.
+  @param {string} [position] - Badge position class suffix.
+  @param {number} [max_badges] - Maximum badges to render.
+{%- enddoc -%}
+
+{%- liquid
+  assign badge_position = position | default: settings.badge_position | default: 'top-left'
+  assign badge_limit = max_badges | default: 2
+  assign badge_count = 0
+  assign rendered_badge_styles = '|'
+  assign custom_badge = ''
+
+  if product.metafields.custom.badge != blank
+    assign custom_badge = product.metafields.custom.badge.value | default: product.metafields.custom.badge
+  elsif product.metafields.custom.product_badge != blank
+    assign custom_badge = product.metafields.custom.product_badge.value | default: product.metafields.custom.product_badge
+  elsif product.metafields.custom.card_badge != blank
+    assign custom_badge = product.metafields.custom.card_badge.value | default: product.metafields.custom.card_badge
+  elsif product.metafields.custom.label != blank
+    assign custom_badge = product.metafields.custom.label.value | default: product.metafields.custom.label
+  endif
+-%}
+
+{%- capture badge_items -%}
+  {%- unless product == blank -%}
+    {%- if product.available == false -%}
+      {%- assign badge_count = badge_count | plus: 1 -%}
+      {%- assign rendered_badge_styles = rendered_badge_styles | append: 'sold-out|' -%}
+      <span class="unime-product-badge unime-product-badge--sold-out">
+        <span class="unime-product-badge__icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false">
+            <circle cx="10" cy="10" r="7"></circle>
+            <path d="M5.2 14.8 14.8 5.2"></path>
+          </svg>
+        </span>
+        <span class="unime-product-badge__label">{{ 'content.product_badge_sold_out' | t }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if badge_count < badge_limit and custom_badge != blank -%}
+      {%- liquid
+        assign custom_handle = custom_badge | handleize
+        assign badge_label = ''
+        assign badge_style = ''
+
+        if custom_handle == 'new' or custom_handle == 'new-arrival' or custom_handle == 'new-arrivel'
+          assign badge_label = 'New Arrival'
+          assign badge_style = 'new-arrival'
+        elsif custom_handle == 'pre-order' or custom_handle == 'preorder'
+          assign badge_label = 'Pre-order'
+          assign badge_style = 'pre-order'
+        elsif custom_handle == 'blind-box'
+          assign badge_label = 'Blind Box'
+          assign badge_style = 'blind-box'
+        elsif custom_handle == 'full-collection'
+          assign badge_label = 'Full Collection'
+          assign badge_style = 'full-collection'
+        elsif custom_handle == 'seasonal'
+          assign badge_label = 'Seasonal'
+          assign badge_style = 'seasonal'
+        elsif custom_handle == 'limited-editon' or custom_handle == 'limited-edition'
+          assign badge_label = 'Limited Edition'
+          assign badge_style = 'limited-edition'
+        elsif custom_handle == 'bogo' or custom_handle == 'bogo-free' or custom_handle == 'buy-one-get-one'
+          assign badge_label = 'BOGO Free'
+          assign badge_style = 'bogo-free'
+        elsif custom_handle == 'online-only'
+          assign badge_label = 'Online Only'
+          assign badge_style = 'online-only'
+        endif
+      -%}
+
+      {%- if badge_label != blank -%}
+        {%- assign duplicate_badge_style = '|' | append: badge_style | append: '|' -%}
+        {%- unless rendered_badge_styles contains duplicate_badge_style -%}
+          {%- assign badge_count = badge_count | plus: 1 -%}
+          {%- assign rendered_badge_styles = rendered_badge_styles | append: badge_style | append: '|' -%}
+          <span class="unime-product-badge unime-product-badge--{{ badge_style }}">
+            <span class="unime-product-badge__icon" aria-hidden="true">
+              {%- case badge_style -%}
+                {%- when 'new-arrival' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M10 2.8 11.2 7.1 15.5 8.4 11.2 9.7 10 14 8.8 9.7 4.5 8.4 8.8 7.1 10 2.8Z"></path><path d="M15.6 12.2 16.1 14 17.9 14.5 16.1 15 15.6 16.8 15.1 15 13.3 14.5 15.1 14 15.6 12.2Z"></path></svg>
+                {%- when 'pre-order' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><rect x="4" y="5" width="12" height="11" rx="1.8"></rect><path d="M7 3.5V6.8M13 3.5V6.8M4 8.5H16"></path></svg>
+                {%- when 'blind-box' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M4 7.2 10 3.8 16 7.2 10 10.6 4 7.2Z"></path><path d="M4 7.2V13.4L10 16.2V10.6M16 7.2V13.4L10 16.2"></path></svg>
+                {%- when 'full-collection' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M6.3 4.4 7 6.9 9.5 7.6 7 8.3 6.3 10.8 5.6 8.3 3.1 7.6 5.6 6.9 6.3 4.4Z"></path><path d="M13.3 7.2 14.2 10.4 17.4 11.3 14.2 12.2 13.3 15.4 12.4 12.2 9.2 11.3 12.4 10.4 13.3 7.2Z"></path></svg>
+                {%- when 'seasonal' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M6 16C9.6 12.8 11.7 8.7 12.4 4"></path><path d="M8.2 10.8C6.4 9.6 5.2 8 4.9 6.3 6.9 6.2 8.5 7.3 9.3 9.2"></path><path d="M11 8.5C12.4 6.8 14 5.9 15.6 5.8 15.2 7.8 13.9 9.1 11.9 9.7"></path></svg>
+                {%- when 'limited-edition' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M5 7.2 7.3 4.5H12.7L15 7.2 10 15.5 5 7.2Z"></path><path d="M5 7.2H15M7.3 4.5 10 7.2 12.7 4.5M10 7.2V15.5"></path></svg>
+                {%- when 'bogo-free' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M4.5 8.2H15.5V16H4.5V8.2Z"></path><path d="M3.8 5.8H16.2V8.2H3.8V5.8ZM10 5.8V16"></path><path d="M10 5.8C8.3 3.2 5.7 3.7 6.1 5.2 6.4 6.2 8.2 6 10 5.8ZM10 5.8C11.7 3.2 14.3 3.7 13.9 5.2 13.6 6.2 11.8 6 10 5.8Z"></path></svg>
+                {%- else -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M10 2.8 11.2 7.1 15.5 8.4 11.2 9.7 10 14 8.8 9.7 4.5 8.4 8.8 7.1 10 2.8Z"></path></svg>
+              {%- endcase -%}
+            </span>
+            <span class="unime-product-badge__label">{{ badge_label }}</span>
+          </span>
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- for tag in product.tags -%}
+      {%- if badge_count >= badge_limit -%}
+        {%- break -%}
+      {%- endif -%}
+
+      {%- liquid
+        assign tag_handle = tag | handleize
+        assign badge_label = ''
+        assign badge_style = ''
+
+        if tag_handle == 'new' or tag_handle == 'new-arrival' or tag_handle == 'new-arrivel'
+          assign badge_label = 'New Arrival'
+          assign badge_style = 'new-arrival'
+        elsif tag_handle == 'pre-order' or tag_handle == 'preorder'
+          assign badge_label = 'Pre-order'
+          assign badge_style = 'pre-order'
+        elsif tag_handle == 'blind-box'
+          assign badge_label = 'Blind Box'
+          assign badge_style = 'blind-box'
+        elsif tag_handle == 'full-collection'
+          assign badge_label = 'Full Collection'
+          assign badge_style = 'full-collection'
+        elsif tag_handle == 'seasonal'
+          assign badge_label = 'Seasonal'
+          assign badge_style = 'seasonal'
+        elsif tag_handle == 'limited-editon' or tag_handle == 'limited-edition'
+          assign badge_label = 'Limited Edition'
+          assign badge_style = 'limited-edition'
+        elsif tag_handle == 'bogo' or tag_handle == 'bogo-free' or tag_handle == 'buy-one-get-one'
+          assign badge_label = 'BOGO Free'
+          assign badge_style = 'bogo-free'
+        elsif tag_handle == 'online-only'
+          assign badge_label = 'Online Only'
+          assign badge_style = 'online-only'
+        endif
+      -%}
+
+      {%- if badge_label != blank -%}
+        {%- assign duplicate_badge_style = '|' | append: badge_style | append: '|' -%}
+        {%- unless rendered_badge_styles contains duplicate_badge_style -%}
+          {%- assign badge_count = badge_count | plus: 1 -%}
+          {%- assign rendered_badge_styles = rendered_badge_styles | append: badge_style | append: '|' -%}
+          <span class="unime-product-badge unime-product-badge--{{ badge_style }}">
+            <span class="unime-product-badge__icon" aria-hidden="true">
+              {%- case badge_style -%}
+                {%- when 'new-arrival' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M10 2.8 11.2 7.1 15.5 8.4 11.2 9.7 10 14 8.8 9.7 4.5 8.4 8.8 7.1 10 2.8Z"></path><path d="M15.6 12.2 16.1 14 17.9 14.5 16.1 15 15.6 16.8 15.1 15 13.3 14.5 15.1 14 15.6 12.2Z"></path></svg>
+                {%- when 'pre-order' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><rect x="4" y="5" width="12" height="11" rx="1.8"></rect><path d="M7 3.5V6.8M13 3.5V6.8M4 8.5H16"></path></svg>
+                {%- when 'blind-box' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M4 7.2 10 3.8 16 7.2 10 10.6 4 7.2Z"></path><path d="M4 7.2V13.4L10 16.2V10.6M16 7.2V13.4L10 16.2"></path></svg>
+                {%- when 'full-collection' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M6.3 4.4 7 6.9 9.5 7.6 7 8.3 6.3 10.8 5.6 8.3 3.1 7.6 5.6 6.9 6.3 4.4Z"></path><path d="M13.3 7.2 14.2 10.4 17.4 11.3 14.2 12.2 13.3 15.4 12.4 12.2 9.2 11.3 12.4 10.4 13.3 7.2Z"></path></svg>
+                {%- when 'seasonal' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M6 16C9.6 12.8 11.7 8.7 12.4 4"></path><path d="M8.2 10.8C6.4 9.6 5.2 8 4.9 6.3 6.9 6.2 8.5 7.3 9.3 9.2"></path><path d="M11 8.5C12.4 6.8 14 5.9 15.6 5.8 15.2 7.8 13.9 9.1 11.9 9.7"></path></svg>
+                {%- when 'limited-edition' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M5 7.2 7.3 4.5H12.7L15 7.2 10 15.5 5 7.2Z"></path><path d="M5 7.2H15M7.3 4.5 10 7.2 12.7 4.5M10 7.2V15.5"></path></svg>
+                {%- when 'bogo-free' -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M4.5 8.2H15.5V16H4.5V8.2Z"></path><path d="M3.8 5.8H16.2V8.2H3.8V5.8ZM10 5.8V16"></path><path d="M10 5.8C8.3 3.2 5.7 3.7 6.1 5.2 6.4 6.2 8.2 6 10 5.8ZM10 5.8C11.7 3.2 14.3 3.7 13.9 5.2 13.6 6.2 11.8 6 10 5.8Z"></path></svg>
+                {%- else -%}
+                  <svg viewBox="0 0 20 20" focusable="false"><path d="M10 2.8 11.2 7.1 15.5 8.4 11.2 9.7 10 14 8.8 9.7 4.5 8.4 8.8 7.1 10 2.8Z"></path></svg>
+              {%- endcase -%}
+            </span>
+            <span class="unime-product-badge__label">{{ badge_label }}</span>
+          </span>
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endunless -%}
+{%- endcapture -%}
+
+{%- assign badge_items = badge_items | strip -%}
+
+{%- if badge_items != blank -%}
+  <div
+    class="unime-product-badges product-badges product-badges--{{ badge_position }}"
+    style="
+      --badge-border-radius: {{ settings.badge_corner_radius }}px;
+      --badge-font-family: var(--font-{{ settings.badge_font_family }}--family);
+      --badge-font-weight: var(--font-{{ settings.badge_font_family }}--weight);
+      --badge-text-transform: {{ settings.badge_text_transform }};
+    "
+  >
+    {{ badge_items }}
+  </div>
+{%- endif -%}

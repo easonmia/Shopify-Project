@@ -1,0 +1,220 @@
+{{ 'section-banner-message.autostyle.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign title = section.settings.title
+  assign banner_message_content = section.settings.banner_message_content
+  assign button_text = section.settings.button_text
+  assign button_link = section.settings.button_link
+  assign banner_image = section.settings.banner_image
+  assign eyebrow_text = section.settings.eyebrow_text
+  assign detail_text = section.settings.detail_text
+  assign image_position = section.settings.image_position
+%}
+
+{% style %}
+  #shopify-section-{{ section.id }} {
+    --banner-message-background: {{ section.settings.background_color }};
+    --banner-message-card: {{ section.settings.card_color }};
+    --banner-message-heading: {{ section.settings.heading_color }};
+    --banner-message-text: {{ section.settings.text_color }};
+    --banner-message-accent: {{ section.settings.accent_color }};
+    --banner-message-border: {{ section.settings.border_color }};
+    --banner-message-padding-top: {{ section.settings.padding_top }}px;
+    --banner-message-padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<section
+  class="banner-message banner-message--image-{{ image_position }}"
+  {% if title != blank %}
+    aria-labelledby="BannerMessageHeading-{{ section.id }}"
+  {% elsif eyebrow_text != blank %}
+    aria-label="{{ eyebrow_text | escape }}"
+  {% else %}
+    aria-label="Banner message"
+  {% endif %}
+>
+  <div class="banner-message__inner">
+    <div class="banner-message-container_text">
+      {% if eyebrow_text != blank %}
+        <p class="banner-message__eyebrow">{{ eyebrow_text | escape }}</p>
+      {% endif %}
+
+      {% if title != blank %}
+        <h2 class="banner-message-title" id="BannerMessageHeading-{{ section.id }}">
+          {{ title | escape }}
+        </h2>
+      {% endif %}
+
+      {% if banner_message_content != blank %}
+        <div class="banner-message-content">
+          {{ banner_message_content | escape | newline_to_br }}
+        </div>
+      {% endif %}
+
+      {% if button_text != blank %}
+        {% if button_link != blank %}
+          <a class="banner-message-button_text" href="{{ button_link }}">
+            <span>{{ button_text | escape }}</span>
+          </a>
+        {% else %}
+          <span class="banner-message-button_text banner-message-button_text--disabled" role="text">
+            <span>{{ button_text | escape }}</span>
+          </span>
+        {% endif %}
+      {% endif %}
+
+      {% if detail_text != blank %}
+        <p class="banner-message__detail">{{ detail_text | escape }}</p>
+      {% endif %}
+    </div>
+
+    <div class="banner-message-container_image">
+      <div class="banner-message__image-frame">
+        {% if banner_image != blank %}
+          {{
+            banner_image
+            | image_url: width: 1200
+            | image_tag:
+              class: 'banner-message__image',
+              loading: 'lazy',
+              widths: '360, 540, 720, 900, 1200',
+              sizes: '(max-width: 749px) calc(100vw - 48px), (max-width: 989px) 44vw, 420px',
+              alt: banner_image.alt
+          }}
+        {% else %}
+          <div class="banner-message__placeholder">
+            {{ 'image' | placeholder_svg_tag }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Banner Message",
+  "class": "shopify-section-banner-message",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Easy Application"
+    },
+    {
+      "type": "textarea",
+      "id": "banner_message_content",
+      "label": "Banner Message Content",
+      "default": "Our press-on nails take under 15 minutes to apply. Learn about application, removal and more with our tutorials page."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Tutorials"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Banner Image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Eyebrow text",
+      "default": "Unime Nails Guide"
+    },
+    {
+      "type": "text",
+      "id": "detail_text",
+      "label": "Small detail text",
+      "default": "Softly made for everyday rituals"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position on desktop",
+      "default": "right",
+      "options": [
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#f8f1e8"
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "Card color",
+      "default": "#fffaf3"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#8a3148"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#3e3430"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#82203e"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#e4d4c7"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "Banner Message"
+    }
+  ]
+}
+{% endschema %}
