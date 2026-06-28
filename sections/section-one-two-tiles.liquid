@@ -1,0 +1,88 @@
+{{ "section-one-two-tiles.autostyle.css" | asset_url | stylesheet_tag }}
+
+{% liquid
+    assign blocks = section.blocks
+%}
+
+
+
+<section>
+	<div class="section-one-two-tiles-container">
+        {% for block in blocks %}
+            <div class="wrapper">
+                {% if block.settings.wrapper_image != blank %}
+                <div class="wrapper-image">
+                     {% render 'image', image: block.settings.wrapper_image %}
+
+                     <div class="info">
+                        {% if block.settings.tag != blank %}
+                        <div class="tag">{{ block.settings.tag }}</div>
+                        {% endif %}
+                        {% if block.settings.title != blank %}
+                        <div class="title">{{ block.settings.title }}</div>
+                        {% endif %}
+                        {% if block.settings.detail != blank %}
+                        <div class="detail">{{ block.settings.detail }}</div>
+                        {% endif %}
+                        {% if block.settings.button_text != blank %}
+                        <div class="button-text">{{ block.settings.button_text }}</div>
+                        {% endif %}
+                     </div>
+                </div>
+                {% endif %}
+            </div>
+
+
+
+        {% endfor %}
+    </div>
+</section>
+
+{% schema %}
+	{
+		"name":"One Two Tiles",
+		"class": "section-one-two-tiles",
+		"settings": [
+
+		],
+        "max_blocks": 3,
+		"blocks": [
+			{
+                "type": "card",
+                "name": "Card",
+                "settings": [
+                    {
+                        "type": "image_picker",
+                        "id": "wrapper_image",
+                        "label": "Image"
+                    },
+                    {
+                        "type": "text",
+                        "id": "tag",
+                        "label": "Tag "
+                    },
+                    {
+                        "type": "text",
+                        "id": "title",
+                        "label": "Title"
+                    },
+                    {
+                        "type": "text",
+                        "id": "detail",
+                        "label": "detail"
+                    },
+                    {
+                        "type": "text",
+                        "id": "button_text",
+                        "label": "button_text"
+                    }
+                ]
+            }
+		],
+		"presets": [
+			{
+				"name": "One Two Title"
+			}
+		]
+	}
+{% endschema %}

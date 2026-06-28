@@ -1,0 +1,338 @@
+{% liquid
+  assign left_image = section.settings.left_image
+  assign feature_image = section.settings.feature_image
+  assign heading = section.settings.heading
+  assign text = section.settings.text
+  assign button_label = section.settings.button_label
+  assign button_link = section.settings.button_link
+%}
+
+{% style %}
+  #shopify-section-{{ section.id }} {
+    --unime-split-bg: {{ section.settings.background_color }};
+    --unime-split-heading: {{ section.settings.heading_color }};
+    --unime-split-text: {{ section.settings.text_color }};
+    --unime-split-accent: {{ section.settings.accent_color }};
+    --unime-split-image-border: {{ section.settings.image_border_color }};
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection {
+    width: 100%;
+    overflow: hidden;
+    background: var(--unime-split-bg);
+    color: var(--unime-split-text);
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 52.2%) minmax(0, 47.8%);
+    min-height: clamp(620px, 56.28vw, 941px);
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__left {
+    position: relative;
+    min-height: inherit;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--unime-split-bg) 88%, #000 12%);
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__left-image,
+  #shopify-section-{{ section.id }} .unime-split-collection__feature-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__left-placeholder,
+  #shopify-section-{{ section.id }} .unime-split-collection__feature-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    background: linear-gradient(135deg, rgba(93, 47, 48, 0.18), rgba(255, 255, 255, 0.42));
+    color: var(--unime-split-heading);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: inherit;
+    padding: clamp(56px, 5vw, 96px) clamp(44px, 6vw, 118px);
+    text-align: center;
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__content-inner {
+    width: min(100%, 520px);
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__heading {
+    margin: 0 0 clamp(28px, 2.7vw, 44px);
+    color: var(--unime-split-heading);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(44px, 3.64vw, 74px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: 0;
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__feature-media {
+    width: min(100%, 464px);
+    margin: 0 auto clamp(26px, 2.4vw, 40px);
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 1px solid var(--unime-split-image-border);
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__text {
+    width: min(100%, 500px);
+    margin: 0 auto;
+    color: var(--unime-split-text);
+    font-family: var(--font-body-family, Arial, sans-serif);
+    font-size: clamp(18px, 1.27vw, 25px);
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: clamp(30px, 2.8vw, 48px);
+    padding: 0 0 5px;
+    border-bottom: 2px solid currentColor;
+    color: var(--unime-split-accent);
+    font-family: var(--font-body-family, Arial, sans-serif);
+    font-size: clamp(18px, 1.28vw, 25px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-decoration: none;
+    transition: color 180ms ease, transform 180ms ease;
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__button:hover,
+  #shopify-section-{{ section.id }} .unime-split-collection__button:focus-visible {
+    transform: translateY(-2px);
+    color: color-mix(in srgb, var(--unime-split-accent) 82%, #000 18%);
+  }
+
+  #shopify-section-{{ section.id }} .unime-split-collection__button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 5px;
+  }
+
+  @media screen and (max-width: 989px) {
+    #shopify-section-{{ section.id }} .unime-split-collection__inner {
+      display: block;
+      min-height: auto;
+    }
+
+    #shopify-section-{{ section.id }} .unime-split-collection__left {
+      display: none;
+    }
+
+    #shopify-section-{{ section.id }} .unime-split-collection__content {
+      min-height: auto;
+      padding: clamp(66px, 11vw, 118px) clamp(20px, 8vw, 72px) clamp(72px, 12vw, 130px);
+    }
+
+    #shopify-section-{{ section.id }} .unime-split-collection__content-inner {
+      width: min(100%, 860px);
+    }
+
+    #shopify-section-{{ section.id }} .unime-split-collection__heading {
+      margin-bottom: clamp(38px, 7vw, 68px);
+      font-size: clamp(44px, 8vw, 76px);
+      line-height: 1.16;
+    }
+
+    #shopify-section-{{ section.id }} .unime-split-collection__feature-media {
+      width: min(100%, 860px);
+      margin-bottom: clamp(34px, 6vw, 58px);
+    }
+
+    #shopify-section-{{ section.id }} .unime-split-collection__text {
+      width: min(100%, 760px);
+      font-size: clamp(22px, 3.6vw, 33px);
+      line-height: 1.5;
+    }
+
+    #shopify-section-{{ section.id }} .unime-split-collection__button {
+      margin-top: clamp(42px, 7vw, 70px);
+      font-size: clamp(23px, 4vw, 34px);
+    }
+  }
+
+  @media screen and (max-width: 520px) {
+    #shopify-section-{{ section.id }} .unime-split-collection__content {
+      padding: 56px 18px 68px;
+    }
+
+    #shopify-section-{{ section.id }} .unime-split-collection__heading {
+      font-size: clamp(38px, 11vw, 56px);
+      margin-bottom: 34px;
+    }
+
+    #shopify-section-{{ section.id }} .unime-split-collection__text {
+      font-size: clamp(18px, 5vw, 24px);
+      line-height: 1.45;
+    }
+
+    #shopify-section-{{ section.id }} .unime-split-collection__button {
+      font-size: clamp(20px, 5.5vw, 26px);
+    }
+  }
+{% endstyle %}
+
+<section class="unime-split-collection" aria-label="{{ heading | default: 'Collection feature' | escape }}">
+  <div class="unime-split-collection__inner">
+    <div class="unime-split-collection__left">
+      {% if left_image != blank %}
+        {{
+          left_image
+          | image_url: width: 1600
+          | image_tag:
+            class: 'unime-split-collection__left-image',
+            loading: 'lazy',
+            widths: '600, 900, 1200, 1600',
+            sizes: '(min-width: 990px) 52vw, 0px',
+            alt: left_image.alt
+        }}
+      {% else %}
+        <div class="unime-split-collection__left-placeholder">
+          {{ 'image' | placeholder_svg_tag }}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="unime-split-collection__content">
+      <div class="unime-split-collection__content-inner">
+        {% if heading != blank %}
+          <h2 class="unime-split-collection__heading">{{ heading | escape | newline_to_br }}</h2>
+        {% endif %}
+
+        <div class="unime-split-collection__feature-media">
+          {% if feature_image != blank %}
+            {{
+              feature_image
+              | image_url: width: 1200
+              | image_tag:
+                class: 'unime-split-collection__feature-image',
+                loading: 'lazy',
+                widths: '360, 540, 720, 900, 1200',
+                sizes: '(max-width: 989px) calc(100vw - 40px), 464px',
+                alt: feature_image.alt
+            }}
+          {% else %}
+            <div class="unime-split-collection__feature-placeholder">
+              {{ 'product-1' | placeholder_svg_tag }}
+            </div>
+          {% endif %}
+        </div>
+
+        {% if text != blank %}
+          <div class="unime-split-collection__text">
+            {{ text | escape | newline_to_br }}
+          </div>
+        {% endif %}
+
+        {% if button_label != blank %}
+          {% if button_link != blank %}
+            <a class="unime-split-collection__button" href="{{ button_link }}">
+              {{ button_label | escape }}
+            </a>
+          {% else %}
+            <span class="unime-split-collection__button" role="text">
+              {{ button_label | escape }}
+            </span>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Unime Split Collection",
+  "class": "shopify-section-unime-split-collection",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "left_image",
+      "label": "Desktop left image"
+    },
+    {
+      "type": "image_picker",
+      "id": "feature_image",
+      "label": "Feature image"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Autumn Glazed\nNail Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Soft, wearable tones inspired by cozy interiors and quiet luxury. Discover curated press-on styles designed for everyday elegance."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop Collection"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#f6f1ea"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#4d2023"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#4f4742"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Button color",
+      "default": "#4d2023"
+    },
+    {
+      "type": "color",
+      "id": "image_border_color",
+      "label": "Image border color",
+      "default": "#d8cbc1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Unime Split Collection"
+    }
+  ]
+}
+{% endschema %}

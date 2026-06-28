@@ -1,0 +1,110 @@
+{{ 'section-three-banner-title.autostyle.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+    assign header_text = section.settings.header_text
+	assign banner_image_one = section.settings.banner_image_one
+	assign banner_image_two = section.settings.banner_image_two
+	assign banner_image_three = section.settings.banner_image_three
+    assign image_text_one = section.settings.image_text_one
+    assign image_text_two = section.settings.image_text_two
+    assign image_text_three = section.settings.image_text_three
+
+    assign blocks = section.blocks
+%}
+
+
+
+<section>
+
+<div class="three-banner-title-container">
+    {% if header_text != blank %}
+        <div class="three-banner-title-header-text">
+            {{ header_text }}
+        </div>
+    {% endif %}
+    {% comment %} container多余的父级框架取消 {% endcomment %}
+    {% comment %} <div class="three-banner-title-image-container"> {% endcomment %}
+        <div class="three-banner-title-image-items">
+            {% for block in blocks %}
+                <div class="three-banner-title-image-item">
+                    <div class="three-banner-title-image-pikcer">
+                        {% render 'image', image: block.settings.image %}
+
+                    </div>
+                    {% comment %} title，decription，text可以整合一个package里，利于mobile设置 {% endcomment %}
+                    <div class="three-banner-title-image-item-infomation">
+                        <div class="three-banner-title-image-item-title">
+                            {{ block.settings.title }}
+                        </div>
+                        <div class="three-banner-title-image-item-description">
+                            {{ block.settings.description }}
+                        </div>
+                        <div class="three-banner-title-image-item-url-text">
+                            <a href="{{ block.settings.url |  default: '#' }}">
+                              {{ block.settings.url_text }}
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+</section>
+
+{% schema %}
+	{
+		"name": "Three Banner Title",
+        "class": "shopify-seciton-three-banner-title",
+		"settings": [
+            {
+                "type": "text",
+                "id": "header_text",
+                "label": "Header Text"
+            }
+		],
+        "max_blocks": 3,
+        "blocks": [
+			{
+                "type": "card",
+                "name": "Card",
+                "settings": [
+                    {
+                        "type": "image_picker",
+                        "id": "image",
+                        "label": "Card Image"
+                    },
+                    {
+                        "type": "text",
+                        "id": "title",
+                        "label": "Title"
+                    },
+                    {
+                        "type": "text",
+                        "id": "description",
+                        "label": "description"
+                    },
+                    {
+                        "type": "text",
+                        "id": "url_text",
+                        "label": "Url Text"
+                    },
+                    {
+                        "type": "url",
+                        "id": "url",
+                        "label": "Url"
+                    }
+                ]
+            }
+		],
+		"presets": [
+			{
+				"name": "Three Banner Title"
+			}
+		]
+	}
+{% endschema %}

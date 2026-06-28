@@ -1,0 +1,138 @@
+{
+  "sections": {
+    "unime_sre": {
+      "type": "unime-sre-page",
+      "blocks": {
+        "shipping_nz": {
+          "type": "shipping_region",
+          "settings": {
+            "title": "New Zealand",
+            "short_label": "NZ",
+            "eyebrow": "Destination",
+            "standard_label": "Standard",
+            "standard_text": "Standard shipping rate and timing can be edited once confirmed.",
+            "express_label": "Express",
+            "express_text": "Express options can be added here when available.",
+            "processing_text": "Orders are usually prepared within 1-2 business days after payment confirmation.",
+            "duties_text": "Duties, taxes, and import fees may vary by destination.",
+            "disclaimer_text": "Delivery estimates may change after the parcel enters the carrier network.",
+            "open_by_default": true
+          }
+        },
+        "shipping_au": {
+          "type": "shipping_region",
+          "settings": {
+            "title": "Australia",
+            "short_label": "AU",
+            "eyebrow": "Destination",
+            "standard_label": "Standard",
+            "standard_text": "Add your confirmed Australia shipping rate and delivery estimate.",
+            "express_label": "Express",
+            "express_text": "Add express timing and threshold if offered.",
+            "processing_text": "Orders are usually prepared within 1-2 business days.",
+            "duties_text": "Add local tax or duties guidance if needed.",
+            "disclaimer_text": "Carrier delays may occur during peak periods."
+          }
+        },
+        "shipping_us_ca": {
+          "type": "shipping_region",
+          "settings": {
+            "title": "United States & Canada",
+            "short_label": "US / CA",
+            "eyebrow": "Destination",
+            "standard_label": "Standard",
+            "standard_text": "Add your confirmed standard international option.",
+            "express_label": "Express",
+            "express_text": "Add your confirmed express international option.",
+            "processing_text": "Orders are prepared before they enter the international carrier network.",
+            "duties_text": "Add duties, taxes, and tariff details once confirmed.",
+            "disclaimer_text": "Local customs and carrier processing may affect delivery timing."
+          }
+        },
+        "shipping_uk_eu": {
+          "type": "shipping_region",
+          "settings": {
+            "title": "United Kingdom & Europe",
+            "short_label": "UK / EU",
+            "eyebrow": "Destination",
+            "standard_label": "Standard",
+            "standard_text": "Add standard delivery rates and any order limits.",
+            "express_label": "Express",
+            "express_text": "Add express delivery rates and thresholds.",
+            "processing_text": "Orders are usually prepared within 1-2 business days.",
+            "duties_text": "Add VAT, duties, or checkout fee notes once finalized.",
+            "disclaimer_text": "Free shipping thresholds can exclude duties or taxes if needed."
+          }
+        },
+        "shipping_world": {
+          "type": "shipping_region",
+          "settings": {
+            "title": "Asia Pacific & Rest of World",
+            "short_label": "World",
+            "eyebrow": "Destination",
+            "standard_label": "Standard",
+            "standard_text": "Add rest-of-world shipping estimates and rates.",
+            "express_label": "Express",
+            "express_text": "Add express availability by destination.",
+            "processing_text": "Orders are prepared before international dispatch.",
+            "duties_text": "Customers may be responsible for local duties and taxes unless stated otherwise.",
+            "disclaimer_text": "Some destinations may require extra carrier or customs processing time."
+          }
+        },
+        "returns_policy": {
+          "type": "return_policy",
+          "settings": {
+            "title": "Returns policy",
+            "short_label": "Returns",
+            "eyebrow": "Support",
+            "text": "<p>Due to hygiene considerations, returns and exchanges should be reviewed carefully. Add your final policy wording here before publishing.</p>",
+            "open_by_default": true
+          }
+        },
+        "damaged_items": {
+          "type": "return_policy",
+          "settings": {
+            "title": "Damaged or incorrect items",
+            "short_label": "Damaged",
+            "eyebrow": "Support",
+            "text": "<p>If an item arrives damaged or incorrect, customers should contact support with their order number and clear photos so the issue can be reviewed.</p>"
+          }
+        },
+        "return_steps": {
+          "type": "return_policy",
+          "settings": {
+            "title": "Return steps",
+            "short_label": "Steps",
+            "eyebrow": "Process",
+            "text": "<p>Approved returns should be sent only after support confirms the return. Add the final return address, shipping responsibility, and refund timing here.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "shipping_nz",
+        "shipping_au",
+        "shipping_us_ca",
+        "shipping_uk_eu",
+        "shipping_world",
+        "returns_policy",
+        "damaged_items",
+        "return_steps"
+      ],
+      "settings": {
+        "kicker": "Customer Care",
+        "heading": "Shipping & Returns",
+        "intro_text": "Everything you need to know about delivery, processing, duties and returns. Details are editable here as your policies become final.",
+        "highlight_1": "Tracked delivery",
+        "highlight_2": "Processing updates",
+        "highlight_3": "Returns reviewed by support",
+        "shipping_heading": "Shipping by destination",
+        "returns_heading": "Returns & exchange support",
+        "support_heading": "Need help with an order?",
+        "support_text": "If your parcel is delayed, damaged, or unclear, send us the details and we will help you find the next step."
+      }
+    }
+  },
+  "order": [
+    "unime_sre"
+  ]
+}

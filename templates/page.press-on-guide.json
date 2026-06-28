@@ -1,0 +1,252 @@
+{
+  "sections": {
+    "press_on_guide": {
+      "type": "press-on-guide",
+      "blocks": {
+        "measure_flexible_tape": {
+          "type": "measure_method",
+          "settings": {
+            "icon": "tape",
+            "title": "Method 1: Flexible Tape",
+            "step_1": "Measure on bare nails. Remove gel polish first.",
+            "step_2": "Start at one sidewall using a full millimeter mark on the tape.",
+            "step_3": "Wrap along the curve and read the width at the opposite sidewall."
+          }
+        },
+        "measure_paper_ruler": {
+          "type": "measure_method",
+          "settings": {
+            "icon": "ruler",
+            "title": "Method 2: Paper + Ruler",
+            "step_1": "Place a strip of paper across the widest part of the nail and mark both sidewalls.",
+            "step_2": "Flatten the paper and measure the marked width with a ruler.",
+            "step_3": "If your measurement falls between two sizes, choose the next size up."
+          }
+        },
+        "size_xs": {
+          "type": "size_row",
+          "settings": {
+            "size_label": "XS",
+            "thumb": "14",
+            "index": "10",
+            "middle": "11",
+            "ring": "10",
+            "pinky": "7"
+          }
+        },
+        "size_s": {
+          "type": "size_row",
+          "settings": {
+            "size_label": "S",
+            "thumb": "15",
+            "index": "11",
+            "middle": "12",
+            "ring": "11",
+            "pinky": "8"
+          }
+        },
+        "size_m": {
+          "type": "size_row",
+          "settings": {
+            "size_label": "M",
+            "thumb": "16",
+            "index": "12",
+            "middle": "13",
+            "ring": "12",
+            "pinky": "9"
+          }
+        },
+        "size_l": {
+          "type": "size_row",
+          "settings": {
+            "size_label": "L",
+            "thumb": "17",
+            "index": "13",
+            "middle": "14",
+            "ring": "13",
+            "pinky": "10"
+          }
+        },
+        "fit_xs": {
+          "type": "fit_item",
+          "settings": {
+            "size_label": "XS",
+            "text": "Very petite fingers and small nail beds"
+          }
+        },
+        "fit_s": {
+          "type": "fit_item",
+          "settings": {
+            "size_label": "S",
+            "text": "Best fit for most customers"
+          }
+        },
+        "fit_m": {
+          "type": "fit_item",
+          "settings": {
+            "size_label": "M",
+            "text": "Wider nail beds or flatter nails"
+          }
+        },
+        "fit_l": {
+          "type": "fit_item",
+          "settings": {
+            "size_label": "L",
+            "text": "Larger hands and larger nail beds"
+          }
+        },
+        "apply_1": {
+          "type": "application_step",
+          "settings": {
+            "icon": "hand",
+            "title": "Prep cuticles",
+            "text": "Push back cuticles and trim natural nails if needed."
+          }
+        },
+        "apply_2": {
+          "type": "application_step",
+          "settings": {
+            "icon": "file",
+            "title": "Shape and buff",
+            "text": "Shape the nail edge and lightly buff the nail surface."
+          }
+        },
+        "apply_3": {
+          "type": "application_step",
+          "settings": {
+            "icon": "wipe",
+            "title": "Clean nails",
+            "text": "Clean each nail with an alcohol wipe before application."
+          }
+        },
+        "apply_4": {
+          "type": "application_step",
+          "settings": {
+            "icon": "tab",
+            "title": "Place adhesive",
+            "text": "Apply the jelly tab about 1 mm away from the cuticle."
+          }
+        },
+        "apply_5": {
+          "type": "application_step",
+          "settings": {
+            "icon": "press",
+            "title": "Warm and press",
+            "text": "Press the tab firmly from the center outward. Warm air can help improve adhesion."
+          }
+        },
+        "apply_6": {
+          "type": "application_step",
+          "settings": {
+            "icon": "angle",
+            "title": "Apply at 45 degrees",
+            "text": "Apply the press-on nail at a 45 degree angle, then press evenly to remove air bubbles."
+          }
+        },
+        "remove_1": {
+          "type": "removal_step",
+          "settings": {
+            "icon": "soak",
+            "title": "Soak",
+            "text": "Soak fingertips in warm water for 10-20 minutes to soften the jelly tabs."
+          }
+        },
+        "remove_2": {
+          "type": "removal_step",
+          "settings": {
+            "icon": "lift",
+            "title": "Lift edges",
+            "text": "Gently lift around the edges with a wooden stick. If needed, soak again and retry."
+          }
+        },
+        "remove_3": {
+          "type": "removal_step",
+          "settings": {
+            "icon": "twist",
+            "title": "Twist away",
+            "text": "Twist the wooden stick gently to remove any remaining adhesive from both the natural nail and the press-on nail."
+          }
+        },
+        "care_avoid_water": {
+          "type": "care_tip",
+          "settings": {
+            "icon": "water",
+            "title": "Avoid water",
+            "text": "Avoid water for the first 2-3 hours."
+          }
+        },
+        "care_press_longer": {
+          "type": "care_tip",
+          "settings": {
+            "icon": "hand",
+            "title": "Press a little longer",
+            "text": "Hold each nail longer for a better bond."
+          }
+        },
+        "care_both_hands": {
+          "type": "care_tip",
+          "settings": {
+            "icon": "heart",
+            "title": "Measure both hands",
+            "text": "Measure both hands separately."
+          }
+        },
+        "care_size_up": {
+          "type": "care_tip",
+          "settings": {
+            "icon": "arrow-up",
+            "title": "Size up",
+            "text": "If between sizes, choose the next size up."
+          }
+        }
+      },
+      "block_order": [
+        "measure_flexible_tape",
+        "measure_paper_ruler",
+        "size_xs",
+        "size_s",
+        "size_m",
+        "size_l",
+        "fit_xs",
+        "fit_s",
+        "fit_m",
+        "fit_l",
+        "apply_1",
+        "apply_2",
+        "apply_3",
+        "apply_4",
+        "apply_5",
+        "apply_6",
+        "remove_1",
+        "remove_2",
+        "remove_3",
+        "care_avoid_water",
+        "care_press_longer",
+        "care_both_hands",
+        "care_size_up"
+      ],
+      "settings": {
+        "kicker": "How to Use",
+        "heading": "Press-On Nail Guide",
+        "subheading": "Everything you need for a precise fit, smooth application, and long-lasting wear.",
+        "signature": "Handmade with love",
+        "nav_measuring_label": "How to Measure",
+        "nav_size_label": "Size Guide",
+        "nav_application_label": "How to Apply",
+        "nav_removal_label": "How to Remove",
+        "background_color": "#fff9f1",
+        "surface_color": "#fffdf9",
+        "soft_surface_color": "#f7eee8",
+        "heading_color": "#82203e",
+        "text_color": "#3d302d",
+        "muted_text_color": "#7e6862",
+        "accent_color": "#9d3f58",
+        "soft_accent_color": "#d8a0aa",
+        "border_color": "#e6d5ca"
+      }
+    }
+  },
+  "order": [
+    "press_on_guide"
+  ]
+}

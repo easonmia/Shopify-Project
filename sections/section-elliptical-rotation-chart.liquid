@@ -1,0 +1,652 @@
+{{ 'section-elliptical-rotation-chart.autostyle.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign heading_tag = section.settings.heading_tag | default: 'h2'
+  assign heading_id = 'EllipticalRotationHeading-' | append: section.id
+  assign block_count = section.blocks.size
+  assign last_index = block_count | minus: 1
+  assign second_last_index = block_count | minus: 2
+  assign carousel_label = section.settings.carousel_label | default: section.settings.heading | default: 'Media carousel'
+  assign autoplay_interval = section.settings.rotation_speed | times: 1000
+%}
+
+<section
+  class="shopify-section-elliptical-rotation-chart"
+  style="
+    --erc-background: {{ section.settings.background_color }};
+    --erc-heading: {{ section.settings.heading_color }};
+    --erc-text: {{ section.settings.text_color }};
+    --erc-accent: {{ section.settings.accent_color }};
+    --erc-border: {{ section.settings.border_color }};
+    --erc-card: {{ section.settings.card_color }};
+    --erc-padding-top: {{ section.settings.padding_top }}px;
+    --erc-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div
+    class="erc"
+    data-erc-section
+    data-section-id="{{ section.id }}"
+    data-autoplay="{{ section.settings.autoplay }}"
+    data-autoplay-interval="{{ autoplay_interval }}"
+  >
+    <div class="erc__inner">
+      {% if section.settings.heading != blank or section.settings.subheading != blank %}
+        <header class="erc__header">
+          {% if section.settings.heading != blank %}
+            <{{ heading_tag }} id="{{ heading_id }}" class="erc__heading">
+              {{ section.settings.heading | escape }}
+            </{{ heading_tag }}>
+          {% endif %}
+
+          {% if section.settings.subheading != blank %}
+            <div class="erc__subheading">
+              {{ section.settings.subheading }}
+            </div>
+          {% endif %}
+        </header>
+      {% endif %}
+
+      <div
+        class="erc__stage"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="{{ carousel_label | escape }}"
+        {% if section.settings.heading != blank %}
+          aria-labelledby="{{ heading_id }}"
+        {% endif %}
+      >
+        <div class="erc__orbit" aria-hidden="true"></div>
+
+        {% if block_count > 0 %}
+          <div class="erc__track" data-erc-track>
+            {% for block in section.blocks %}
+              {% liquid
+                assign item_position_class = 'is-hidden'
+                if forloop.index0 == 0
+                  assign item_position_class = 'is-active'
+                elsif forloop.index0 == 1
+                  assign item_position_class = 'is-next'
+                elsif forloop.index0 == 2
+                  assign item_position_class = 'is-far-next'
+                elsif forloop.index0 == last_index
+                  assign item_position_class = 'is-prev'
+                elsif forloop.index0 == second_last_index
+                  assign item_position_class = 'is-far-prev'
+                endif
+
+                assign caption = block.settings.caption | strip
+                assign description = block.settings.description | strip
+                assign image_alt = block.settings.alt_text | default: caption | default: section.settings.heading | strip_html | escape
+                assign media_link_label = block.settings.media_link_label | default: caption | default: 'View media'
+                assign image_loading = 'lazy'
+                if section.index == 1 and forloop.first
+                  assign image_loading = 'eager'
+                endif
+              %}
+
+              <article
+                class="erc__item {{ item_position_class }}"
+                data-erc-item
+                data-erc-index="{{ forloop.index0 }}"
+                aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
+                {{ block.shopify_attributes }}
+              >
+                {% if block.settings.media_link != blank %}
+                  <a
+                    class="erc__media-link"
+                    href="{{ block.settings.media_link }}"
+                    aria-label="{{ media_link_label | escape }}"
+                    {% if block.settings.open_link_new_tab %}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    {% endif %}
+                  >
+                {% endif %}
+
+                <div class="erc__media-card">
+                  <div class="erc__media">
+                    {% case block.settings.media_type %}
+                      {% when 'video' %}
+                        {% if block.settings.video != blank %}
+                          {{
+                            block.settings.video
+                            | video_tag:
+                              class: 'erc__video',
+                              controls: false,
+                              loop: true,
+                              muted: true,
+                              playsinline: true,
+                              preload: 'metadata'
+                          }}
+                        {% elsif block.settings.image != blank %}
+                          {{
+                            block.settings.image
+                            | image_url: width: 1100
+                            | image_tag:
+                              loading: image_loading,
+                              widths: '320, 480, 640, 800, 960, 1100',
+                              sizes: '(min-width: 990px) 27vw, 78vw',
+                              class: 'erc__image',
+                              alt: image_alt
+                          }}
+                        {% else %}
+                          <div class="erc__placeholder" aria-hidden="true">
+                            {{ 'image' | placeholder_svg_tag }}
+                          </div>
+                        {% endif %}
+
+                      {% when 'external_video' %}
+                        {% if block.settings.external_video_url != blank %}
+                          {{
+                            block.settings.external_video_url
+                            | external_video_tag: class: 'erc__video erc__video--external', loading: 'lazy'
+                          }}
+                        {% elsif block.settings.image != blank %}
+                          {{
+                            block.settings.image
+                            | image_url: width: 1100
+                            | image_tag:
+                              loading: image_loading,
+                              widths: '320, 480, 640, 800, 960, 1100',
+                              sizes: '(min-width: 990px) 27vw, 78vw',
+                              class: 'erc__image',
+                              alt: image_alt
+                          }}
+                        {% else %}
+                          <div class="erc__placeholder" aria-hidden="true">
+                            {{ 'image' | placeholder_svg_tag }}
+                          </div>
+                        {% endif %}
+
+                      {% else %}
+                        {% if block.settings.image != blank %}
+                          {{
+                            block.settings.image
+                            | image_url: width: 1100
+                            | image_tag:
+                              loading: image_loading,
+                              widths: '320, 480, 640, 800, 960, 1100',
+                              sizes: '(min-width: 990px) 27vw, 78vw',
+                              class: 'erc__image',
+                              alt: image_alt
+                          }}
+                        {% else %}
+                          <div class="erc__placeholder" aria-hidden="true">
+                            {{ 'image' | placeholder_svg_tag }}
+                          </div>
+                        {% endif %}
+                    {% endcase %}
+
+                    {% if caption != blank or description != blank %}
+                      <div class="erc__caption">
+                        {% if caption != blank %}
+                          <p class="erc__caption-title">{{ caption | escape }}</p>
+                        {% endif %}
+
+                        {% if description != blank %}
+                          <div class="erc__caption-description">{{ description }}</div>
+                        {% endif %}
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+
+                {% if block.settings.media_link != blank %}
+                  </a>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+
+          {% if section.settings.show_arrows %}
+            <div class="erc__arrows" aria-label="Carousel controls">
+              <button class="erc__arrow" type="button" data-erc-prev aria-label="Previous media">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M14.75 5.5 8.25 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button class="erc__arrow" type="button" data-erc-next aria-label="Next media">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="m9.25 5.5 6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="erc__track">
+            <article class="erc__item is-active">
+              <div class="erc__media-card">
+                <div class="erc__media">
+                  <div class="erc__placeholder" aria-hidden="true">
+                    {{ 'image' | placeholder_svg_tag }}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if section.settings.show_button %}
+        <div class="erc__cta-wrap">
+          {% if section.settings.button_link != blank %}
+            <a
+              class="erc__cta"
+              href="{{ section.settings.button_link }}"
+              {% if section.settings.button_new_tab %}
+                target="_blank"
+                rel="noopener noreferrer"
+              {% endif %}
+            >
+              {{ section.settings.button_text | default: 'Follow us on Instagram' | escape }}
+            </a>
+          {% else %}
+            <span class="erc__cta erc__cta--disabled" aria-disabled="true">
+              {{ section.settings.button_text | default: 'Follow us on Instagram' | escape }}
+            </span>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const initializeEllipticalRotation = (section) => {
+      if (!section || section.dataset.ercInitialized === 'true') return;
+
+      const items = Array.from(section.querySelectorAll('[data-erc-item]'));
+      if (items.length < 1) return;
+
+      const previousButton = section.querySelector('[data-erc-prev]');
+      const nextButton = section.querySelector('[data-erc-next]');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const autoplayEnabled = section.dataset.autoplay === 'true' && !prefersReducedMotion && items.length > 1;
+      const autoplayInterval = Math.max(Number(section.dataset.autoplayInterval) || 5000, 2000);
+      let activeIndex = 0;
+      let autoplayTimer = null;
+
+      const getDelta = (index) => {
+        let delta = index - activeIndex;
+        const midpoint = items.length / 2;
+
+        if (delta > midpoint) delta -= items.length;
+        if (delta < -midpoint) delta += items.length;
+
+        return delta;
+      };
+
+      const updateVideos = () => {
+        items.forEach((item, index) => {
+          item.querySelectorAll('video').forEach((video) => {
+            if (index === activeIndex) {
+              video.muted = true;
+              video.loop = true;
+              video.playsInline = true;
+              video.play().catch(() => {});
+            } else {
+              video.pause();
+            }
+          });
+        });
+      };
+
+      const render = () => {
+        items.forEach((item, index) => {
+          const delta = getDelta(index);
+          const focusable = item.querySelector('a, button, iframe, video');
+          item.classList.remove('is-active', 'is-prev', 'is-next', 'is-far-prev', 'is-far-next', 'is-hidden');
+
+          if (delta === 0) {
+            item.classList.add('is-active');
+            item.setAttribute('aria-hidden', 'false');
+            if (focusable) focusable.tabIndex = 0;
+          } else {
+            item.setAttribute('aria-hidden', 'true');
+            if (focusable) focusable.tabIndex = -1;
+
+            if (delta === -1) {
+              item.classList.add('is-prev');
+            } else if (delta === 1) {
+              item.classList.add('is-next');
+            } else if (delta === -2) {
+              item.classList.add('is-far-prev');
+            } else if (delta === 2) {
+              item.classList.add('is-far-next');
+            } else {
+              item.classList.add('is-hidden');
+            }
+          }
+        });
+
+        updateVideos();
+      };
+
+      const goTo = (nextIndex) => {
+        activeIndex = (nextIndex + items.length) % items.length;
+        render();
+      };
+
+      const stopAutoplay = () => {
+        if (autoplayTimer) window.clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      };
+
+      const startAutoplay = () => {
+        if (!autoplayEnabled || autoplayTimer) return;
+        autoplayTimer = window.setInterval(() => goTo(activeIndex + 1), autoplayInterval);
+      };
+
+      previousButton?.addEventListener('click', () => {
+        stopAutoplay();
+        goTo(activeIndex - 1);
+        startAutoplay();
+      });
+
+      nextButton?.addEventListener('click', () => {
+        stopAutoplay();
+        goTo(activeIndex + 1);
+        startAutoplay();
+      });
+
+      section.addEventListener('mouseenter', stopAutoplay);
+      section.addEventListener('mouseleave', startAutoplay);
+      section.addEventListener('focusin', stopAutoplay);
+      section.addEventListener('focusout', startAutoplay);
+
+      section.dataset.ercInitialized = 'true';
+      render();
+      startAutoplay();
+    };
+
+    const initializeAll = (container = document) => {
+      container.querySelectorAll('[data-erc-section]').forEach(initializeEllipticalRotation);
+    };
+
+    initializeAll();
+
+    document.addEventListener('shopify:section:load', (event) => {
+      initializeAll(event.target);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Elliptical media carousel",
+  "tag": "section",
+  "class": "section-elliptical-rotation-chart",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "As seen on Unime Nails"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "default": "h2",
+      "options": [
+        {
+          "value": "h2",
+          "label": "H2"
+        },
+        {
+          "value": "h3",
+          "label": "H3"
+        }
+      ]
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p>Soft editorial moments, handmade details, and nail looks made to be worn beautifully.</p>"
+    },
+    {
+      "type": "text",
+      "id": "carousel_label",
+      "label": "Accessible carousel label",
+      "default": "Unime Nails media carousel"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#fffaf3"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#8b2f4b"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Body text",
+      "default": "#302624"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#8b2f4b"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "default": "#ead8ce"
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "Card background",
+      "default": "#fff5ec"
+    },
+    {
+      "type": "header",
+      "content": "Controls"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay carousel",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "rotation_speed",
+      "label": "Autoplay speed",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "Show button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Follow us on Instagram"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_new_tab",
+      "label": "Open button link in a new tab",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 24,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 24,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "media",
+      "name": "Media item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "media_type",
+          "label": "Media type",
+          "default": "image",
+          "options": [
+            {
+              "value": "image",
+              "label": "Image"
+            },
+            {
+              "value": "video",
+              "label": "Shopify-hosted video"
+            },
+            {
+              "value": "external_video",
+              "label": "External video"
+            }
+          ]
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image or video fallback image"
+        },
+        {
+          "type": "text",
+          "id": "alt_text",
+          "label": "Image alt text"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Shopify-hosted video"
+        },
+        {
+          "type": "video_url",
+          "id": "external_video_url",
+          "label": "External video URL",
+          "accept": [
+            "youtube",
+            "vimeo"
+          ]
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption",
+          "default": "Unime Nails moment"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Caption description"
+        },
+        {
+          "type": "url",
+          "id": "media_link",
+          "label": "Optional media link"
+        },
+        {
+          "type": "text",
+          "id": "media_link_label",
+          "label": "Media link accessibility label",
+          "default": "View this Unime Nails media item"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_link_new_tab",
+          "label": "Open media link in a new tab",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Elliptical media carousel",
+      "blocks": [
+        {
+          "type": "media",
+          "settings": {
+            "caption": "Handmade press-on details"
+          }
+        },
+        {
+          "type": "media",
+          "settings": {
+            "caption": "Soft editorial nail looks"
+          }
+        },
+        {
+          "type": "media",
+          "settings": {
+            "caption": "Warm ivory beauty moments"
+          }
+        },
+        {
+          "type": "media",
+          "settings": {
+            "caption": "Dusty rose finishes"
+          }
+        },
+        {
+          "type": "media",
+          "settings": {
+            "caption": "Muted burgundy accents"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
