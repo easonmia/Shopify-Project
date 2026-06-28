@@ -9,7 +9,7 @@
 | Eight Asymmetric Card | `sections/section-eight-asymmetric-card.liquid` | Layout / Editorial | Documentation placeholder | Theme Editor list only | No | Medium/high |
 | Eight Card Slide | `sections/section-eight-card-slide.liquid` | Product / Collection | Documentation placeholder | Theme Editor list only | No | High |
 | Elliptical media carousel | `sections/section-elliptical-rotation-chart.liquid` | Carousel / Media | Documentation placeholder | Theme Editor list only | No | Very high |
-| Marquee Announcement Bar | `sections/announcement-marquee.liquid` | Announcement / Info Bar | Source added to library | Theme Editor list only | Yes | Medium |
+| Marquee Announcement Bar | `sections/announcement-marquee.liquid` | Announcement / Info Bar | Documentation placeholder | Theme Editor list only | No | Medium |
 | One Two Title | `sections/section-one-two-tiles.liquid` | Layout / Editorial | Documentation placeholder | Theme Editor list only | No | Medium |
 | Press-On Nail Guide | `sections/press-on-guide.liquid` | Tutorial / Guide | Documentation placeholder | Theme Editor list only | No | Very high |
 | Seven Banner Title | `sections/section-seven-banner-title.liquid` | Hero / Banner | Documentation placeholder | Theme Editor list only | No | Medium |
