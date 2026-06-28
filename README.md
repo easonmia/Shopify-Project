@@ -30,6 +30,7 @@ AI 用于辅助规划、文档、代码 review、debug 和学习笔记。任何�
 .
 ├── .ai/                         # AI agent rules and task templates / AI 工作规则和任务模板
 ├── .github/                     # GitHub issue and PR templates / GitHub 模板
+├── ai-governance/               # AI safety rules and incident reviews / AI 安全准则和操作复盘
 ├── docs/                        # Repo and Shopify workflow docs / 仓库和 Shopify 工作流文档
 ├── projects/                    # Real Shopify project notes / 真实 Shopify 项目笔记
 ├── shopify-section-library/     # Reusable section documentation / 可复用 section 文档
@@ -58,6 +59,9 @@ AI 用于辅助规划、文档、代码 review、debug 和学习笔记。任何�
    在让 AI 做较大改动前，先参考 `.ai/` 和 `docs/`。
 
 ## Responsible AI Workflow / 负责任的 AI 使用方式
+
+- Read `ai-governance/` before any risky Shopify theme work.
+  在进行高风险 Shopify theme 工作前，先阅读 `ai-governance/`。
 
 - AI may help with planning, documentation, debugging, and code review.  
   AI 可以帮助规划、文档、debug 和代码 review。
