@@ -19,6 +19,7 @@
   elsif product.metafields.custom.short_description != blank
     assign card_subtitle = product.metafields.custom.short_description.value | default: product.metafields.custom.short_description
   endif
+
 -%}
 
 <div class="unime-product-card new-product-card{% if secondary_image != blank %} new-product-card--has-secondary{% endif %}">
@@ -50,22 +51,22 @@
         }}
       {%- endif -%}
     </a>
+  </div>
 
-    <div class="unime-product-card__details new-product-card-ifo">
-      <a class="new-product-card__title-link" href="{{ product.url }}">{{ product.title }}</a>
-      {%- if card_subtitle != blank -%}
-        <p class="unime-product-card__subtitle">{{ card_subtitle | strip_html | truncate: 78 }}</p>
-      {%- endif -%}
+  <div class="unime-product-card__details new-product-card-ifo">
+    <a class="new-product-card__title-link" href="{{ product.url }}">{{ product.title }}</a>
+    {%- if card_subtitle != blank -%}
+      <p class="unime-product-card__subtitle">{{ card_subtitle | strip_html | truncate: 78 }}</p>
+    {%- endif -%}
 
-      <div class="unime-product-card__bottom">
-        <div class="product-price">
-          {% if product.compare_at_price > product.price %}
-            <span class="compare-price">{{ product.compare_at_price | money }}</span>
-            <span class="sale-price">{{ product.price | money }}</span>
-          {% else %}
-            <span class="regular-price">{{ product.price | money }}</span>
-          {% endif %}
-        </div>
+    <div class="unime-product-card__bottom">
+      <div class="product-price">
+        {% if product.compare_at_price > product.price %}
+          <span class="compare-price">{{ product.compare_at_price | money }}</span>
+          <span class="sale-price">{{ product.price | money }}</span>
+        {% else %}
+          <span class="regular-price">{{ product.price | money }}</span>
+        {% endif %}
       </div>
     </div>
   </div>

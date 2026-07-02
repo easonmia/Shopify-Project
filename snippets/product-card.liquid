@@ -129,9 +129,49 @@
     height: 100%;
   }
 
+  product-card.unime-product-card .product-grid__card > product-title,
+  product-card.unime-product-card .product-grid__card > product-price {
+    box-sizing: border-box;
+    width: 100%;
+    padding-inline: 24px !important;
+    text-align: left;
+  }
+
+  product-card.unime-product-card .product-grid__card [ref='productTitleLink'] .text-block {
+    box-sizing: border-box;
+    width: 100%;
+    padding-inline: 24px !important;
+    text-align: left;
+  }
+
+  product-card.unime-product-card .product-grid__card > product-price [ref='priceContainer'] {
+    box-sizing: border-box;
+    width: 100%;
+    padding-inline: 0 !important;
+    text-align: left;
+    justify-content: flex-start;
+  }
+
+  product-card.unime-product-card .card-gallery slideshow-slides {
+    scroll-behavior: smooth;
+  }
+
   @media screen and (max-width: 749px) {
     .product-card slideshow-arrows .slideshow-control {
       display: none;
+    }
+
+    product-card.unime-product-card .product-grid__card > product-title,
+    product-card.unime-product-card .product-grid__card > product-price {
+      padding-inline: 20px !important;
+    }
+
+    product-card.unime-product-card .product-grid__card [ref='productTitleLink'] .text-block {
+      padding-inline: 20px !important;
+    }
+
+    product-card.unime-product-card .product-grid__card > product-price [ref='priceContainer'] {
+      padding-inline: 0 !important;
     }
   }
 

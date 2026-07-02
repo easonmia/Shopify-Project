@@ -5,11 +5,9 @@
 {% capture children %}
   {% unless product == blank %}
     {% render 'unime-product-badges', product: product, position: 'top-left', max_badges: 2 %}
-    {%  if settings.quick_add or settings.mobile_quick_add %}
-      {% render 'quick-add', product: product, section_id: section.id %}
-    {% endif %}
   {% endunless %}
 {% endcapture %}
+{% assign children = children | strip %}
 
 {% render 'card-gallery', children: children %}
 

@@ -79,6 +79,7 @@ export class ProductCard extends Component {
     mediaQueryLarge.addEventListener('change', this.#handleQuickAdd);
 
     this.addEventListener('click', this.navigateToProduct);
+    this.#bindImagePreviewHover();
 
     // Preload the next image on the slideshow to avoid white flashes on previewImage
     setTimeout(() => {
@@ -91,6 +92,165 @@ export class ProductCard extends Component {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('click', this.navigateToProduct);
+    this.#unbindImagePreviewHover();
+  }
+
+  updatedCallback() {
+    super.updatedCallback();
+    this.#bindImagePreviewHover();
+  }
+
+  /** @type {HTMLElement | null} */
+  #imagePreviewHoverElement = null;
+
+  /** @type {HTMLImageElement | null} */
+  #imagePreviewOverlay = null;
+
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  #imagePreviewOverlayTimer = undefined;
+
+  #previewImageHandler = (event) => this.previewImage(event);
+
+  #resetImageHandler = (event) => this.resetImage(event);
+
+  #bindImagePreviewHover() {
+    const gallery = this.refs.cardGallery;
+
+    if (!(gallery instanceof HTMLElement) || !gallery.hasAttribute('on:pointerenter')) {
+      this.#unbindImagePreviewHover();
+      return;
+    }
+
+    this.#updateImagePreviewMode(gallery);
+
+    if (this.#imagePreviewHoverElement === gallery) return;
+
+    this.#unbindImagePreviewHover();
+    gallery.addEventListener('pointerenter', this.#previewImageHandler);
+    gallery.addEventListener('pointerleave', this.#resetImageHandler);
+    this.#imagePreviewHoverElement = gallery;
+  }
+
+  #unbindImagePreviewHover() {
+    this.#imagePreviewHoverElement?.removeEventListener('pointerenter', this.#previewImageHandler);
+    this.#imagePreviewHoverElement?.removeEventListener('pointerleave', this.#resetImageHandler);
+    this.#imagePreviewHoverElement = null;
+  }
+
+  /**
+   * Marks the gallery so CSS can separate fade previews from single-image hover polish.
+   * @param {HTMLElement} gallery
+   */
+  #updateImagePreviewMode(gallery) {
+    const hasFadePreview = this.#getImagePreviewTarget() !== null;
+
+    gallery.toggleAttribute('data-fade-preview', hasFadePreview);
+    gallery.toggleAttribute('data-single-image-hover', !hasFadePreview);
+  }
+
+  #clearImagePreviewOverlayTimer() {
+    if (this.#imagePreviewOverlayTimer !== undefined) {
+      clearTimeout(this.#imagePreviewOverlayTimer);
+      this.#imagePreviewOverlayTimer = undefined;
+    }
+  }
+
+  /**
+   * Gets the image used for the soft hover preview.
+   * @returns {HTMLImageElement | null}
+   */
+  #getImagePreviewTarget() {
+    const { slideshow } = this.refs;
+    const slides = Array.from(
+      slideshow?.slides || slideshow?.refs?.slides || this.querySelectorAll('slideshow-slide')
+    );
+
+    if (slides.length <= 1) return null;
+
+    const visibleIndex = slides.findIndex((slide) => slide.getAttribute('aria-hidden') === 'false');
+    const currentIndex = typeof slideshow?.current === 'number' ? slideshow.current : Math.max(visibleIndex, 0);
+    const targetSlide = slides.find((slide, index) => {
+      if (index === currentIndex || slide.hidden) return false;
+      return slide.querySelector('img') instanceof HTMLImageElement;
+    });
+    const targetImage = targetSlide?.querySelector('img');
+
+    return targetImage instanceof HTMLImageElement ? targetImage : null;
+  }
+
+  /**
+   * Crossfades the next product image over the current gallery image.
+   * @param {HTMLImageElement} targetImage
+   */
+  #showImagePreviewOverlay(targetImage) {
+    const gallery = this.refs.cardGallery;
+
+    if (!(gallery instanceof HTMLElement)) return;
+
+    this.#clearImagePreviewOverlayTimer();
+
+    let overlay = this.#imagePreviewOverlay;
+    if (!overlay) {
+      overlay = document.createElement('img');
+      overlay.className = 'unime-product-card__fade-preview-image';
+      overlay.alt = '';
+      overlay.decoding = 'async';
+      overlay.loading = 'eager';
+      overlay.setAttribute('aria-hidden', 'true');
+      this.#imagePreviewOverlay = overlay;
+    }
+
+    if (!overlay.isConnected) {
+      gallery.append(overlay);
+    }
+
+    const previewSrc = targetImage.currentSrc || targetImage.src;
+    if (overlay.dataset.previewSrc === previewSrc && overlay.classList.contains('is-visible')) {
+      return;
+    }
+
+    overlay.classList.remove('is-visible');
+    overlay.onload = null;
+    overlay.dataset.previewSrc = previewSrc;
+
+    if (targetImage.srcset) {
+      overlay.srcset = targetImage.srcset;
+    } else {
+      overlay.removeAttribute('srcset');
+    }
+
+    if (targetImage.sizes) {
+      overlay.sizes = targetImage.sizes;
+    } else {
+      overlay.removeAttribute('sizes');
+    }
+
+    overlay.src = previewSrc;
+
+    const revealOverlay = () => requestAnimationFrame(() => overlay?.classList.add('is-visible'));
+
+    if (overlay.complete && overlay.naturalWidth > 0) {
+      revealOverlay();
+    } else {
+      overlay.onload = revealOverlay;
+    }
+  }
+
+  #hideImagePreviewOverlay() {
+    const overlay = this.#imagePreviewOverlay;
+
+    if (!overlay) return;
+
+    overlay.onload = null;
+    overlay.classList.remove('is-visible');
+    this.#clearImagePreviewOverlayTimer();
+    this.#imagePreviewOverlayTimer = setTimeout(() => {
+      overlay.remove();
+      if (this.#imagePreviewOverlay === overlay) {
+        this.#imagePreviewOverlay = null;
+      }
+      this.#imagePreviewOverlayTimer = undefined;
+    }, 950);
   }
 
   #preloadNextPreviewImage() {
@@ -315,18 +475,18 @@ export class ProductCard extends Component {
   previewImage(event) {
     if (event.pointerType !== 'mouse') return;
 
-    const { slideshow } = this.refs;
-
-    if (!slideshow) return;
-
     this.resetVariant.cancel();
 
-    if (this.#previousSlideIndex != null && this.#previousSlideIndex > 0) {
-      slideshow.select(this.#previousSlideIndex, undefined, { animate: false });
-    } else {
-      slideshow.next(undefined, { animate: false });
-      setTimeout(() => this.#preloadNextPreviewImage());
+    const targetImage = this.#getImagePreviewTarget();
+    if (!targetImage) {
+      if (this.refs.cardGallery instanceof HTMLElement) {
+        this.#updateImagePreviewMode(this.refs.cardGallery);
+      }
+      return;
     }
+
+    this.#showImagePreviewOverlay(targetImage);
+    setTimeout(() => this.#preloadNextPreviewImage());
   }
 
   /**
@@ -336,14 +496,7 @@ export class ProductCard extends Component {
   resetImage(event) {
     if (event.pointerType !== 'mouse') return;
 
-    const { slideshow } = this.refs;
-
-    if (!this.variantPicker) {
-      if (!slideshow) return;
-      slideshow.previous(undefined, { animate: false });
-    } else {
-      this.#resetVariant();
-    }
+    this.#hideImagePreviewOverlay();
   }
 
   /**
@@ -358,7 +511,7 @@ export class ProductCard extends Component {
     if (this.variantPicker?.selectedOption) {
       const id = this.variantPicker.selectedOption.dataset.optionMediaId;
       if (id) {
-        slideshow.select({ id }, undefined, { animate: false });
+        slideshow.select({ id }, undefined, { animate: true });
         return;
       }
     }
@@ -367,12 +520,12 @@ export class ProductCard extends Component {
     const initialSlide = slideshow.initialSlide;
     const slideId = initialSlide?.getAttribute('slide-id');
     if (initialSlide && slideshow.slides?.includes(initialSlide) && slideId) {
-      slideshow.select({ id: slideId }, undefined, { animate: false });
+      slideshow.select({ id: slideId }, undefined, { animate: true });
       return;
     }
 
     // No valid initial slide or selected variant - go to previous
-    slideshow.previous(undefined, { animate: false });
+    slideshow.previous(undefined, { animate: true });
   };
 
   /**
