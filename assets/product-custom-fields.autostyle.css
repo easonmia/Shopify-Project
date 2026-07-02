@@ -1,0 +1,27 @@
+@charset "UTF-8";
+.product-custom-field {
+  display: flex;
+  flex-direction: column; /* label 在上，input 在下 */
+  gap: 4px;
+  margin-bottom: 1rem;
+}
+
+.product-custom-field label {
+  font-family: "myriad-pro", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.product-custom-field input[type=text] {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  font-size: 0.9rem;
+}
+
+.product-custom-field input[type=text]::placeholder {
+  color: rgba(0, 0, 0, 0.4); /* 半透明灰色 */
+}
+
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicHJvZHVjdC1jdXN0b20tZmllbGRzLmF1dG9zdHlsZS5jc3MiLCJtYXBwaW5ncyI6IkFBQUEsZ0JBQWdCO0FBR2hCO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7QUFERjs7QUFJQTtFQUNFLHFDQ1hZO0VEWVo7RUFDQTtBQURGOztBQUlBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtBQURGOztBQUlBO0VBQ0U7QUFERixDIiwic291cmNlcyI6WyJ3ZWJwYWNrOi8vdW5pLW5haWxzLy4vc3JjL3Njc3MvZW50cnkvcHJvZHVjdC1jdXN0b20tZmllbGRzLnNjc3MiLCJ3ZWJwYWNrOi8vdW5pLW5haWxzLy4vc3JjL3Njc3MvZm9udC5zY3NzIl0sInNvdXJjZXNDb250ZW50IjpbIkBpbXBvcnQgJy4uL2NvbG91cnMuc2Nzcyc7XG5AaW1wb3J0ICcuLi9mb250LnNjc3MnO1xuXG4ucHJvZHVjdC1jdXN0b20tZmllbGQge1xuICBkaXNwbGF5OiBmbGV4O1xuICBmbGV4LWRpcmVjdGlvbjogY29sdW1uOyAvKiBsYWJlbCDlnKjkuIrvvIxpbnB1dCDlnKjkuIsgKi9cbiAgZ2FwOiA0cHg7XG4gIG1hcmdpbi1ib3R0b206IDFyZW07XG59XG5cbi5wcm9kdWN0LWN1c3RvbS1maWVsZCBsYWJlbCB7XG4gIGZvbnQtZmFtaWx5OiAkZm9udC1teXJpYWQ7XG4gIGZvbnQtc2l6ZTogMC45cmVtO1xuICBmb250LXdlaWdodDogNTAwO1xufVxuXG4ucHJvZHVjdC1jdXN0b20tZmllbGQgaW5wdXRbdHlwZT0ndGV4dCddIHtcbiAgd2lkdGg6IDEwMCU7XG4gIHBhZGRpbmc6IDAuNnJlbSAwLjhyZW07XG4gIGJvcmRlci1yYWRpdXM6IDRweDtcbiAgYm9yZGVyOiAxcHggc29saWQgcmdiYSgwLCAwLCAwLCAwLjIpO1xuICBmb250LXNpemU6IDAuOXJlbTtcbn1cblxuLnByb2R1Y3QtY3VzdG9tLWZpZWxkIGlucHV0W3R5cGU9J3RleHQnXTo6cGxhY2Vob2xkZXIge1xuICBjb2xvcjogcmdiYSgwLCAwLCAwLCAwLjQpOyAvKiDljYrpgI/mmI7ngbDoibIgKi9cbn1cblxuXG4iLCIkZm9udC1teXJpYWQ6IFwibXlyaWFkLXByb1wiLCBzYW5zLXNlcmlmO1xuJGZvbnQtY3Vyc2l2ZTogXCJQaW55b24gU2NyaXB0XCIsIGN1cnNpdmU7XG4kZm9udC1zaWduYXR1cmU6IFwiUGFyaXNpZW5uZVwiLCBjdXJzaXZlO1xuJGZvbnQtYWNjZW50OiBcIlBsYXlmYWlyIERpc3BsYXlcIiwgc2VyaWY7Il0sIm5hbWVzIjpbXSwic291cmNlUm9vdCI6IiJ9*/

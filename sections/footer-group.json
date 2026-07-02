@@ -1,0 +1,119 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "unime_footer": {
+      "type": "section-unime-footer",
+      "blocks": {
+        "shop": {
+          "type": "link_column",
+          "settings": {
+            "heading": "Shop",
+            "show_decorative_divider": true,
+            "menu": "main-menu"
+          }
+        },
+        "about": {
+          "type": "link_column",
+          "settings": {
+            "heading": "About",
+            "show_decorative_divider": true,
+            "menu": "main-menu"
+          }
+        },
+        "customer-care": {
+          "type": "link_column",
+          "settings": {
+            "heading": "Customer Care",
+            "show_decorative_divider": true,
+            "menu": "main-menu"
+          }
+        },
+        "unime-club": {
+          "type": "link_column",
+          "settings": {
+            "heading": "Unime Club",
+            "show_decorative_divider": true,
+            "menu": "main-menu"
+          }
+        }
+      },
+      "block_order": [
+        "shop",
+        "about",
+        "customer-care",
+        "unime-club"
+      ],
+      "settings": {
+        "background_color": "#fbf3ec",
+        "text_color": "#4f3f38",
+        "accent_color": "#8b2d3f",
+        "border_color": "#d4a7a0",
+        "button_background_color": "#8b2d3f",
+        "button_text_color": "#fff8f1",
+        "navigation_label": "Footer navigation",
+        "show_newsletter": true,
+        "newsletter_label": "Newsletter signup",
+        "newsletter_heading": "Keep Up With Unime",
+        "show_newsletter_divider": true,
+        "newsletter_subheading": "<p>Join for new arrivals, exclusive offers, and little rituals of self-love.</p>",
+        "newsletter_placeholder": "Enter your email",
+        "newsletter_button_text": "Sign Up",
+        "newsletter_note": "Be the first to know, always.",
+        "newsletter_success_text": "Thank you for joining Unime.",
+        "logo_alt_text": "Unime Nails logo",
+        "logo_text": "Unime Nails",
+        "logo_max_width": 520,
+        "brand_kicker": "Handmade with love",
+        "tagline": "Every manicure should feel like a small ritual of self-love.",
+        "show_florals": true,
+        "hide_florals_mobile": false,
+        "show_social_links": true,
+        "social_label": "Unime Nails social links",
+        "facebook_aria_label": "Visit Unime Nails on Facebook",
+        "instagram_aria_label": "Visit Unime Nails on Instagram",
+        "tiktok_aria_label": "Visit Unime Nails on TikTok",
+        "pinterest_aria_label": "Visit Unime Nails on Pinterest",
+        "twitter_aria_label": "Visit Unime Nails on Twitter / X",
+        "email_aria_label": "Email Unime Nails",
+        "policy_label": "Footer policy links",
+        "content_max_width": 1580,
+        "desktop_padding_top": 96,
+        "desktop_padding_bottom": 72,
+        "mobile_padding_top": 56,
+        "mobile_padding_bottom": 56
+      }
+    },
+    "footer_utilities": {
+      "type": "footer-utilities",
+      "blocks": {
+        "copyright": {
+          "type": "footer-copyright"
+        },
+        "policy_list": {
+          "type": "footer-policy-list"
+        },
+        "social_icons": {
+          "type": "social-links"
+        }
+      },
+      "block_order": [
+        "copyright",
+        "policy_list",
+        "social_icons"
+      ],
+      "settings": {
+        "section_width": "page-width",
+        "gap": 24,
+        "divider_thickness": 1,
+        "color_scheme": "scheme-1",
+        "padding-block-start": 20,
+        "padding-block-end": 20
+      }
+    }
+  },
+  "order": [
+    "unime_footer",
+    "footer_utilities"
+  ]
+}
