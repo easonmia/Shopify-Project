@@ -1,0 +1,73 @@
+{%- doc -%}
+  Renders a compact Unime product card with shared badges, hover media, title, and price.
+
+  @param {object} product - Product to render.
+{%- enddoc -%}
+
+{%- liquid
+  assign secondary_image = blank
+  assign card_subtitle = ''
+
+  if product.images.size > 1
+    assign secondary_image = product.images[1]
+  endif
+
+  if product.metafields.custom.card_subtitle != blank
+    assign card_subtitle = product.metafields.custom.card_subtitle.value | default: product.metafields.custom.card_subtitle
+  elsif product.metafields.custom.subtitle != blank
+    assign card_subtitle = product.metafields.custom.subtitle.value | default: product.metafields.custom.subtitle
+  elsif product.metafields.custom.short_description != blank
+    assign card_subtitle = product.metafields.custom.short_description.value | default: product.metafields.custom.short_description
+  endif
+
+-%}
+
+<div class="unime-product-card new-product-card{% if secondary_image != blank %} new-product-card--has-secondary{% endif %}">
+  <div class="unime-product-card__media new-product-card-img">
+    {% render 'unime-product-badges', product: product, position: 'top-left', max_badges: 2 %}
+
+    <a class="new-product-card__media-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+      {%- if product.featured_image != blank -%}
+        {{
+          product.featured_image
+          | image_url: width: 720
+          | image_tag:
+            widths: '320, 480, 640, 720, 900',
+            sizes: '(min-width: 750px) 260px, 72vw',
+            loading: 'lazy',
+            class: 'new-product-card__image new-product-card__image--primary'
+        }}
+      {%- endif -%}
+
+      {%- if secondary_image != blank -%}
+        {{
+          secondary_image
+          | image_url: width: 720
+          | image_tag:
+            widths: '320, 480, 640, 720, 900',
+            sizes: '(min-width: 750px) 260px, 72vw',
+            loading: 'lazy',
+            class: 'new-product-card__image new-product-card__image--secondary'
+        }}
+      {%- endif -%}
+    </a>
+  </div>
+
+  <div class="unime-product-card__details new-product-card-ifo">
+    <a class="new-product-card__title-link" href="{{ product.url }}">{{ product.title }}</a>
+    {%- if card_subtitle != blank -%}
+      <p class="unime-product-card__subtitle">{{ card_subtitle | strip_html | truncate: 78 }}</p>
+    {%- endif -%}
+
+    <div class="unime-product-card__bottom">
+      <div class="product-price">
+        {% if product.compare_at_price > product.price %}
+          <span class="compare-price">{{ product.compare_at_price | money }}</span>
+          <span class="sale-price">{{ product.price | money }}</span>
+        {% else %}
+          <span class="regular-price">{{ product.price | money }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
