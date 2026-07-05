@@ -10,6 +10,7 @@
   @param {string} media_gallery - Captured HTML for the product media gallery block
   @param {string} product_details - Captured HTML for the product details block
   @param {string} additional_blocks - Captured HTML for additional section blocks
+  @param {boolean} [unime_product_page] - Applies Unime product page scoped styling
 
   @example
   {% capture media_gallery %}
@@ -78,8 +79,8 @@
 
 <div class="section-background color-{{ settings.color_scheme }}"></div>
 <div
-  class="product-information section section--{{ content_width }} spacing-style color-{{ settings.color_scheme }} relative"
-  style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;"
+  class="{% if unime_product_page %}unime-product-page {% endif %}product-information section section--{{ content_width }} spacing-style color-{{ settings.color_scheme }} relative"
+  style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;{% if unime_product_page %} --unime-header-safe-offset: {{ settings.unime_header_safe_offset | default: 56 }}px; --unime-header-safe-offset-mobile: 24px;{% endif %}"
   data-testid="product-information"
 >
   {% if settings.desktop_media_position == 'left' and product_has_media and request.page_type == 'product' %}

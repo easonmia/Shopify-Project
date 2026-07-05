@@ -1,4 +1,5 @@
 {{ "product-custom-fields.autostyle.css" | asset_url | stylesheet_tag }}
+{{ "unime-product-page.css" | asset_url | stylesheet_tag }}
 
 <script type="application/ld+json">
   {{ closest.product | structured_data }}
@@ -174,7 +175,8 @@
   settings: section.settings,
   media_gallery: media_gallery,
   product_details: product_details,
-  additional_blocks: additional_blocks
+  additional_blocks: additional_blocks,
+  unime_product_page: true
 %}
 
 {% stylesheet %}
@@ -436,6 +438,67 @@
       "id": "enable_sticky_add_to_cart",
       "label": "t:settings.enable_sticky_add_to_cart",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Unime product page"
+    },
+    {
+      "type": "text",
+      "id": "unime_badge_text",
+      "label": "Product badge fallback",
+      "default": "New arrival"
+    },
+    {
+      "type": "page",
+      "id": "unime_size_guide_page",
+      "label": "Size guide page"
+    },
+    {
+      "type": "text",
+      "id": "unime_size_guide_label",
+      "label": "Size guide link label",
+      "default": "Size guide"
+    },
+    {
+      "type": "range",
+      "id": "unime_header_safe_offset",
+      "label": "Header safe spacing",
+      "min": 0,
+      "max": 180,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "checkbox",
+      "id": "unime_show_benefit_row",
+      "label": "Show benefit row below buy buttons",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "unime_benefit_1",
+      "label": "Benefit 1",
+      "default": "Handmade with love"
+    },
+    {
+      "type": "text",
+      "id": "unime_benefit_2",
+      "label": "Benefit 2",
+      "default": "Reusable and durable"
+    },
+    {
+      "type": "text",
+      "id": "unime_benefit_3",
+      "label": "Benefit 3",
+      "default": "Salon quality at home"
+    },
+    {
+      "type": "text",
+      "id": "unime_benefit_4",
+      "label": "Benefit 4",
+      "default": "Secure payment"
     },
     {
       "type": "color_scheme",

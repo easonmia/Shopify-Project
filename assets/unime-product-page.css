@@ -1,0 +1,25 @@
+.unime-product-page {
+  --unime-ivory: #fbf5ed;
+  --unime-cream: #f3e5d6;
+  --unime-beige: #e4cdbc;
+  --unime-rose: #b86f7d;
+  --unime-burgundy: #872548;
+  --unime-burgundy-dark: #4c1728;
+  --unime-text: #2f2523;
+  --unime-muted: #76615d;
+  --unime-line: rgba(135, 37, 72, 0.22);
+  --unime-radius: 8px;
+  background: var(--unime-ivory);
+  color: var(--unime-text);
+  padding-block-start: calc(var(--padding-block-start, 0px) + var(--section-top-offset, 0px) + var(--header-group-height, var(--header-height, 60px)) + var(--unime-header-safe-offset, 56px));
+}
+
+.unime-product-page * {
+  letter-spacing: 0;
+}
+
+@media screen and (max-width: 749px) {
+  .unime-product-page {
+    padding-block-start: calc(var(--padding-block-start, 0px) + var(--section-top-offset, 0px) + var(--header-group-height, var(--header-height, 60px)) + var(--unime-header-safe-offset-mobile, 24px));
+  }
+}
