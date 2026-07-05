@@ -3,6 +3,7 @@
 
   @param {object} product_resource - The product object.
   @param {object} [block] - The block object
+  @param {object} section - The section object.
 {%- enddoc -%}
 
 {% assign block_settings = block.settings %}
@@ -62,7 +63,13 @@
             {{ option_id_attribute }}
           >
             <legend>
-              {{ product_option.name | escape -}}
+              {% assign option_name_handle = product_option.name | handleize %}
+              <span class="variant-option__name">{{ product_option.name | escape }}</span>
+              {% if option_name_handle contains 'size' and section.settings.unime_size_guide_page != blank %}
+                <a class="unime-product-page__size-guide" href="{{ section.settings.unime_size_guide_page.url }}">
+                  {{ section.settings.unime_size_guide_label | default: 'Size guide' | escape }}
+                </a>
+              {% endif %}
               {%- if variant_style == 'swatch' -%}
                 <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
               {%- endif %}
@@ -156,7 +163,17 @@
           %}
 
           <div class="variant-option variant-option--dropdowns">
-            <label for="Option-{{ block.id }}-{{ forloop.index0 }}">{{ product_option.name | escape }}</label>
+            {% assign option_name_handle = product_option.name | handleize %}
+            <div class="variant-option__label-row">
+              <label for="Option-{{ block.id }}-{{ forloop.index0 }}">
+                <span class="variant-option__name">{{ product_option.name | escape }}</span>
+              </label>
+              {% if option_name_handle contains 'size' and section.settings.unime_size_guide_page != blank %}
+                <a class="unime-product-page__size-guide" href="{{ section.settings.unime_size_guide_page.url }}">
+                  {{ section.settings.unime_size_guide_label | default: 'Size guide' | escape }}
+                </a>
+              {% endif %}
+            </div>
             <div
               class="variant-option__select-wrapper"
               style="

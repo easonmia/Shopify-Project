@@ -15,6 +15,22 @@
   {% endif %}
 >
   {% capture children %}
+    {% liquid
+      assign unime_badge = blank
+      if section.settings.unime_badge_text != nil
+        assign unime_badge = section.settings.unime_badge_text
+        if closest.product.metafields.custom.product_badge != blank
+          assign unime_badge = closest.product.metafields.custom.product_badge.value | default: closest.product.metafields.custom.product_badge
+        endif
+      endif
+    %}
+
+    {% if section.settings.unime_badge_text != nil and unime_badge != blank %}
+      <div class="unime-product-page__prelude">
+        <span class="unime-product-page__badge">{{ unime_badge | escape }}</span>
+      </div>
+    {% endif %}
+
     <div class="view-product-title">
       <a
         href="{{ closest.product.selected_or_first_available_variant.url }}"
