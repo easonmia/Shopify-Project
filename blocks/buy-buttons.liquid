@@ -63,19 +63,6 @@
           ref="variantId"
           value="{{ product.selected_or_first_available_variant.id }}"
         >
-        <div class="product-custom-field">
-          <label for="paint-colour">
-            Preferred Paint Colour
-          </label>
-
-          <input
-            type="text"
-            id="paint-colour"
-            name="properties[Preferred Paint Colour]"
-            placeholder="Enter Resene colour name and code"
-            required
-          >
-        </div>
         {%- if block_settings.gift_card_form and product.gift_card? -%}
           {%- render 'gift-card-recipient-form', product: product, form: form, section: section, block: block -%}
         {%- endif -%}
@@ -244,6 +231,37 @@
           %}
         </div>
       {%- endform -%}
+      {% liquid
+        assign has_unime_benefit = false
+        if section.settings.unime_benefit_1 != blank
+          assign has_unime_benefit = true
+        endif
+        if section.settings.unime_benefit_2 != blank
+          assign has_unime_benefit = true
+        endif
+        if section.settings.unime_benefit_3 != blank
+          assign has_unime_benefit = true
+        endif
+        if section.settings.unime_benefit_4 != blank
+          assign has_unime_benefit = true
+        endif
+      %}
+      {% if section.settings.unime_show_benefit_row and has_unime_benefit %}
+        <div class="unime-product-page__benefits" aria-label="Product benefits">
+          {% if section.settings.unime_benefit_1 != blank %}
+            <span>{{ section.settings.unime_benefit_1 | escape }}</span>
+          {% endif %}
+          {% if section.settings.unime_benefit_2 != blank %}
+            <span>{{ section.settings.unime_benefit_2 | escape }}</span>
+          {% endif %}
+          {% if section.settings.unime_benefit_3 != blank %}
+            <span>{{ section.settings.unime_benefit_3 | escape }}</span>
+          {% endif %}
+          {% if section.settings.unime_benefit_4 != blank %}
+            <span>{{ section.settings.unime_benefit_4 | escape }}</span>
+          {% endif %}
+        </div>
+      {% endif %}
     </product-form-component>
   {%- else -%}
     <div class="product-form-buttons">

@@ -82,3 +82,48 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.unime-product-page .buy-buttons-block {
+  display: block;
+  width: 100%;
+  border-top: 1px solid var(--unime-line);
+  padding-top: 14px;
+}
+
+.unime-product-page .product-form-buttons {
+  gap: 10px;
+}
+
+.unime-product-page .add-to-cart-button,
+.unime-product-page .shopify-payment-button__button {
+  border-radius: 6px;
+  min-height: 52px;
+}
+
+.unime-product-page .add-to-cart-button {
+  background: var(--unime-burgundy);
+  border-color: var(--unime-burgundy);
+  color: #fff;
+}
+
+.unime-product-page .unime-product-page__benefits {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--unime-line);
+  border-bottom: 1px solid var(--unime-line);
+  color: var(--unime-muted);
+  font-size: 0.72rem;
+}
+
+.unime-product-page .unime-product-page__benefits span {
+  min-width: 0;
+}
+
+@media screen and (max-width: 749px) {
+  .unime-product-page .unime-product-page__benefits {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
