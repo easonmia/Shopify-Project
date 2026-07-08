@@ -17,17 +17,33 @@
   {% capture children %}
     {% liquid
       assign unime_badge = blank
+      assign unime_badge_style = 'custom'
       if section.settings.unime_badge_text != nil
         assign unime_badge = section.settings.unime_badge_text
         if closest.product.metafields.custom.product_badge != blank
           assign unime_badge = closest.product.metafields.custom.product_badge.value | default: closest.product.metafields.custom.product_badge
         endif
       endif
+
+      assign unime_badge_handle = unime_badge | handleize
+      if unime_badge_handle == 'new' or unime_badge_handle == 'new-arrival' or unime_badge_handle == 'new-arrivel'
+        assign unime_badge_style = 'new-arrival'
+      elsif unime_badge_handle == 'pre-order' or unime_badge_handle == 'preorder'
+        assign unime_badge_style = 'pre-order'
+      elsif unime_badge_handle == 'blind-box'
+        assign unime_badge_style = 'blind-box'
+      elsif unime_badge_handle == 'limited-editon' or unime_badge_handle == 'limited-edition'
+        assign unime_badge_style = 'limited-edition'
+      elsif unime_badge_handle == 'online-only'
+        assign unime_badge_style = 'online-only'
+      endif
     %}
 
     {% if section.settings.unime_badge_text != nil and unime_badge != blank %}
       <div class="unime-product-page__prelude">
-        <span class="unime-product-page__badge">{{ unime_badge | escape }}</span>
+        <span class="unime-product-page__badge unime-product-badge unime-product-badge--{{ unime_badge_style }}">
+          <span class="unime-product-badge__label">{{ unime_badge | escape }}</span>
+        </span>
       </div>
     {% endif %}
 
