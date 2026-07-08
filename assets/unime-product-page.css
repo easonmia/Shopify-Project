@@ -13,9 +13,11 @@
   --unime-card-burgundy: #872548;
   --unime-header-safe-offset: 72px;
   --unime-header-safe-offset-mobile: 32px;
+  --unime-pdp-initial-nudge: 36px;
+  --unime-pdp-initial-nudge-mobile: 18px;
   background: var(--unime-ivory);
   color: var(--unime-text);
-  padding-block-start: calc(var(--padding-block-start, 0px) + var(--section-top-offset, 0px) + var(--header-group-height, var(--header-height, 60px)) + var(--unime-header-safe-offset));
+  padding-block-start: calc(var(--padding-block-start, 0px) + var(--section-top-offset, 0px) + var(--header-group-height, var(--header-height, 60px)) + var(--unime-header-safe-offset) + var(--unime-pdp-initial-nudge));
 }
 
 .unime-product-page * {
@@ -24,7 +26,7 @@
 
 @media screen and (max-width: 749px) {
   .unime-product-page {
-    padding-block-start: calc(var(--padding-block-start, 0px) + var(--section-top-offset, 0px) + var(--header-group-height, var(--header-height, 60px)) + var(--unime-header-safe-offset-mobile));
+    padding-block-start: calc(var(--padding-block-start, 0px) + var(--section-top-offset, 0px) + var(--header-group-height, var(--header-height, 60px)) + var(--unime-header-safe-offset-mobile) + var(--unime-pdp-initial-nudge-mobile));
   }
 }
 
@@ -159,12 +161,36 @@
 }
 
 .unime-product-page .variant-option__button-label__pill {
-  background: var(--unime-burgundy);
+  background: var(--unime-burgundy) !important;
+  background-color: var(--unime-burgundy) !important;
 }
 
 .unime-product-page .variant-option__button-label:has(:checked):not(.variant-option__button-label--has-swatch) {
-  border-color: var(--unime-burgundy);
-  color: #fffaf4;
+  border-color: var(--unime-burgundy) !important;
+  background-color: var(--unime-burgundy) !important;
+  color: #fffaf4 !important;
+}
+
+.unime-product-page
+  .variant-option__button-label:has([data-option-available='false']):not(.variant-option__button-label--has-swatch) {
+  border-color: rgba(135, 37, 72, 0.2) !important;
+  background-color: rgba(255, 250, 244, 0.5) !important;
+  color: rgba(135, 37, 72, 0.58) !important;
+}
+
+.unime-product-page
+  .variant-option__button-label:has([data-option-available='false']):hover:not(.variant-option__button-label--has-swatch),
+.unime-product-page
+  .variant-option__button-label:has([data-option-available='false']):has(:checked):not(.variant-option__button-label--has-swatch) {
+  border-color: rgba(135, 37, 72, 0.35) !important;
+  background-color: rgba(135, 37, 72, 0.08) !important;
+  color: var(--unime-burgundy) !important;
+}
+
+.unime-product-page
+  .variant-option__button-label:has([data-option-available='false'])
+  .variant-option__button-label__text {
+  color: currentColor !important;
 }
 
 .unime-product-page .variant-option__button-label:has(:focus-visible) {
@@ -216,6 +242,11 @@
   text-align: center;
 }
 
+.unime-product-page .quantity-selector button:is(:hover, :focus-visible, :active) {
+  background-color: rgba(135, 37, 72, 0.06) !important;
+  color: var(--unime-burgundy) !important;
+}
+
 .unime-product-page .quantity-selector input {
   width: 100%;
   padding: 0;
@@ -251,15 +282,29 @@
 }
 
 .unime-product-page .add-to-cart-button {
-  background: var(--unime-burgundy);
-  border-color: var(--unime-burgundy);
-  color: #fff;
+  background: var(--unime-burgundy) !important;
+  border-color: var(--unime-burgundy) !important;
+  color: #fff !important;
+}
+
+.unime-product-page .add-to-cart-button:is(:hover, :focus-visible, :active):not(:disabled) {
+  background: var(--unime-burgundy) !important;
+  border-color: var(--unime-burgundy) !important;
+  color: #fff !important;
+  box-shadow: none;
 }
 
 .unime-product-page .shopify-payment-button__button {
-  border: 1px solid var(--unime-burgundy);
-  background: transparent;
-  color: var(--unime-burgundy);
+  border: 1px solid var(--unime-burgundy) !important;
+  background: transparent !important;
+  color: var(--unime-burgundy) !important;
+}
+
+.unime-product-page .shopify-payment-button__button:is(:hover, :focus-visible, :active) {
+  border-color: var(--unime-burgundy) !important;
+  background: rgba(135, 37, 72, 0.06) !important;
+  color: var(--unime-burgundy) !important;
+  box-shadow: none;
 }
 
 .unime-product-page .unime-product-page__benefits {

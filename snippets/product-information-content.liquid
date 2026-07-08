@@ -80,7 +80,7 @@
 <div class="section-background color-{{ settings.color_scheme }}"></div>
 <div
   class="{% if unime_product_page %}unime-product-page {% endif %}product-information section section--{{ content_width }} spacing-style color-{{ settings.color_scheme }} relative"
-  style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;{% if unime_product_page %} --unime-header-safe-offset: {{ settings.unime_header_safe_offset | default: 72 }}px; --unime-header-safe-offset-mobile: 32px;{% endif %}"
+  style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;{% if unime_product_page %} --unime-header-safe-offset: {{ settings.unime_header_safe_offset | default: 88 }}px; --unime-header-safe-offset-mobile: 40px;{% endif %}"
   data-testid="product-information"
 >
   {% if settings.desktop_media_position == 'left' and product_has_media and request.page_type == 'product' %}
