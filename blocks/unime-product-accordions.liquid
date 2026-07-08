@@ -1,0 +1,367 @@
+{%- doc -%}
+  Renders Unime Nails product information accordions inside product details.
+
+  Uses product metafields first, then reusable page or theme-editor fallback content.
+{%- enddoc -%}
+
+{% liquid
+  assign product_resource = closest.product
+  if product_resource == blank
+    assign product_resource = product
+  endif
+
+  if request.visual_preview_mode and product_resource == blank
+    assign product_resource = collections.all.products.first
+  endif
+%}
+
+{% capture description_content %}
+  {% if product_resource.metafields.custom.pdp_description != blank %}
+    {{ product_resource.metafields.custom.pdp_description | metafield_tag }}
+  {% elsif product_resource.description != blank %}
+    {{ product_resource.description }}
+  {% endif %}
+{% endcapture %}
+{% assign description_content = description_content | strip %}
+
+{% capture how_it_works_content %}
+  {% if product_resource.metafields.custom.how_it_works != blank %}
+    {{ product_resource.metafields.custom.how_it_works | metafield_tag }}
+  {% elsif block.settings.how_it_works_page != blank and block.settings.how_it_works_page.content != blank %}
+    {{ block.settings.how_it_works_page.content }}
+  {% elsif block.settings.how_it_works_text != blank %}
+    {{ block.settings.how_it_works_text }}
+  {% endif %}
+{% endcapture %}
+{% assign how_it_works_content = how_it_works_content | strip %}
+
+{% capture sizing_content %}
+  {% if product_resource.metafields.custom.sizing != blank %}
+    {{ product_resource.metafields.custom.sizing | metafield_tag }}
+  {% elsif block.settings.sizing_page != blank and block.settings.sizing_page.content != blank %}
+    {{ block.settings.sizing_page.content }}
+  {% elsif block.settings.sizing_text != blank %}
+    {{ block.settings.sizing_text }}
+  {% endif %}
+{% endcapture %}
+{% assign sizing_content = sizing_content | strip %}
+
+{% capture shipping_content %}
+  {% if product_resource.metafields.custom.shipping_delivery != blank %}
+    {{ product_resource.metafields.custom.shipping_delivery | metafield_tag }}
+  {% elsif block.settings.shipping_page != blank and block.settings.shipping_page.content != blank %}
+    {{ block.settings.shipping_page.content }}
+  {% elsif shop.shipping_policy.body != blank %}
+    {{ shop.shipping_policy.body }}
+  {% elsif block.settings.shipping_text != blank %}
+    {{ block.settings.shipping_text }}
+  {% endif %}
+{% endcapture %}
+{% assign shipping_content = shipping_content | strip %}
+
+{% capture review_blocks %}
+  {% content_for 'blocks' %}
+{% endcapture %}
+{% assign review_blocks = review_blocks | strip %}
+
+{% capture reviews_content %}
+  {% if product_resource.metafields.custom.reviews_summary != blank %}
+    {{ product_resource.metafields.custom.reviews_summary | metafield_tag }}
+  {% elsif review_blocks != blank %}
+    {{ review_blocks }}
+  {% elsif block.settings.reviews_text != blank %}
+    {{ block.settings.reviews_text }}
+  {% endif %}
+  {% if block.settings.reviews_link != blank and block.settings.reviews_link_label != blank %}
+    <p><a href="{{ block.settings.reviews_link }}">{{ block.settings.reviews_link_label | escape }}</a></p>
+  {% endif %}
+{% endcapture %}
+{% assign reviews_content = reviews_content | strip %}
+
+<div class="unime-product-accordions" {{ block.shopify_attributes }}>
+  {% if description_content != blank or block.settings.show_empty_rows %}
+    <details class="unime-product-accordions__item" {% if block.settings.open_description %}open{% endif %}>
+      <summary class="unime-product-accordions__summary" aria-controls="UnimeProductAccordion-{{ block.id }}-description">
+        <span>DESCRIPTION</span>
+        <span class="unime-product-accordions__symbol" aria-hidden="true"></span>
+      </summary>
+      <div id="UnimeProductAccordion-{{ block.id }}-description" class="unime-product-accordions__content rte">
+        {% if description_content != blank %}
+          {{ description_content }}
+        {% else %}
+          <p>{{ block.settings.empty_row_text | escape }}</p>
+        {% endif %}
+      </div>
+    </details>
+  {% endif %}
+
+  {% if how_it_works_content != blank or block.settings.show_empty_rows %}
+    <details class="unime-product-accordions__item" {% if block.settings.open_how_it_works %}open{% endif %}>
+      <summary class="unime-product-accordions__summary" aria-controls="UnimeProductAccordion-{{ block.id }}-how-it-works">
+        <span>HOW IT WORKS</span>
+        <span class="unime-product-accordions__symbol" aria-hidden="true"></span>
+      </summary>
+      <div id="UnimeProductAccordion-{{ block.id }}-how-it-works" class="unime-product-accordions__content rte">
+        {% if how_it_works_content != blank %}
+          {{ how_it_works_content }}
+        {% else %}
+          <p>{{ block.settings.empty_row_text | escape }}</p>
+        {% endif %}
+      </div>
+    </details>
+  {% endif %}
+
+  {% if sizing_content != blank or block.settings.show_empty_rows %}
+    <details class="unime-product-accordions__item" {% if block.settings.open_sizing %}open{% endif %}>
+      <summary class="unime-product-accordions__summary" aria-controls="UnimeProductAccordion-{{ block.id }}-sizing">
+        <span>SIZING</span>
+        <span class="unime-product-accordions__symbol" aria-hidden="true"></span>
+      </summary>
+      <div id="UnimeProductAccordion-{{ block.id }}-sizing" class="unime-product-accordions__content rte">
+        {% if sizing_content != blank %}
+          {{ sizing_content }}
+        {% else %}
+          <p>{{ block.settings.empty_row_text | escape }}</p>
+        {% endif %}
+      </div>
+    </details>
+  {% endif %}
+
+  {% if shipping_content != blank or block.settings.show_empty_rows %}
+    <details class="unime-product-accordions__item" {% if block.settings.open_shipping %}open{% endif %}>
+      <summary class="unime-product-accordions__summary" aria-controls="UnimeProductAccordion-{{ block.id }}-shipping">
+        <span>SHIPPING & DELIVERY</span>
+        <span class="unime-product-accordions__symbol" aria-hidden="true"></span>
+      </summary>
+      <div id="UnimeProductAccordion-{{ block.id }}-shipping" class="unime-product-accordions__content rte">
+        {% if shipping_content != blank %}
+          {{ shipping_content }}
+        {% else %}
+          <p>{{ block.settings.empty_row_text | escape }}</p>
+        {% endif %}
+      </div>
+    </details>
+  {% endif %}
+
+  {% if reviews_content != blank or block.settings.show_empty_rows %}
+    <details class="unime-product-accordions__item" {% if block.settings.open_reviews %}open{% endif %}>
+      <summary class="unime-product-accordions__summary" aria-controls="UnimeProductAccordion-{{ block.id }}-reviews">
+        <span>REVIEWS</span>
+        <span class="unime-product-accordions__symbol" aria-hidden="true"></span>
+      </summary>
+      <div id="UnimeProductAccordion-{{ block.id }}-reviews" class="unime-product-accordions__content rte">
+        {% if reviews_content != blank %}
+          {{ reviews_content }}
+        {% else %}
+          <p>{{ block.settings.empty_row_text | escape }}</p>
+        {% endif %}
+      </div>
+    </details>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .unime-product-accordions {
+    --unime-accordion-burgundy: #872548;
+    --unime-accordion-text: #2f2523;
+    --unime-accordion-muted: #76615d;
+    --unime-accordion-line: rgba(135, 37, 72, 0.22);
+
+    width: 100%;
+    border-top: 1px solid var(--unime-accordion-line);
+    color: var(--unime-accordion-text);
+  }
+
+  .unime-product-accordions__item {
+    border-bottom: 1px solid var(--unime-accordion-line);
+  }
+
+  .unime-product-accordions__summary {
+    display: flex;
+    min-height: 58px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    color: var(--unime-accordion-burgundy);
+    cursor: pointer;
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.2;
+    list-style: none;
+    text-transform: uppercase;
+  }
+
+  .unime-product-accordions__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .unime-product-accordions__summary:hover {
+    color: var(--unime-accordion-burgundy);
+  }
+
+  .unime-product-accordions__symbol {
+    display: inline-grid;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    place-items: center;
+    color: currentColor;
+  }
+
+  .unime-product-accordions__symbol::before {
+    content: "+";
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .unime-product-accordions__item[open] .unime-product-accordions__symbol::before {
+    content: "-";
+  }
+
+  .unime-product-accordions__content {
+    max-width: 42rem;
+    padding-block: 0 22px;
+    color: var(--unime-accordion-muted);
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .unime-product-accordions__content > *:first-child {
+    margin-block-start: 0;
+  }
+
+  .unime-product-accordions__content > *:last-child {
+    margin-block-end: 0;
+  }
+
+  .unime-product-accordions__content a {
+    color: var(--unime-accordion-burgundy);
+    text-underline-offset: 3px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Unime product accordions",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "open_description",
+      "label": "Open description by default",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "open_how_it_works",
+      "label": "Open how it works by default",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "open_sizing",
+      "label": "Open sizing by default",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "open_shipping",
+      "label": "Open shipping by default",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "open_reviews",
+      "label": "Open reviews by default",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_empty_rows",
+      "label": "Show rows with no content",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "empty_row_text",
+      "label": "Empty row text",
+      "default": "Add content in Theme Editor."
+    },
+    {
+      "type": "header",
+      "content": "How it works"
+    },
+    {
+      "type": "page",
+      "id": "how_it_works_page",
+      "label": "How it works page"
+    },
+    {
+      "type": "richtext",
+      "id": "how_it_works_text",
+      "label": "How it works fallback",
+      "default": "<p>Apply to clean, dry nails, press firmly, and finish your manicure with your preferred tabs or glue.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Sizing"
+    },
+    {
+      "type": "page",
+      "id": "sizing_page",
+      "label": "Sizing page"
+    },
+    {
+      "type": "richtext",
+      "id": "sizing_text",
+      "label": "Sizing fallback",
+      "default": "<p>Use the size guide before ordering. When between sizes, choose the larger size or select custom sizing.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Shipping and delivery"
+    },
+    {
+      "type": "page",
+      "id": "shipping_page",
+      "label": "Shipping page"
+    },
+    {
+      "type": "richtext",
+      "id": "shipping_text",
+      "label": "Shipping fallback",
+      "default": "<p>Each set is handmade to order. Processing and delivery times can vary by destination and selected shipping service.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Reviews"
+    },
+    {
+      "type": "richtext",
+      "id": "reviews_text",
+      "label": "Reviews fallback",
+      "default": "<p>Connect this row to your reviews app block or product reviews section.</p>"
+    },
+    {
+      "type": "text",
+      "id": "reviews_link_label",
+      "label": "Reviews link label"
+    },
+    {
+      "type": "url",
+      "id": "reviews_link",
+      "label": "Reviews link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Unime product accordions"
+    }
+  ]
+}
+{% endschema %}
