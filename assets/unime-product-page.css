@@ -262,3 +262,37 @@
   color: var(--unime-muted);
   line-height: 1.65;
 }
+
+.unime-product-reviews {
+  background: #fbf5ed;
+  color: #2f2523;
+  padding: clamp(36px, 6vw, 72px) var(--page-margin);
+}
+
+.unime-product-reviews__inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+}
+
+.unime-product-reviews__header {
+  max-width: 720px;
+  margin: 0 auto 28px;
+  text-align: center;
+}
+
+.unime-product-reviews__eyebrow {
+  color: #872548;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.unime-product-reviews__header h2 {
+  color: #872548;
+  margin: 0;
+}
+
+.unime-product-reviews__widget {
+  border-top: 1px solid rgba(135, 37, 72, 0.18);
+  padding-top: 24px;
+}
