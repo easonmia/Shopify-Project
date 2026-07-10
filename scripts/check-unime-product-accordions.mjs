@@ -43,18 +43,27 @@ const checks = [
     },
   },
   {
-    name: 'block supports reusable page/theme editor content and review app blocks',
+    name: 'block avoids duplicate page settings and keeps reusable editor fallbacks',
     run() {
       const source = readIfExists(blockFile);
       const required = [
-        'block.settings.how_it_works_page',
-        'block.settings.sizing_page',
-        'block.settings.shipping_page',
+        'block.settings.how_it_works_text',
+        'block.settings.sizing_text',
+        'block.settings.shipping_text',
         "content_for 'blocks'",
         '"type": "@app"',
       ];
+      const removedPageSettings = [
+        'block.settings.how_it_works_page',
+        'block.settings.sizing_page',
+        'block.settings.shipping_page',
+        '"type": "page"',
+      ];
 
-      return required.every((item) => source.includes(item));
+      return (
+        required.every((item) => source.includes(item)) &&
+        removedPageSettings.every((item) => !source.includes(item))
+      );
     },
   },
   {

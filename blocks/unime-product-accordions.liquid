@@ -1,7 +1,7 @@
 {%- doc -%}
   Renders Unime Nails product information accordions inside product details.
 
-  Uses product metafields first, then reusable page or theme-editor fallback content.
+  Uses product metafields first, then reusable theme-editor fallback content.
 {%- enddoc -%}
 
 {% liquid
@@ -27,8 +27,6 @@
 {% capture how_it_works_content %}
   {% if product_resource.metafields.custom.how_it_works != blank %}
     {{ product_resource.metafields.custom.how_it_works | metafield_tag }}
-  {% elsif block.settings.how_it_works_page != blank and block.settings.how_it_works_page.content != blank %}
-    {{ block.settings.how_it_works_page.content }}
   {% elsif block.settings.how_it_works_text != blank %}
     {{ block.settings.how_it_works_text }}
   {% endif %}
@@ -38,8 +36,6 @@
 {% capture sizing_content %}
   {% if product_resource.metafields.custom.sizing != blank %}
     {{ product_resource.metafields.custom.sizing | metafield_tag }}
-  {% elsif block.settings.sizing_page != blank and block.settings.sizing_page.content != blank %}
-    {{ block.settings.sizing_page.content }}
   {% elsif block.settings.sizing_text != blank %}
     {{ block.settings.sizing_text }}
   {% endif %}
@@ -49,8 +45,6 @@
 {% capture shipping_content %}
   {% if product_resource.metafields.custom.shipping_delivery != blank %}
     {{ product_resource.metafields.custom.shipping_delivery | metafield_tag }}
-  {% elsif block.settings.shipping_page != blank and block.settings.shipping_page.content != blank %}
-    {{ block.settings.shipping_page.content }}
   {% elsif shop.shipping_policy.body != blank %}
     {{ shop.shipping_policy.body }}
   {% elsif block.settings.shipping_text != blank %}
@@ -297,11 +291,6 @@
       "content": "How it works"
     },
     {
-      "type": "page",
-      "id": "how_it_works_page",
-      "label": "How it works page"
-    },
-    {
       "type": "richtext",
       "id": "how_it_works_text",
       "label": "How it works fallback",
@@ -312,11 +301,6 @@
       "content": "Sizing"
     },
     {
-      "type": "page",
-      "id": "sizing_page",
-      "label": "Sizing page"
-    },
-    {
       "type": "richtext",
       "id": "sizing_text",
       "label": "Sizing fallback",
@@ -325,11 +309,6 @@
     {
       "type": "header",
       "content": "Shipping and delivery"
-    },
-    {
-      "type": "page",
-      "id": "shipping_page",
-      "label": "Shipping page"
     },
     {
       "type": "richtext",
