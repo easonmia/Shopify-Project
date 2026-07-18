@@ -33,7 +33,10 @@ The component separates `Liquid`, CSS, and JavaScript into three files. `Liquid`
 
 ## Portfolio Evidence Still Needed / 作品集仍需素材
 
-- Desktop final screenshot: **Image required / 待上传**
-- Mobile final screenshot: **Image required / 待上传**
+- Desktop local implementation preview: added / 桌面端本地实现效果图：已添加
+- Mobile local implementation preview: added / 手机端本地实现效果图：已添加
+- Teaser local implementation preview: added / Teaser 本地实现效果图：已添加
+- Design overview: added / 设计总览：已添加
 - Popup close → teaser reopen GIF: **Image required / 待上传**
 - Theme Editor configuration screenshot: **Image required / 待上传**
+- Unpublished Shopify theme screenshot or Preview URL: **Required before claiming Shopify deployment / 宣称 Shopify 部署前必须补充**

@@ -12,7 +12,7 @@
 | Marquee Announcement Bar | `sections/announcement-marquee.liquid` | Announcement / Info Bar | Documentation placeholder | Theme Editor list only | No | Medium |
 | One Two Title | `sections/section-one-two-tiles.liquid` | Layout / Editorial | Documentation placeholder | Theme Editor list only | No | Medium |
 | Press-On Nail Guide | `sections/press-on-guide.liquid` | Tutorial / Guide | Documentation placeholder | Theme Editor list only | No | Very high |
-| Promo Newsletter Popup | `sections/unime-promo-popup.liquid` | Marketing / Newsletter | Source added to library | Image required / 待上传 | Yes | Very high |
+| Promo Newsletter Popup | `sections/unime-promo-popup.liquid` | Marketing / Newsletter | Source added to library | Local desktop/mobile/teaser added | Yes | Very high |
 | Seven Banner Title | `sections/section-seven-banner-title.liquid` | Hero / Banner | Documentation placeholder | Theme Editor list only | No | Medium |
 | Three Banner Title | `sections/section-three-banner-title.liquid` | Hero / Banner | Documentation placeholder | Theme Editor list only | No | Medium |
 | Unime Butterfly Hero | `sections/unime-butterfly-hero.liquid` | Hero / Banner | Documentation placeholder | Theme Editor list only | No | High |
@@ -34,5 +34,5 @@
 - Real storefront mobile screenshot for each section.
 - Theme Editor settings screenshot for complex sections.
 - GIF or video for interactive carousel, FAQ, and guide behaviours.
-- Desktop/mobile screenshots and close-to-teaser GIF for Promo Newsletter Popup.
+- Unpublished-theme screenshot, Theme Editor screenshot, and close-to-teaser GIF for Promo Newsletter Popup.
 - Accessibility and manual testing notes.

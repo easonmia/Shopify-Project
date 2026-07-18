@@ -2,12 +2,32 @@
 
 ## Status / 状态
 
-Reusable source added and locally validated. Storefront screenshots are still required. / 可复用源码已整理并通过本地验证，仍需补充店面效果截图。
+Reusable source added and locally validated. Local design and implementation preview images are included; they are not evidence of a live Shopify deployment. / 可复用源码已整理并通过本地验证，已加入本地设计与实现效果图；这些图片不代表 Shopify 线上部署。
 
-- Desktop screenshot / 桌面端截图：**Image required / 待上传**
-- Mobile screenshot / 手机端截图：**Image required / 待上传**
+- Design overview / 设计总览：`previews/promo-popup-design-overview.png`
+- Desktop local preview / 桌面端本地效果图：`previews/promo-popup-desktop.png`
+- Mobile local preview / 手机端本地效果图：`previews/promo-popup-mobile.png`
+- Teaser local preview / Teaser 本地效果图：`previews/promo-popup-teaser-card.png`
 - Interaction GIF / 交互 GIF：**Image required / 待上传**
 - Preview URL / 预览链接：Not provided / 未提供
+
+## Preview Images / 效果图片
+
+### Desktop / 桌面端
+
+![Promo newsletter popup desktop local preview](previews/promo-popup-desktop.png)
+
+### Mobile / 手机端
+
+![Promo newsletter popup mobile local preview](previews/promo-popup-mobile.png)
+
+### Floating Teaser / 浮动 Teaser
+
+![Promo newsletter popup teaser card local preview](previews/promo-popup-teaser-card.png)
+
+### Design Overview / 设计总览
+
+![Promo newsletter popup design overview](previews/promo-popup-design-overview.png)
 
 ## Purpose / 功能
 
@@ -104,7 +124,7 @@ The component is dependency-free, loads scoped `Assets` only when the homepage s
 
 ## Next Improvements / 下次优化
 
-- Add real desktop/mobile screenshots and a close/reopen GIF. / 添加真实桌面端、手机端截图和关闭/重开 GIF。
+- Add an unpublished Shopify theme screenshot, a close/reopen GIF, and a safe Preview URL. / 添加未发布 Shopify 主题截图、关闭/重开 GIF 和安全 Preview URL。
 - Add locale translation keys if the storefront needs multilingual defaults. / 多语言店面可增加 locale 翻译键。
 - Run real customer-form, keyboard, screen-reader, and Shopify Messaging integration tests in an unpublished theme. / 在未发布主题中完成真实客户表单、键盘、读屏和 Shopify Messaging 联调。
 - Consider an expiring success state if future campaigns should re-target prior subscribers. / 如果未来活动需要再次触达已订阅访客，可考虑为完成状态增加过期时间。

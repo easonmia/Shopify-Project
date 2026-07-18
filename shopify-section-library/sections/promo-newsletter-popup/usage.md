@@ -47,7 +47,9 @@
 
 ## Preview Assets / 预览素材
 
-- Desktop storefront screenshot: **Image required / 待上传**
-- Mobile storefront screenshot: **Image required / 待上传**
+- Desktop local preview: `previews/promo-popup-desktop.png` / 已添加桌面端本地效果图
+- Mobile local preview: `previews/promo-popup-mobile.png` / 已添加手机端本地效果图
+- Teaser local preview: `previews/promo-popup-teaser-card.png` / 已添加 Teaser 本地效果图
+- Design overview: `previews/promo-popup-design-overview.png` / 已添加设计总览
 - Close-to-teaser GIF: **Image required / 待上传**
 - Theme Editor settings screenshot: **Image required / 待上传**
