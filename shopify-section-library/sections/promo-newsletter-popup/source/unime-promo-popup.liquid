@@ -1,0 +1,561 @@
+{% if request.page_type == 'index' and section.settings.enable_popup %}
+  {{ 'unime-promo-popup.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'unime-promo-popup.js' | asset_url }}" type="module"></script>
+
+  {% liquid
+    assign form_id = 'UnimePromoForm-' | append: section.id
+    assign email_id = 'UnimePromoEmail-' | append: section.id
+    assign heading_id = 'UnimePromoHeading-' | append: section.id
+    assign description_id = 'UnimePromoDescription-' | append: section.id
+    assign error_id = 'UnimePromoError-' | append: section.id
+    assign campaign_key = section.settings.campaign_key | default: 'welcome-10' | handleize
+    if campaign_key == blank
+      assign campaign_key = 'welcome-10'
+    endif
+    assign delay_ms = section.settings.display_delay | times: 1000
+    assign desktop_image = section.settings.desktop_image
+    assign mobile_image = section.settings.mobile_image
+    if desktop_image == blank
+      assign desktop_image = mobile_image
+    endif
+    if section.settings.use_desktop_image_mobile or mobile_image == blank
+      assign mobile_image = desktop_image
+    endif
+    assign desktop_image_alt = section.settings.desktop_image_alt | default: desktop_image.alt
+    assign mobile_image_alt = section.settings.mobile_image_alt | default: mobile_image.alt
+    assign teaser_image_alt = section.settings.teaser_image_alt | default: section.settings.teaser_image.alt
+  %}
+
+  <section
+    id="UnimePromo-{{ section.id }}"
+    class="unime-promo-popup unime-promo-popup--desktop-{{ section.settings.desktop_teaser_position }} unime-promo-popup--mobile-{{ section.settings.mobile_teaser_position }} unime-promo-popup--image-{{ section.settings.image_position }}{% unless section.settings.show_decorations %} unime-promo-popup--plain{% endunless %}"
+    style="
+      --unime-promo-surface: {{ section.settings.surface_color }};
+      --unime-promo-panel: {{ section.settings.panel_color }};
+      --unime-promo-text: {{ section.settings.text_color }};
+      --unime-promo-accent: {{ section.settings.accent_color }};
+      --unime-promo-border: {{ section.settings.border_color }};
+      --unime-promo-max-width: {{ section.settings.max_width }}px;
+    "
+    data-unime-promo
+    data-storage-key="unime-promo:{{ campaign_key }}"
+    data-delay="{{ delay_ms }}"
+    data-frequency="{{ section.settings.display_frequency }}"
+    data-close-on-backdrop="{{ section.settings.close_on_backdrop }}"
+    data-design-mode="{{ request.design_mode }}"
+    {{ section.shopify_attributes }}
+  >
+    <dialog
+      id="UnimePromoDialog-{{ section.id }}"
+      class="unime-promo-popup__dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="{{ heading_id }}"
+      aria-describedby="{{ description_id }}"
+      data-promo-dialog
+    >
+      <div class="unime-promo-popup__shell">
+        <button class="unime-promo-popup__close" type="button" aria-label="{{ section.settings.close_label | escape }}" data-promo-close>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+
+        {% if desktop_image != blank %}
+          <div class="unime-promo-popup__media">
+            {% if section.settings.show_ribbon and section.settings.ribbon_text != blank %}
+              <div class="unime-promo-popup__ribbon" aria-hidden="true">{{ section.settings.ribbon_text | escape }}</div>
+            {% endif %}
+            {{
+              desktop_image
+              | image_url: width: 1200
+              | image_tag:
+                class: 'unime-promo-popup__image unime-promo-popup__image--desktop',
+                widths: '360, 540, 720, 960, 1200',
+                sizes: '(min-width: 750px) 42vw, 100vw',
+                loading: 'lazy',
+                alt: desktop_image_alt
+            }}
+            {{
+              mobile_image
+              | image_url: width: 900
+              | image_tag:
+                class: 'unime-promo-popup__image unime-promo-popup__image--mobile',
+                widths: '360, 540, 720, 900',
+                sizes: '100vw',
+                loading: 'lazy',
+                alt: mobile_image_alt
+            }}
+            <span class="unime-promo-popup__media-vignette" aria-hidden="true"></span>
+          </div>
+        {% endif %}
+
+        <div class="unime-promo-popup__content">
+          {% if section.settings.brand_logo != blank %}
+            {{
+              section.settings.brand_logo
+              | image_url: width: 420
+              | image_tag: class: 'unime-promo-popup__logo', widths: '160, 240, 320, 420', sizes: '180px', loading: 'lazy', alt: shop.name
+            }}
+          {% elsif section.settings.brand_text != blank %}
+            <p class="unime-promo-popup__brand">{{ section.settings.brand_text | escape }}</p>
+          {% endif %}
+
+          {% if section.settings.show_decorations %}
+            <div class="unime-promo-popup__pearls" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          {% endif %}
+
+          <h2 id="{{ heading_id }}" class="unime-promo-popup__heading">{{ section.settings.heading }}</h2>
+
+          <div id="{{ description_id }}" class="unime-promo-popup__description rte">
+            {{ section.settings.body }}
+          </div>
+
+          {% form 'customer', id: form_id, class: 'unime-promo-popup__form' %}
+            <input type="hidden" name="contact[tags]" value="newsletter, promo-popup">
+            <input type="hidden" name="contact[accepts_marketing]" value="true">
+
+            <div class="unime-promo-popup__live" aria-live="polite" aria-atomic="true">
+              {% if form.posted_successfully? %}
+                <div class="unime-promo-popup__response unime-promo-popup__response--success" role="status" tabindex="-1" data-promo-success>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="m5 12 4 4L19 6"></path>
+                </svg>
+                <div>
+                  <h3>{{ section.settings.success_heading | escape }}</h3>
+                  <p>{{ section.settings.success_text | escape }}</p>
+                  {% if section.settings.show_discount_code and section.settings.discount_code != blank %}
+                    <p class="unime-promo-popup__discount">{{ section.settings.discount_label | escape }} <strong>{{ section.settings.discount_code | escape }}</strong></p>
+                  {% endif %}
+                </div>
+                </div>
+              {% endif %}
+            </div>
+
+            {% unless form.posted_successfully? %}
+              <label class="unime-promo-popup__label" for="{{ email_id }}">{{ section.settings.email_label | escape }}</label>
+              <div class="unime-promo-popup__field-row">
+                <input
+                  id="{{ email_id }}"
+                  class="unime-promo-popup__input"
+                  type="email"
+                  name="contact[email]"
+                  value="{% if form.email %}{{ form.email | escape }}{% endif %}"
+                  placeholder="{{ section.settings.email_placeholder | escape }}"
+                  autocomplete="email"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  required
+                  {% if form.errors %}
+                    aria-invalid="true"
+                    aria-describedby="{{ error_id }}"
+                    autofocus
+                  {% endif %}
+                  data-promo-email
+                >
+                <button class="unime-promo-popup__submit" type="submit" data-promo-submit>
+                  <span>{{ section.settings.button_text | escape }}</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M5 12h13M14 7l5 5-5 5"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <button class="unime-promo-popup__decline" type="button" data-promo-decline>{{ section.settings.decline_text | escape }}</button>
+
+              {% if form.errors %}
+                <div id="{{ error_id }}" class="unime-promo-popup__response unime-promo-popup__response--error" role="alert" tabindex="-1" data-promo-error>
+                  <strong>{{ section.settings.error_heading | escape }}</strong>
+                  <p>{{ section.settings.error_text | escape }}</p>
+                  {{ form.errors | default_errors }}
+                </div>
+              {% endif %}
+
+              {% if section.settings.form_note != blank %}
+                <p class="unime-promo-popup__note">
+                  {{ section.settings.form_note | escape }}
+                  {% if section.settings.privacy_link != blank %}
+                    <a href="{{ section.settings.privacy_link }}">{{ section.settings.privacy_link_text | escape }}</a>
+                  {% endif %}
+                </p>
+              {% endif %}
+
+              <div class="unime-promo-popup__loading" role="status" aria-live="polite" data-promo-loading hidden>
+                <span class="unime-promo-popup__spinner" aria-hidden="true"></span>
+                <span>{{ section.settings.loading_text | escape }}</span>
+              </div>
+            {% endunless %}
+          {% endform %}
+
+          {% if section.settings.show_decorations %}
+            <div class="unime-promo-popup__lace" aria-hidden="true"></div>
+          {% endif %}
+        </div>
+      </div>
+    </dialog>
+
+    <div class="unime-promo-popup__teaser" data-promo-teaser hidden>
+      <button class="unime-promo-popup__teaser-open" type="button" aria-haspopup="dialog" aria-controls="UnimePromoDialog-{{ section.id }}" data-promo-teaser-open>
+        {% if section.settings.teaser_image != blank %}
+          {{
+            section.settings.teaser_image
+            | image_url: width: 240
+            | image_tag:
+              class: 'unime-promo-popup__teaser-image',
+              widths: '80, 120, 180, 240',
+              sizes: '72px',
+              loading: 'lazy',
+              alt: teaser_image_alt
+          }}
+        {% else %}
+          <span class="unime-promo-popup__teaser-pearl" aria-hidden="true"></span>
+        {% endif %}
+        <span class="unime-promo-popup__teaser-copy">
+          <strong>{{ section.settings.teaser_heading | escape }}</strong>
+          <span class="unime-promo-popup__teaser-support">{{ section.settings.teaser_body | escape }}</span>
+        </span>
+        <svg class="unime-promo-popup__teaser-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 12h13M14 7l5 5-5 5"></path>
+        </svg>
+      </button>
+      <button class="unime-promo-popup__teaser-close" type="button" aria-label="{{ section.settings.teaser_close_label | escape }}" data-promo-teaser-close>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"></path></svg>
+      </button>
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Unime promo popup",
+  "tag": "section",
+  "class": "unime-promo-section",
+  "enabled_on": {
+    "templates": ["index"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_popup",
+      "label": "Enable popup",
+      "info": "Add this section only once on the homepage.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "campaign_key",
+      "label": "Campaign key",
+      "info": "Change this value to show a new campaign to previous visitors.",
+      "default": "welcome-10"
+    },
+    {
+      "type": "range",
+      "id": "display_delay",
+      "label": "Display delay",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "unit": "s",
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "display_frequency",
+      "label": "Display frequency after dismissal",
+      "options": [
+        { "value": "session", "label": "Every browser session" },
+        { "value": "day", "label": "Once per day" },
+        { "value": "week", "label": "Once per week" },
+        { "value": "manual", "label": "Manual reopen only" }
+      ],
+      "default": "week"
+    },
+    {
+      "type": "checkbox",
+      "id": "close_on_backdrop",
+      "label": "Close when backdrop is clicked",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Desktop popup maximum width",
+      "min": 680,
+      "max": 1120,
+      "step": 20,
+      "unit": "px",
+      "default": 920
+    },
+    {
+      "type": "header",
+      "content": "Popup content"
+    },
+    {
+      "type": "image_picker",
+      "id": "brand_logo",
+      "label": "Brand logo"
+    },
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand text fallback",
+      "default": "Unime Nails"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_ribbon",
+      "label": "Show offer ribbon",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "ribbon_text",
+      "label": "Ribbon text",
+      "default": "GET 10% OFF"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Unlock <em>10% Off</em>"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Join our newsletter and enjoy 10% off your first order.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop popup image"
+    },
+    {
+      "type": "text",
+      "id": "desktop_image_alt",
+      "label": "Desktop image alt text"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_desktop_image_mobile",
+      "label": "Use desktop image on mobile",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile popup image"
+    },
+    {
+      "type": "text",
+      "id": "mobile_image_alt",
+      "label": "Mobile image alt text"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email placeholder",
+      "default": "you@example.com"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Unlock 10% off"
+    },
+    {
+      "type": "text",
+      "id": "decline_text",
+      "label": "No thanks text",
+      "default": "No thanks, I'll pay full price"
+    },
+    {
+      "type": "text",
+      "id": "form_note",
+      "label": "Form note",
+      "default": "By signing up, you agree to receive marketing emails from Unime Nails. You can unsubscribe at any time."
+    },
+    {
+      "type": "url",
+      "id": "privacy_link",
+      "label": "Privacy policy link"
+    },
+    {
+      "type": "text",
+      "id": "privacy_link_text",
+      "label": "Privacy policy link text",
+      "default": "Privacy policy"
+    },
+    {
+      "type": "text",
+      "id": "loading_text",
+      "label": "Loading text",
+      "default": "Please wait…"
+    },
+    {
+      "type": "text",
+      "id": "success_heading",
+      "label": "Success heading",
+      "default": "Welcome to Unime"
+    },
+    {
+      "type": "textarea",
+      "id": "success_text",
+      "label": "Success text",
+      "default": "Thank you for joining. Please check your inbox for your welcome email."
+    },
+    {
+      "type": "text",
+      "id": "error_heading",
+      "label": "Error heading",
+      "default": "Hmm, something went wrong."
+    },
+    {
+      "type": "text",
+      "id": "error_text",
+      "label": "Error text",
+      "default": "Please check your email and try again."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discount_code",
+      "label": "Show a shared discount code after signup",
+      "info": "Only enable this for a pre-created shared code managed in Shopify Admin.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "discount_label",
+      "label": "Discount code label",
+      "default": "Your code:"
+    },
+    {
+      "type": "text",
+      "id": "discount_code",
+      "label": "Shared discount code"
+    },
+    {
+      "type": "text",
+      "id": "close_label",
+      "label": "Close button accessibility label",
+      "default": "Close welcome offer"
+    },
+    {
+      "type": "header",
+      "content": "Teaser card"
+    },
+    {
+      "type": "select",
+      "id": "desktop_teaser_position",
+      "label": "Desktop teaser position",
+      "options": [
+        { "value": "bottom-left", "label": "Bottom left" },
+        { "value": "bottom-right", "label": "Bottom right" }
+      ],
+      "default": "bottom-left"
+    },
+    {
+      "type": "select",
+      "id": "mobile_teaser_position",
+      "label": "Mobile teaser position",
+      "options": [
+        { "value": "bottom-left", "label": "Bottom left" },
+        { "value": "bottom-right", "label": "Bottom right" }
+      ],
+      "default": "bottom-right"
+    },
+    {
+      "type": "image_picker",
+      "id": "teaser_image",
+      "label": "Teaser image"
+    },
+    {
+      "type": "text",
+      "id": "teaser_image_alt",
+      "label": "Teaser image alt text"
+    },
+    {
+      "type": "text",
+      "id": "teaser_heading",
+      "label": "Teaser heading",
+      "default": "Get 10% Off"
+    },
+    {
+      "type": "text",
+      "id": "teaser_body",
+      "label": "Teaser supporting text",
+      "default": "Join our newsletter"
+    },
+    {
+      "type": "text",
+      "id": "teaser_close_label",
+      "label": "Teaser close accessibility label",
+      "default": "Dismiss welcome offer reminder"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_decorations",
+      "label": "Show lace and pearl details",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "surface_color",
+      "label": "Popup background",
+      "default": "#fffaf3"
+    },
+    {
+      "type": "color",
+      "id": "panel_color",
+      "label": "Teaser and input background",
+      "default": "#f5e8df"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#4a2630"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent and button",
+      "default": "#7a263d"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border and decoration",
+      "default": "#c99aa3"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Unime promo popup",
+      "category": "Promotional"
+    }
+  ]
+}
+{% endschema %}
