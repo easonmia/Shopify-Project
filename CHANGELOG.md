@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added the reusable Promo Newsletter Popup source and bilingual documentation to the Shopify Section Library.
 - Set up bilingual repository README for Shopify front-end learning and portfolio preparation.
 - Added AI workflow and documentation structure placeholders.
 - Added reusable section library structure for current Unime Nails custom sections.
