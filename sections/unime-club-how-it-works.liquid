@@ -1,0 +1,226 @@
+{% style %}
+  #shopify-section-{{ section.id }} {
+    --unime-club-how-bg: {{ section.settings.background_color }};
+    --unime-club-how-heading: {{ section.settings.heading_color }};
+    --unime-club-how-text: {{ section.settings.text_color }};
+    --unime-club-how-accent: {{ section.settings.accent_color }};
+    --unime-club-how-border: {{ section.settings.border_color }};
+    --unime-club-how-padding-top: {{ section.settings.padding_top }}px;
+    --unime-club-how-padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<section class="unime-club-how" aria-labelledby="UnimeClubHowHeading-{{ section.id }}">
+  <div class="unime-club-how__inner">
+    <div class="unime-club-how__intro">
+      <h2 id="UnimeClubHowHeading-{{ section.id }}" class="unime-club-how__heading">
+        {{ section.settings.heading | escape }}
+      </h2>
+      <div class="unime-club-how__divider" aria-hidden="true"><span></span><span></span></div>
+      {% if section.settings.body != blank %}
+        <div class="unime-club-how__body rte">{{ section.settings.body }}</div>
+      {% endif %}
+    </div>
+
+    <ol class="unime-club-how__steps">
+      {% for block in section.blocks %}
+        <li class="unime-club-how__step" {{ block.shopify_attributes }}>
+          <div class="unime-club-how__icon" aria-hidden="true">
+            {% if block.settings.icon != blank %}
+              {{
+                block.settings.icon
+                | image_url: width: 160
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '64, 96, 128, 160',
+                  sizes: '64px',
+                  class: 'unime-club-how__icon-image',
+                  alt: ''
+              }}
+            {% else %}
+              <span>{{ forloop.index | prepend: '0' }}</span>
+            {% endif %}
+          </div>
+          <h3 class="unime-club-how__step-heading">{{ block.settings.heading | escape }}</h3>
+          {% if block.settings.description != blank %}
+            <p class="unime-club-how__step-description">{{ block.settings.description | escape }}</p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{% stylesheet %}
+  .unime-club-how {
+    background: var(--unime-club-how-bg);
+    color: var(--unime-club-how-text);
+    padding: var(--unime-club-how-padding-top) clamp(20px, 5vw, 72px) var(--unime-club-how-padding-bottom);
+  }
+
+  .unime-club-how__inner {
+    width: min(100%, 1240px);
+    margin-inline: auto;
+  }
+
+  .unime-club-how__intro {
+    max-width: 680px;
+    margin: 0 auto 42px;
+    text-align: center;
+  }
+
+  .unime-club-how__heading,
+  .unime-club-how__body p,
+  .unime-club-how__step-heading,
+  .unime-club-how__step-description {
+    margin: 0;
+  }
+
+  .unime-club-how__heading {
+    color: var(--unime-club-how-heading);
+    font-family: 'Playfair Display', var(--font-heading--family), Georgia, serif;
+    font-size: clamp(28px, 3.2vw, 42px);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .unime-club-how__divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px auto 18px;
+    color: var(--unime-club-how-accent);
+  }
+
+  .unime-club-how__divider span {
+    width: 38px;
+    height: 1px;
+    background: var(--unime-club-how-border);
+  }
+
+  .unime-club-how__body {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .unime-club-how__steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .unime-club-how__step {
+    position: relative;
+    padding: 8px clamp(18px, 3vw, 44px);
+    text-align: center;
+  }
+
+  .unime-club-how__step + .unime-club-how__step {
+    border-left: 1px solid var(--unime-club-how-border);
+  }
+
+  .unime-club-how__icon {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    margin: 0 auto 16px;
+    border: 1px solid var(--unime-club-how-accent);
+    border-radius: 50%;
+    color: var(--unime-club-how-accent);
+    font-family: var(--font-heading--family), Georgia, serif;
+    font-size: 17px;
+  }
+
+  .unime-club-how__icon-image {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+  }
+
+  .unime-club-how__step-heading {
+    color: var(--unime-club-how-heading);
+    font-family: var(--font-paragraph--family);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .unime-club-how__step-description {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  @media screen and (max-width: 899px) {
+    .unime-club-how__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 36px;
+    }
+
+    .unime-club-how__step:nth-child(odd) {
+      border-left: 0;
+    }
+  }
+
+  @media screen and (max-width: 479px) {
+    .unime-club-how__steps {
+      grid-template-columns: 1fr;
+    }
+
+    .unime-club-how__step,
+    .unime-club-how__step + .unime-club-how__step {
+      border-left: 0;
+    }
+
+    .unime-club-how__step + .unime-club-how__step {
+      padding-top: 34px;
+      border-top: 1px solid var(--unime-club-how-border);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Unime Club steps",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "How Unime Club works" },
+    { "type": "richtext", "id": "body", "label": "Introduction" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#fffdf9" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#6f3b42" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#5b4945" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#a75c6d" },
+    { "type": "color", "id": "border_color", "label": "Dividers", "default": "#ead8d1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "image_picker", "id": "icon", "label": "Icon image" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Join" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "Create an account and receive 100 points." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Unime Club steps",
+      "blocks": [
+        { "type": "step", "settings": { "heading": "Join", "description": "Create an account and receive 100 points." } },
+        { "type": "step", "settings": { "heading": "Earn", "description": "Collect points through active Unime Club rules." } },
+        { "type": "step", "settings": { "heading": "Redeem", "description": "Use your points toward available rewards." } },
+        { "type": "step", "settings": { "heading": "Enjoy", "description": "Receive birthday treats and early access." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

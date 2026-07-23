@@ -1,0 +1,205 @@
+{% style %}
+  #shopify-section-{{ section.id }} {
+    --unime-club-faq-bg: {{ section.settings.background_color }};
+    --unime-club-faq-heading: {{ section.settings.heading_color }};
+    --unime-club-faq-text: {{ section.settings.text_color }};
+    --unime-club-faq-accent: {{ section.settings.accent_color }};
+    --unime-club-faq-border: {{ section.settings.border_color }};
+    --unime-club-faq-padding-top: {{ section.settings.padding_top }}px;
+    --unime-club-faq-padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<section class="unime-club-faq" aria-labelledby="UnimeClubFaqHeading-{{ section.id }}">
+  <div class="unime-club-faq__inner">
+    <div class="unime-club-faq__intro">
+      <h2 id="UnimeClubFaqHeading-{{ section.id }}" class="unime-club-faq__heading">
+        {{ section.settings.heading | escape }}
+      </h2>
+      <div class="unime-club-faq__divider" aria-hidden="true"><span></span><span></span></div>
+      {% if section.settings.body != blank %}
+        <div class="unime-club-faq__body rte">{{ section.settings.body }}</div>
+      {% endif %}
+    </div>
+
+    <div class="unime-club-faq__grid">
+      {% for block in section.blocks %}
+        <details class="unime-club-faq__item" {% if block.settings.open_by_default %}open{% endif %} {{ block.shopify_attributes }}>
+          <summary class="unime-club-faq__question">{{ block.settings.question | escape }}</summary>
+          <div class="unime-club-faq__answer rte">{{ block.settings.answer }}</div>
+        </details>
+      {% endfor %}
+    </div>
+
+    {% if section.settings.contact_text != blank %}
+      <p class="unime-club-faq__contact">
+        {{ section.settings.contact_text | escape }}
+        {% if section.settings.contact_link_label != blank and section.settings.contact_link != blank %}
+          <a href="{{ section.settings.contact_link }}">{{ section.settings.contact_link_label | escape }}</a>
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .unime-club-faq {
+    background: var(--unime-club-faq-bg);
+    color: var(--unime-club-faq-text);
+    padding: var(--unime-club-faq-padding-top) clamp(20px, 5vw, 72px) var(--unime-club-faq-padding-bottom);
+  }
+
+  .unime-club-faq__inner {
+    width: min(100%, 1180px);
+    margin-inline: auto;
+  }
+
+  .unime-club-faq__intro {
+    max-width: 680px;
+    margin: 0 auto 28px;
+    text-align: center;
+  }
+
+  .unime-club-faq__heading,
+  .unime-club-faq__body p,
+  .unime-club-faq__contact {
+    margin: 0;
+  }
+
+  .unime-club-faq__heading {
+    color: var(--unime-club-faq-heading);
+    font-family: 'Playfair Display', var(--font-heading--family), Georgia, serif;
+    font-size: clamp(28px, 3.2vw, 40px);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .unime-club-faq__divider {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 11px auto 17px;
+  }
+
+  .unime-club-faq__divider span {
+    width: 44px;
+    height: 1px;
+    background: var(--unime-club-faq-border);
+  }
+
+  .unime-club-faq__body {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .unime-club-faq__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: clamp(28px, 5vw, 64px);
+  }
+
+  .unime-club-faq__item {
+    border-bottom: 1px solid var(--unime-club-faq-border);
+  }
+
+  .unime-club-faq__question {
+    min-height: 56px;
+    padding: 16px 6px;
+    color: var(--unime-club-faq-heading);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .unime-club-faq__question::marker {
+    color: var(--unime-club-faq-accent);
+  }
+
+  .unime-club-faq__question:hover {
+    color: var(--unime-club-faq-accent);
+  }
+
+  .unime-club-faq__question:focus-visible {
+    outline: 2px solid var(--unime-club-faq-accent);
+    outline-offset: 3px;
+  }
+
+  .unime-club-faq__answer {
+    padding: 0 22px 18px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .unime-club-faq__answer p {
+    margin: 0;
+  }
+
+  .unime-club-faq__contact {
+    margin-top: 28px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .unime-club-faq__contact a {
+    color: var(--unime-club-faq-accent);
+    text-underline-offset: 4px;
+  }
+
+  .unime-club-faq__contact a:focus-visible {
+    outline: 2px solid var(--unime-club-faq-accent);
+    outline-offset: 4px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .unime-club-faq__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Unime Club FAQ",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently asked questions" },
+    { "type": "richtext", "id": "body", "label": "Introduction" },
+    { "type": "text", "id": "contact_text", "label": "Contact text", "default": "Still have questions?" },
+    { "type": "text", "id": "contact_link_label", "label": "Contact link label", "default": "Contact us" },
+    { "type": "url", "id": "contact_link", "label": "Contact link" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#fffdf9" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#6f3b42" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#5b4945" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#9b3a52" },
+    { "type": "color", "id": "border_color", "label": "Borders", "default": "#ead8d1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 52 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 52 }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "How does Unime Club work?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Sign in to your Unime Club account to see the current rules, points activity, and available rewards.</p>" },
+        { "type": "checkbox", "id": "open_by_default", "label": "Open by default", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Unime Club FAQ",
+      "blocks": [
+        { "type": "faq", "settings": { "question": "How do I earn points?", "answer": "<p>Create an account, shop, visit the online store, celebrate your birthday, or refer a friend under the active Unime Club rules.</p>", "open_by_default": true } },
+        { "type": "faq", "settings": { "question": "When will my points appear?", "answer": "<p>Timing depends on the active rule and qualifying activity. Sign in to Unime Club to review your current points activity.</p>" } },
+        { "type": "faq", "settings": { "question": "Can rewards be combined with other discounts?", "answer": "<p>Combination rules can change. Check the current reward terms in your Unime Club account before checkout.</p>" } },
+        { "type": "faq", "settings": { "question": "What happens if I return an order?", "answer": "<p>Points adjustments follow the current Unime Club and store return terms. Contact us for help with a specific order.</p>" } },
+        { "type": "faq", "settings": { "question": "Do points expire?", "answer": "<p>Check the current Unime Club terms in your account or contact us for the latest expiry policy.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

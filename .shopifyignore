@@ -16,6 +16,7 @@ templates/*.json
 !templates/page.unime-sre.json
 !templates/page.terms-legals.json
 !templates/page.unime-terms-legals.json
+!templates/page.unime-club.json
 locales/*.json
 !locales/*.schema.json
 
