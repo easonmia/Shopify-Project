@@ -1,0 +1,236 @@
+{% liquid
+  assign account_url = routes.account_url
+  if customer == nil and request.design_mode == false
+    assign account_url = routes.storefront_login_url
+  endif
+  assign button_destination = section.settings.button_url | default: account_url
+  assign referral_image = section.settings.image
+  assign mobile_image = section.settings.mobile_image | default: referral_image
+%}
+
+{% style %}
+  #shopify-section-{{ section.id }} {
+    --unime-club-referral-bg: {{ section.settings.background_color }};
+    --unime-club-referral-heading: {{ section.settings.heading_color }};
+    --unime-club-referral-text: {{ section.settings.text_color }};
+    --unime-club-referral-accent: {{ section.settings.accent_color }};
+    --unime-club-referral-button-text: {{ section.settings.button_text_color }};
+    --unime-club-referral-padding-top: {{ section.settings.padding_top }}px;
+    --unime-club-referral-padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<section class="unime-club-referral{% if referral_image == blank %} unime-club-referral--no-image{% endif %}" aria-labelledby="UnimeClubReferralHeading-{{ section.id }}">
+  <div class="unime-club-referral__inner">
+    <div class="unime-club-referral__content">
+      {% if section.settings.eyebrow != blank %}
+        <p class="unime-club-referral__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {% endif %}
+      <h2 id="UnimeClubReferralHeading-{{ section.id }}" class="unime-club-referral__heading">
+        {{ section.settings.heading | escape }}
+      </h2>
+      {% if section.settings.body != blank %}
+        <div class="unime-club-referral__body rte">{{ section.settings.body }}</div>
+      {% endif %}
+      {% if section.settings.button_label != blank %}
+        <a class="unime-club-referral__button" href="{{ button_destination }}">
+          {{ section.settings.button_label | escape }}
+        </a>
+      {% endif %}
+    </div>
+
+    {% if referral_image != blank %}
+      <div class="unime-club-referral__media">
+        <picture>
+          {% if section.settings.mobile_image != blank %}
+            <source
+              media="(max-width: 749px)"
+              srcset="{{ mobile_image | image_url: width: 480 }} 480w, {{ mobile_image | image_url: width: 750 }} 750w, {{ mobile_image | image_url: width: 960 }} 960w"
+              sizes="100vw"
+            >
+          {% endif %}
+          {{
+            referral_image
+            | image_url: width: 1600
+            | image_tag:
+              loading: 'lazy',
+              widths: '640, 840, 1080, 1320, 1600',
+              sizes: '(min-width: 990px) 62vw, 100vw',
+              class: 'unime-club-referral__image',
+              alt: section.settings.image_alt
+          }}
+        </picture>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .unime-club-referral {
+    background: var(--unime-club-referral-bg);
+    color: var(--unime-club-referral-text);
+    padding: var(--unime-club-referral-padding-top) clamp(20px, 5vw, 72px) var(--unime-club-referral-padding-bottom);
+  }
+
+  .unime-club-referral__inner {
+    display: grid;
+    grid-template-columns: minmax(320px, 0.74fr) minmax(0, 1.26fr);
+    width: min(100%, 1240px);
+    min-height: 330px;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--unime-club-referral-accent) 7%, var(--unime-club-referral-bg));
+  }
+
+  .unime-club-referral--no-image .unime-club-referral__inner {
+    display: block;
+    min-height: 0;
+  }
+
+  .unime-club-referral__content {
+    align-self: center;
+    padding: clamp(44px, 6vw, 82px);
+  }
+
+  .unime-club-referral--no-image .unime-club-referral__content {
+    max-width: 760px;
+  }
+
+  .unime-club-referral__eyebrow,
+  .unime-club-referral__heading,
+  .unime-club-referral__body p {
+    margin: 0;
+  }
+
+  .unime-club-referral__eyebrow {
+    margin-bottom: 10px;
+    color: var(--unime-club-referral-accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .unime-club-referral__heading {
+    color: var(--unime-club-referral-heading);
+    font-family: 'Playfair Display', var(--font-heading--family), Georgia, serif;
+    font-size: clamp(35px, 4.3vw, 56px);
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  .unime-club-referral__body {
+    max-width: 420px;
+    margin-top: 20px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .unime-club-referral__button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 24px;
+    padding: 11px 26px;
+    background: var(--unime-club-referral-accent);
+    color: var(--unime-club-referral-button-text);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .unime-club-referral__button:hover {
+    filter: brightness(0.94);
+  }
+
+  .unime-club-referral__button:focus-visible {
+    outline: 2px solid var(--unime-club-referral-heading);
+    outline-offset: 4px;
+  }
+
+  .unime-club-referral__media,
+  .unime-club-referral__media picture,
+  .unime-club-referral__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .unime-club-referral__media {
+    position: relative;
+    min-height: 330px;
+    overflow: hidden;
+  }
+
+  .unime-club-referral__media::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 0;
+    width: clamp(100px, 15vw, 220px);
+    background: linear-gradient(to right, color-mix(in srgb, var(--unime-club-referral-accent) 7%, var(--unime-club-referral-bg)) 0%, transparent 100%);
+    content: '';
+    pointer-events: none;
+  }
+
+  .unime-club-referral__image {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  @media screen and (max-width: 849px) {
+    .unime-club-referral__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .unime-club-referral__content {
+      padding: 48px 28px;
+    }
+
+    .unime-club-referral__media {
+      min-height: auto;
+      aspect-ratio: 16 / 10;
+    }
+
+    .unime-club-referral__media::before {
+      inset: 0 0 auto;
+      width: 100%;
+      height: clamp(64px, 18vw, 112px);
+      background: linear-gradient(to bottom, color-mix(in srgb, var(--unime-club-referral-accent) 7%, var(--unime-club-referral-bg)) 0%, transparent 100%);
+    }
+  }
+
+  @media screen and (max-width: 549px) {
+    .unime-club-referral__button {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Unime Club referral",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Give a little, get a little" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Share the ritual" },
+    { "type": "richtext", "id": "body", "label": "Body", "default": "<p>Give a friend 10% off their first qualifying order. After their first NZ$10 purchase, receive 200 points.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Refer a friend" },
+    { "type": "url", "id": "button_url", "label": "Referral destination" },
+    { "type": "image_picker", "id": "image", "label": "Desktop image" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image" },
+    { "type": "text", "id": "image_alt", "label": "Image alt text", "default": "Hand wearing an elegant Unime Nails manicure" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Page background", "default": "#fffdf9" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#8f2944" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#513f3b" },
+    { "type": "color", "id": "accent_color", "label": "Accent and button", "default": "#8f2944" },
+    { "type": "color", "id": "button_text_color", "label": "Button text", "default": "#ffffff" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "presets": [{ "name": "Unime Club referral" }]
+}
+{% endschema %}
