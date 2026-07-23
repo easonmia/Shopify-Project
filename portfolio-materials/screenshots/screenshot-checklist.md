@@ -85,3 +85,14 @@ Use this checklist to collect proof for the Unime Nails Shopify Front-End Develo
 - [ ] Club/social section mobile.
 - [ ] Link group close-up.
 - [ ] Social icon labels or focus states.
+
+## Unime Rewards Page
+
+- [ ] Full desktop rewards page.
+- [ ] Full mobile rewards page.
+- [ ] Theme Editor settings for the seven-section template.
+- [ ] Hero and Referral with final merchant photography.
+- [ ] FAQ closed and open states.
+- [ ] Keyboard focus state.
+- [ ] Final CTA lace detail.
+- [ ] Safe unpublished-theme Preview URL.

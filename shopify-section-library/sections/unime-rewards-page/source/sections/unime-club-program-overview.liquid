@@ -1,0 +1,411 @@
+{% liquid
+  assign account_url = routes.account_url
+  if customer == nil and request.design_mode == false
+    assign account_url = routes.storefront_login_url
+  endif
+  assign points_url = section.settings.points_url | default: account_url
+%}
+
+{% style %}
+  #shopify-section-{{ section.id }} {
+    --unime-club-program-bg: {{ section.settings.background_color }};
+    --unime-club-program-surface: {{ section.settings.surface_color }};
+    --unime-club-program-heading: {{ section.settings.heading_color }};
+    --unime-club-program-text: {{ section.settings.text_color }};
+    --unime-club-program-accent: {{ section.settings.accent_color }};
+    --unime-club-program-border: {{ section.settings.border_color }};
+    --unime-club-program-padding-top: {{ section.settings.padding_top }}px;
+    --unime-club-program-padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<section class="unime-club-program" aria-label="{{ section.settings.accessibility_label | escape }}">
+  <div class="unime-club-program__inner">
+    <div class="unime-club-program__column unime-club-program__column--earn">
+      <div class="unime-club-program__heading-wrap">
+        <h2 class="unime-club-program__heading">{{ section.settings.earn_heading | escape }}</h2>
+        <div class="unime-club-program__ornament" aria-hidden="true"><span></span><span></span></div>
+      </div>
+
+      <ul class="unime-club-program__rules">
+        {% assign earning_index = 0 %}
+        {% for block in section.blocks %}
+          {% if block.type == 'earning_rule' %}
+            {% assign earning_index = earning_index | plus: 1 %}
+            <li class="unime-club-program__rule" {{ block.shopify_attributes }}>
+              <span class="unime-club-program__rule-number" aria-hidden="true">{{ earning_index | prepend: '0' }}</span>
+              <span class="unime-club-program__rule-copy">
+                <strong>{{ block.settings.activity | escape }}</strong>
+                {% if block.settings.detail != blank %}<small>{{ block.settings.detail | escape }}</small>{% endif %}
+              </span>
+              <b class="unime-club-program__rule-value">{{ block.settings.value | escape }}</b>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+
+      {% if section.settings.footnote != blank %}
+        <p class="unime-club-program__footnote">{{ section.settings.footnote | escape }}</p>
+      {% endif %}
+    </div>
+
+    <div class="unime-club-program__column unime-club-program__column--redeem">
+      <div class="unime-club-program__heading-wrap">
+        <h2 class="unime-club-program__heading">{{ section.settings.redeem_heading | escape }}</h2>
+        <div class="unime-club-program__ornament" aria-hidden="true"><span></span><span></span></div>
+      </div>
+
+      <ul class="unime-club-program__rewards">
+        {% for block in section.blocks %}
+          {% if block.type == 'reward' %}
+            <li class="unime-club-program__reward" {{ block.shopify_attributes }}>
+              {% if block.settings.badge != blank %}
+                <span class="unime-club-program__reward-badge">{{ block.settings.badge | escape }}</span>
+              {% endif %}
+              <strong class="unime-club-program__points">{{ block.settings.points | escape }}</strong>
+              <span class="unime-club-program__points-label">{{ block.settings.points_label | escape }}</span>
+              <span class="unime-club-program__reward-divider" aria-hidden="true"></span>
+              <b class="unime-club-program__reward-value">{{ block.settings.value | escape }}</b>
+              {% if block.settings.detail != blank %}<small>{{ block.settings.detail | escape }}</small>{% endif %}
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+
+      {% if section.settings.button_label != blank %}
+        <a class="unime-club-program__button" href="{{ points_url }}">
+          {{ section.settings.button_label | escape }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .unime-club-program {
+    background: var(--unime-club-program-bg);
+    color: var(--unime-club-program-text);
+    padding: var(--unime-club-program-padding-top) clamp(20px, 5vw, 72px) var(--unime-club-program-padding-bottom);
+  }
+
+  .unime-club-program__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: min(100%, 1240px);
+    margin-inline: auto;
+    border-top: 1px solid var(--unime-club-program-border);
+  }
+
+  .unime-club-program__column {
+    min-width: 0;
+    padding-top: clamp(34px, 5vw, 62px);
+  }
+
+  .unime-club-program__column--earn {
+    padding-right: clamp(28px, 5vw, 72px);
+  }
+
+  .unime-club-program__column--redeem {
+    padding-left: clamp(28px, 5vw, 72px);
+    border-left: 1px solid var(--unime-club-program-border);
+  }
+
+  .unime-club-program__heading-wrap {
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  .unime-club-program__heading,
+  .unime-club-program__footnote {
+    margin: 0;
+  }
+
+  .unime-club-program__heading {
+    color: var(--unime-club-program-heading);
+    font-family: 'Playfair Display', var(--font-heading--family), Georgia, serif;
+    font-size: clamp(27px, 3vw, 39px);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .unime-club-program__ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 10px;
+    color: var(--unime-club-program-accent);
+  }
+
+  .unime-club-program__ornament span {
+    width: 32px;
+    height: 1px;
+    background: var(--unime-club-program-border);
+  }
+
+  .unime-club-program__rules,
+  .unime-club-program__rewards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .unime-club-program__rules {
+    border: 1px solid var(--unime-club-program-border);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--unime-club-program-surface);
+  }
+
+  .unime-club-program__rule {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    min-height: 62px;
+    padding: 10px 16px;
+  }
+
+  .unime-club-program__rule + .unime-club-program__rule {
+    border-top: 1px solid var(--unime-club-program-border);
+  }
+
+  .unime-club-program__rule-number {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid var(--unime-club-program-border);
+    border-radius: 50%;
+    color: var(--unime-club-program-accent);
+    font-family: var(--font-heading--family), Georgia, serif;
+    font-size: 12px;
+  }
+
+  .unime-club-program__rule-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .unime-club-program__rule-copy strong,
+  .unime-club-program__rule-value,
+  .unime-club-program__reward-value {
+    font-size: 13px;
+  }
+
+  .unime-club-program__rule-copy strong {
+    font-weight: 500;
+  }
+
+  .unime-club-program__rule-copy small,
+  .unime-club-program__reward small {
+    color: color-mix(in srgb, var(--unime-club-program-text) 74%, transparent);
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .unime-club-program__rule-value {
+    color: var(--unime-club-program-accent);
+    text-align: right;
+  }
+
+  .unime-club-program__footnote {
+    margin-top: 12px;
+    color: color-mix(in srgb, var(--unime-club-program-text) 72%, transparent);
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .unime-club-program__rewards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+  }
+
+  .unime-club-program__reward {
+    position: relative;
+    display: flex;
+    min-height: 238px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 18px 22px;
+    border: 1px solid var(--unime-club-program-border);
+    border-radius: 5px;
+    background: var(--unime-club-program-surface);
+    text-align: center;
+  }
+
+  .unime-club-program__reward-badge {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(100% + 2px);
+    min-height: 28px;
+    padding: 6px 10px;
+    transform: translate(-50%, -1px);
+    background: color-mix(in srgb, var(--unime-club-program-accent) 72%, #ffffff 28%);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .unime-club-program__points {
+    color: var(--unime-club-program-accent);
+    font-family: var(--font-heading--family), Georgia, serif;
+    font-size: clamp(44px, 5vw, 62px);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .unime-club-program__points-label {
+    margin-top: 7px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .unime-club-program__reward-divider {
+    width: 100%;
+    height: 1px;
+    margin: 18px 0;
+    background: var(--unime-club-program-border);
+  }
+
+  .unime-club-program__reward-value {
+    color: var(--unime-club-program-heading);
+    font-family: var(--font-heading--family), Georgia, serif;
+    font-size: 21px;
+    font-weight: 400;
+  }
+
+  .unime-club-program__reward small {
+    margin-top: 7px;
+  }
+
+  .unime-club-program__button {
+    display: flex;
+    width: fit-content;
+    min-width: 210px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    margin: 24px auto 0;
+    padding: 11px 24px;
+    background: var(--unime-club-program-accent);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .unime-club-program__button:hover {
+    filter: brightness(0.94);
+  }
+
+  .unime-club-program__button:focus-visible {
+    outline: 2px solid var(--unime-club-program-heading);
+    outline-offset: 4px;
+  }
+
+  @media screen and (max-width: 899px) {
+    .unime-club-program__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .unime-club-program__column--earn,
+    .unime-club-program__column--redeem {
+      padding-right: 0;
+      padding-left: 0;
+    }
+
+    .unime-club-program__column--redeem {
+      margin-top: 46px;
+      padding-top: 46px;
+      border-top: 1px solid var(--unime-club-program-border);
+      border-left: 0;
+    }
+  }
+
+  @media screen and (max-width: 549px) {
+    .unime-club-program__rule {
+      grid-template-columns: 38px minmax(0, 1fr);
+    }
+
+    .unime-club-program__rule-value {
+      grid-column: 2;
+      text-align: left;
+    }
+
+    .unime-club-program__rewards {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Unime Club program",
+  "max_blocks": 16,
+  "settings": [
+    { "type": "text", "id": "accessibility_label", "label": "Accessibility label", "default": "Ways to earn and reward examples" },
+    { "type": "text", "id": "earn_heading", "label": "Earn heading", "default": "Ways to earn" },
+    { "type": "text", "id": "redeem_heading", "label": "Redeem heading", "default": "Redeem your points" },
+    { "type": "text", "id": "footnote", "label": "Earn footnote", "default": "Points are awarded according to the active Unime Club rules." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "View my points" },
+    { "type": "url", "id": "points_url", "label": "Points destination" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#fffdf9" },
+    { "type": "color", "id": "surface_color", "label": "Cards", "default": "#fffaf6" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#6f3b42" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#5b4945" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#9b3a52" },
+    { "type": "color", "id": "border_color", "label": "Borders", "default": "#ead8d1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 68 }
+  ],
+  "blocks": [
+    {
+      "type": "earning_rule",
+      "name": "Earning rule",
+      "settings": [
+        { "type": "text", "id": "activity", "label": "Activity", "default": "Join the program" },
+        { "type": "text", "id": "detail", "label": "Detail" },
+        { "type": "text", "id": "value", "label": "Points label", "default": "100 points" }
+      ]
+    },
+    {
+      "type": "reward",
+      "name": "Reward example",
+      "settings": [
+        { "type": "text", "id": "badge", "label": "Badge" },
+        { "type": "text", "id": "points", "label": "Points", "default": "500" },
+        { "type": "text", "id": "points_label", "label": "Points label", "default": "points" },
+        { "type": "text", "id": "value", "label": "Reward", "default": "NZ$5 voucher" },
+        { "type": "text", "id": "detail", "label": "Detail" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Unime Club program",
+      "blocks": [
+        { "type": "earning_rule", "settings": { "activity": "Join the program", "detail": "Create your Unime Club account.", "value": "100 points" } },
+        { "type": "earning_rule", "settings": { "activity": "Make a purchase", "detail": "Per completed purchase.", "value": "5 points" } },
+        { "type": "earning_rule", "settings": { "activity": "Visit online shop", "detail": "Available once per week.", "value": "5 points" } },
+        { "type": "earning_rule", "settings": { "activity": "Happy Birthday", "detail": "Birthday reward.", "value": "150 points" } },
+        { "type": "earning_rule", "settings": { "activity": "Refer a friend", "detail": "After a qualifying referral purchase.", "value": "200 points" } },
+        { "type": "reward", "settings": { "points": "500", "points_label": "points", "value": "NZ$5 voucher" } },
+        { "type": "reward", "settings": { "badge": "Featured reward", "points": "1,000", "points_label": "points", "value": "NZ$10 voucher" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

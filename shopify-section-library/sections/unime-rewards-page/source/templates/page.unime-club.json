@@ -1,0 +1,234 @@
+{
+  "sections": {
+    "unime_club_hero": {
+      "type": "unime-club-hero",
+      "settings": {
+        "eyebrow": "Unime Nails rewards",
+        "heading": "Unime Club",
+        "subheading": "A little something for every set.",
+        "body": "<p>Earn points, unlock thoughtful rewards, and enjoy early access to new handmade drops.</p>",
+        "join_label": "Join Unime Club",
+        "sign_in_label": "Already a member? Sign in",
+        "mobile_order": "image-first"
+      }
+    },
+    "unime_club_how": {
+      "type": "unime-club-how-it-works",
+      "blocks": {
+        "join": {
+          "type": "step",
+          "settings": {
+            "heading": "Join",
+            "description": "Create an account and receive 100 points."
+          }
+        },
+        "earn": {
+          "type": "step",
+          "settings": {
+            "heading": "Earn",
+            "description": "Collect points through active Unime Club rules."
+          }
+        },
+        "redeem": {
+          "type": "step",
+          "settings": {
+            "heading": "Redeem",
+            "description": "Use your points toward available rewards."
+          }
+        },
+        "enjoy": {
+          "type": "step",
+          "settings": {
+            "heading": "Enjoy",
+            "description": "Receive birthday treats and early access."
+          }
+        }
+      },
+      "block_order": ["join", "earn", "redeem", "enjoy"],
+      "settings": {
+        "heading": "How Unime Club works"
+      }
+    },
+    "unime_club_program": {
+      "type": "unime-club-program-overview",
+      "blocks": {
+        "join_rule": {
+          "type": "earning_rule",
+          "settings": {
+            "activity": "Join the program",
+            "detail": "Create your Unime Club account.",
+            "value": "100 points"
+          }
+        },
+        "purchase_rule": {
+          "type": "earning_rule",
+          "settings": {
+            "activity": "Make a purchase",
+            "detail": "Per completed purchase.",
+            "value": "5 points"
+          }
+        },
+        "visit_rule": {
+          "type": "earning_rule",
+          "settings": {
+            "activity": "Visit online shop",
+            "detail": "Available once per week.",
+            "value": "5 points"
+          }
+        },
+        "birthday_rule": {
+          "type": "earning_rule",
+          "settings": {
+            "activity": "Happy Birthday",
+            "detail": "Birthday reward.",
+            "value": "150 points"
+          }
+        },
+        "referral_rule": {
+          "type": "earning_rule",
+          "settings": {
+            "activity": "Refer a friend",
+            "detail": "After a qualifying referral purchase.",
+            "value": "200 points"
+          }
+        },
+        "five_dollar_reward": {
+          "type": "reward",
+          "settings": {
+            "points": "500",
+            "points_label": "points",
+            "value": "NZ$5 voucher"
+          }
+        },
+        "ten_dollar_reward": {
+          "type": "reward",
+          "settings": {
+            "badge": "Featured reward",
+            "points": "1,000",
+            "points_label": "points",
+            "value": "NZ$10 voucher"
+          }
+        }
+      },
+      "block_order": [
+        "join_rule",
+        "purchase_rule",
+        "visit_rule",
+        "birthday_rule",
+        "referral_rule",
+        "five_dollar_reward",
+        "ten_dollar_reward"
+      ],
+      "settings": {
+        "earn_heading": "Ways to earn",
+        "redeem_heading": "Redeem your points",
+        "footnote": "Points are awarded according to the active Unime Club rules.",
+        "button_label": "View my points"
+      }
+    },
+    "unime_club_benefits": {
+      "type": "unime-club-member-benefits",
+      "blocks": {
+        "early_access": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Early Access to Handmade Drops",
+            "description": "Be first to shop new collections and limited editions."
+          }
+        },
+        "birthday_rewards": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Birthday Rewards",
+            "description": "Enjoy a special birthday points treat."
+          }
+        },
+        "member_notes": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Member-only Offers & Notes",
+            "description": "Receive thoughtful offers and studio updates."
+          }
+        }
+      },
+      "block_order": ["early_access", "birthday_rewards", "member_notes"],
+      "settings": {
+        "heading": "Member benefits"
+      }
+    },
+    "unime_club_referral": {
+      "type": "unime-club-referral",
+      "settings": {
+        "eyebrow": "Give a little, get a little",
+        "heading": "Share the ritual",
+        "body": "<p>Give a friend 10% off their first qualifying order. After their first NZ$10 purchase, receive 200 points.</p>",
+        "button_label": "Refer a friend"
+      }
+    },
+    "unime_club_faq": {
+      "type": "unime-club-faq",
+      "blocks": {
+        "earn_points": {
+          "type": "faq",
+          "settings": {
+            "question": "How do I earn points?",
+            "answer": "<p>Create an account, shop, visit the online store, celebrate your birthday, or refer a friend under the active Unime Club rules.</p>",
+            "open_by_default": true
+          }
+        },
+        "points_timing": {
+          "type": "faq",
+          "settings": {
+            "question": "When will my points appear?",
+            "answer": "<p>Timing depends on the active rule and qualifying activity. Sign in to Unime Club to review your current points activity.</p>"
+          }
+        },
+        "combine_discounts": {
+          "type": "faq",
+          "settings": {
+            "question": "Can rewards be combined with other discounts?",
+            "answer": "<p>Combination rules can change. Check the current reward terms in your Unime Club account before checkout.</p>"
+          }
+        },
+        "returned_order": {
+          "type": "faq",
+          "settings": {
+            "question": "What happens if I return an order?",
+            "answer": "<p>Points adjustments follow the current Unime Club and store return terms. Contact us for help with a specific order.</p>"
+          }
+        },
+        "points_expiry": {
+          "type": "faq",
+          "settings": {
+            "question": "Do points expire?",
+            "answer": "<p>Check the current Unime Club terms in your account or contact us for the latest expiry policy.</p>"
+          }
+        }
+      },
+      "block_order": ["earn_points", "points_timing", "combine_discounts", "returned_order", "points_expiry"],
+      "settings": {
+        "heading": "Frequently asked questions",
+        "contact_text": "Still have questions?",
+        "contact_link_label": "Contact us",
+        "contact_link": "/pages/contact"
+      }
+    },
+    "unime_club_final": {
+      "type": "unime-club-final-cta",
+      "settings": {
+        "heading": "Your next set should feel rewarding.",
+        "join_label": "Join Unime Club",
+        "sign_in_label": "Sign in"
+      }
+    }
+  },
+  "order": [
+    "unime_club_hero",
+    "unime_club_how",
+    "unime_club_program",
+    "unime_club_benefits",
+    "unime_club_referral",
+    "unime_club_faq",
+    "unime_club_final"
+  ]
+}

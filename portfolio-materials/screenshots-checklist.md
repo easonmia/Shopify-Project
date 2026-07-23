@@ -20,6 +20,7 @@ For each major section:
 
 ## Priority Sections
 
+- [ ] Unime Rewards Page desktop, mobile, Theme Editor, and FAQ interaction.
 - [ ] Press-On Nail Guide.
 - [ ] Unime FAQ Guide.
 - [ ] Arc drag media carousel.

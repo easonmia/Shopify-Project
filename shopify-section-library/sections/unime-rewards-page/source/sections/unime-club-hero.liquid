@@ -1,0 +1,352 @@
+{% liquid
+  assign account_url = routes.account_url
+  if customer == nil and request.design_mode == false
+    assign account_url = routes.storefront_login_url
+  endif
+
+  assign join_url = section.settings.join_url | default: account_url
+  assign sign_in_url = section.settings.sign_in_url | default: account_url
+  assign hero_image = section.settings.image
+  assign mobile_image = section.settings.mobile_image | default: hero_image
+  assign has_image = false
+  if hero_image != blank
+    assign has_image = true
+  endif
+%}
+
+{% style %}
+  #shopify-section-{{ section.id }} {
+    --unime-club-hero-bg: {{ section.settings.background_color }};
+    --unime-club-hero-heading: {{ section.settings.heading_color }};
+    --unime-club-hero-text: {{ section.settings.text_color }};
+    --unime-club-hero-accent: {{ section.settings.accent_color }};
+    --unime-club-hero-button: {{ section.settings.button_color }};
+    --unime-club-hero-button-text: {{ section.settings.button_text_color }};
+    --unime-club-hero-padding-top: {{ section.settings.padding_top }}px;
+    --unime-club-hero-padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<section
+  class="unime-club-hero{% unless has_image %} unime-club-hero--no-image{% endunless %} unime-club-hero--mobile-{{ section.settings.mobile_order }}"
+  aria-labelledby="UnimeClubHeroHeading-{{ section.id }}"
+>
+  <div class="unime-club-hero__inner">
+    <div class="unime-club-hero__content">
+      {% if section.settings.eyebrow != blank %}
+        <p class="unime-club-hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {% endif %}
+
+      <h1 id="UnimeClubHeroHeading-{{ section.id }}" class="unime-club-hero__heading">
+        {{ section.settings.heading | escape }}
+      </h1>
+
+      {% if section.settings.subheading != blank %}
+        <p class="unime-club-hero__subheading">{{ section.settings.subheading | escape }}</p>
+      {% endif %}
+
+      <div class="unime-club-hero__divider" aria-hidden="true">
+        <span></span><span></span>
+      </div>
+
+      {% if section.settings.body != blank %}
+        <div class="unime-club-hero__body rte">{{ section.settings.body }}</div>
+      {% endif %}
+
+      <div class="unime-club-hero__actions">
+        {% if section.settings.join_label != blank %}
+          <a class="unime-club-hero__button" href="{{ join_url }}">
+            {{ section.settings.join_label | escape }}
+          </a>
+        {% endif %}
+
+        {% if section.settings.sign_in_label != blank %}
+          <a class="unime-club-hero__sign-in" href="{{ sign_in_url }}">
+            {{ section.settings.sign_in_label | escape }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if hero_image != blank %}
+      <div class="unime-club-hero__media">
+        <picture>
+          {% if section.settings.mobile_image != blank %}
+            <source
+              media="(max-width: 749px)"
+              srcset="
+                {{ mobile_image | image_url: width: 480 }} 480w,
+                {{ mobile_image | image_url: width: 750 }} 750w,
+                {{ mobile_image | image_url: width: 960 }} 960w
+              "
+              sizes="100vw"
+            >
+          {% endif %}
+          {{
+            hero_image
+            | image_url: width: 1800
+            | image_tag:
+              loading: 'eager',
+              widths: '720, 960, 1200, 1500, 1800',
+              sizes: '(min-width: 990px) 58vw, 100vw',
+              class: 'unime-club-hero__image',
+              alt: section.settings.image_alt
+          }}
+        </picture>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .unime-club-hero {
+    background: var(--unime-club-hero-bg);
+    color: var(--unime-club-hero-text);
+    padding-block: var(--unime-club-hero-padding-top) var(--unime-club-hero-padding-bottom);
+  }
+
+  .unime-club-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(320px, 0.76fr) minmax(0, 1.24fr);
+    min-height: 560px;
+  }
+
+  .unime-club-hero--no-image .unime-club-hero__inner {
+    display: block;
+    min-height: 0;
+  }
+
+  .unime-club-hero__content {
+    align-self: center;
+    justify-self: end;
+    width: min(100%, 560px);
+    padding: clamp(54px, 7vw, 110px) clamp(28px, 6vw, 90px);
+    text-align: center;
+  }
+
+  .unime-club-hero--no-image .unime-club-hero__content {
+    justify-self: center;
+    margin-inline: auto;
+    padding-top: clamp(92px, 9vw, 132px);
+  }
+
+  .unime-club-hero__eyebrow,
+  .unime-club-hero__heading,
+  .unime-club-hero__subheading,
+  .unime-club-hero__body p {
+    margin: 0;
+  }
+
+  .unime-club-hero__eyebrow {
+    margin-bottom: 12px;
+    color: var(--unime-club-hero-accent);
+    font-family: var(--font-paragraph--family);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+  }
+
+  .unime-club-hero__heading {
+    color: var(--unime-club-hero-heading);
+    font-family: 'Playfair Display', var(--font-heading--family), Georgia, serif;
+    font-size: clamp(48px, 5.8vw, 82px);
+    font-weight: 400;
+    line-height: 0.98;
+  }
+
+  .unime-club-hero__subheading {
+    margin-top: 12px;
+    color: var(--unime-club-hero-accent);
+    font-family: 'Pinyon Script', 'Parisienne', var(--font-accent--family, var(--font-heading--family)), cursive;
+    font-size: clamp(28px, 2.7vw, 40px);
+    font-style: normal;
+    line-height: 1.15;
+  }
+
+  .unime-club-hero__divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 26px auto 24px;
+    color: var(--unime-club-hero-accent);
+  }
+
+  .unime-club-hero__divider span {
+    width: 54px;
+    height: 1px;
+    background: color-mix(in srgb, var(--unime-club-hero-accent) 38%, transparent);
+  }
+
+  .unime-club-hero__body {
+    max-width: 400px;
+    margin-inline: auto;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .unime-club-hero__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 30px;
+  }
+
+  .unime-club-hero__button,
+  .unime-club-hero__sign-in {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    text-underline-offset: 4px;
+  }
+
+  .unime-club-hero__button {
+    min-width: 236px;
+    padding: 12px 28px;
+    border: 1px solid var(--unime-club-hero-button);
+    background: var(--unime-club-hero-button);
+    color: var(--unime-club-hero-button-text);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .unime-club-hero__sign-in {
+    color: var(--unime-club-hero-accent);
+    font-size: 13px;
+  }
+
+  .unime-club-hero__button:hover {
+    filter: brightness(0.94);
+  }
+
+  .unime-club-hero__button:focus-visible,
+  .unime-club-hero__sign-in:focus-visible {
+    outline: 2px solid var(--unime-club-hero-accent);
+    outline-offset: 4px;
+  }
+
+  .unime-club-hero__media,
+  .unime-club-hero__media picture,
+  .unime-club-hero__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .unime-club-hero__media {
+    position: relative;
+    min-height: 560px;
+    overflow: hidden;
+  }
+
+  .unime-club-hero__media::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 0;
+    width: clamp(110px, 16vw, 260px);
+    background: linear-gradient(to right, var(--unime-club-hero-bg) 0%, transparent 100%);
+    content: '';
+    pointer-events: none;
+  }
+
+  .unime-club-hero__image {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  @media screen and (max-width: 989px) {
+    .unime-club-hero__inner {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .unime-club-hero__content {
+      justify-self: center;
+      width: min(100%, 680px);
+      padding: 58px 24px;
+    }
+
+    .unime-club-hero--no-image .unime-club-hero__content {
+      padding-top: 82px;
+    }
+
+    .unime-club-hero__media {
+      min-height: auto;
+      aspect-ratio: 4 / 3;
+    }
+
+    .unime-club-hero__media::before {
+      inset: 0 0 auto;
+      width: 100%;
+      height: clamp(70px, 18vw, 130px);
+      background: linear-gradient(to bottom, var(--unime-club-hero-bg) 0%, transparent 100%);
+    }
+
+    .unime-club-hero--mobile-image-first .unime-club-hero__media {
+      order: -1;
+    }
+
+    .unime-club-hero--mobile-image-first .unime-club-hero__media::before {
+      inset: auto 0 0;
+      background: linear-gradient(to bottom, transparent 0%, var(--unime-club-hero-bg) 100%);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .unime-club-hero__heading {
+      font-size: clamp(46px, 15vw, 66px);
+    }
+
+    .unime-club-hero__button {
+      width: 100%;
+      max-width: 360px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Unime Club hero",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Unime Nails rewards" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Unime Club" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "A little something for every set." },
+    { "type": "richtext", "id": "body", "label": "Body", "default": "<p>Earn points, unlock thoughtful rewards, and enjoy early access to new handmade drops.</p>" },
+    { "type": "image_picker", "id": "image", "label": "Desktop image" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image" },
+    { "type": "text", "id": "image_alt", "label": "Image alt text", "default": "Unime Nails press-on nail set in gift packaging" },
+    {
+      "type": "select",
+      "id": "mobile_order",
+      "label": "Mobile order",
+      "options": [
+        { "value": "image-first", "label": "Image first" },
+        { "value": "content-first", "label": "Content first" }
+      ],
+      "default": "image-first"
+    },
+    { "type": "header", "content": "Actions" },
+    { "type": "text", "id": "join_label", "label": "Join label", "default": "Join Unime Club" },
+    { "type": "url", "id": "join_url", "label": "Join destination" },
+    { "type": "text", "id": "sign_in_label", "label": "Sign-in label", "default": "Already a member? Sign in" },
+    { "type": "url", "id": "sign_in_url", "label": "Sign-in destination" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#fff8f3" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#8f2944" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#513f3b" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#9b3a52" },
+    { "type": "color", "id": "button_color", "label": "Button", "default": "#8f2944" },
+    { "type": "color", "id": "button_text_color", "label": "Button text", "default": "#ffffff" },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 0 }
+  ],
+  "presets": [{ "name": "Unime Club hero" }]
+}
+{% endschema %}
