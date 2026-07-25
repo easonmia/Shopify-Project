@@ -1,6 +1,7 @@
 import { Component } from '@theme/component';
 import { fetchConfig, debounce, onAnimationEnd, prefersReducedMotion, resetShimmer } from '@theme/utilities';
 import { morphSection, sectionRenderer } from '@theme/section-renderer';
+import { morph } from '@theme/morph';
 import {
   ThemeEvents,
   CartUpdateEvent,
@@ -23,22 +24,40 @@ import { cartPerformance } from '@theme/performance';
  * @extends {Component<Refs>}
  */
 class CartItemsComponent extends Component {
-  #debouncedOnChange = debounce(this.#onQuantityChange, 300).bind(this);
+  /** @type {ReturnType<typeof debounce> | undefined} */
+  #debouncedOnChange;
 
   connectedCallback() {
     super.connectedCallback();
 
+    const requestedDebounce = Number.parseInt(this.dataset.quantityDebounce || '300', 10);
+    const quantityDebounce = Number.isFinite(requestedDebounce) ? Math.max(0, requestedDebounce) : 300;
+    this.#debouncedOnChange = debounce(this.#onQuantityChange, quantityDebounce);
+
     document.addEventListener(ThemeEvents.cartUpdate, this.#handleCartUpdate);
     document.addEventListener(ThemeEvents.discountUpdate, this.handleDiscountUpdate);
-    document.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#debouncedOnChange);
+    document.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#handleQuantitySelectorUpdate);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
 
     document.removeEventListener(ThemeEvents.cartUpdate, this.#handleCartUpdate);
-    document.removeEventListener(ThemeEvents.quantitySelectorUpdate, this.#debouncedOnChange);
+    document.removeEventListener(ThemeEvents.quantitySelectorUpdate, this.#handleQuantitySelectorUpdate);
+    this.#debouncedOnChange?.cancel();
   }
+
+  /**
+   * Starts drawer feedback immediately, then applies the component-specific debounce.
+   * @param {QuantitySelectorUpdateEvent} event - The quantity selector event.
+   */
+  #handleQuantitySelectorUpdate = (event) => {
+    if (!(event.target instanceof Node) || !this.contains(event.target)) return;
+
+    this.classList.add('cart-items-pending');
+    this.setAttribute('aria-busy', 'true');
+    this.#debouncedOnChange?.(event);
+  };
 
   /**
    * Handles QuantitySelectorUpdateEvent change event.
@@ -50,7 +69,11 @@ class CartItemsComponent extends Component {
     const { quantity, cartLine: line } = event.detail;
 
     // Cart items require a line number
-    if (!line) return;
+    if (!line) {
+      this.classList.remove('cart-items-pending');
+      this.removeAttribute('aria-busy');
+      return;
+    }
 
     if (quantity === 0) {
       return this.onLineItemRemove(line);
@@ -150,13 +173,11 @@ class CartItemsComponent extends Component {
           return;
         }
 
-        const newSectionHTML = new DOMParser().parseFromString(
-          parsedResponseText.sections[this.sectionId],
-          'text/html'
-        );
+        const updatedSectionHTML = parsedResponseText.sections[this.sectionId];
+        const newSectionDocument = new DOMParser().parseFromString(updatedSectionHTML, 'text/html');
 
         // Grab the new cart item count from a hidden element
-        const newCartHiddenItemCount = newSectionHTML.querySelector('[ref="cartItemCount"]')?.textContent;
+        const newCartHiddenItemCount = newSectionDocument.querySelector('[ref="cartItemCount"]')?.textContent;
         const newCartItemCount = newCartHiddenItemCount ? parseInt(newCartHiddenItemCount, 10) : 0;
 
         // Update data-cart-quantity for all matching variants
@@ -170,7 +191,7 @@ class CartItemsComponent extends Component {
           })
         );
 
-        morphSection(this.sectionId, parsedResponseText.sections[this.sectionId]);
+        this.#morphUpdatedSection(updatedSectionHTML, newSectionDocument);
 
         this.#updateCartQuantitySelectorButtonStates();
       })
@@ -190,6 +211,32 @@ class CartItemsComponent extends Component {
   handleDiscountUpdate = (event) => {
     this.#handleCartUpdate(event);
   };
+
+  /**
+   * Updates only the Cart Drawer component when possible, while preserving the native full-section fallback.
+   * @param {string} sectionHTML - The rendered section HTML.
+   * @param {Document} [newSectionDocument] - Parsed section response.
+   */
+  #morphUpdatedSection(sectionHTML, newSectionDocument = new DOMParser().parseFromString(sectionHTML, 'text/html')) {
+    if (!this.closest('.unime-cart-drawer')) {
+      morphSection(this.sectionId, sectionHTML);
+      return;
+    }
+
+    const newCartItemsComponent = newSectionDocument.querySelector('cart-items-component');
+    if (!(newCartItemsComponent instanceof HTMLElement)) {
+      morphSection(this.sectionId, sectionHTML);
+      return;
+    }
+
+    const currentDialog = this.closest('.cart-drawer__dialog');
+    const newDialog = newSectionDocument.querySelector('.cart-drawer__dialog');
+    if (currentDialog instanceof HTMLElement && newDialog instanceof HTMLElement) {
+      currentDialog.classList.toggle('cart-drawer--empty', newDialog.classList.contains('cart-drawer--empty'));
+    }
+
+    morph(this, newCartItemsComponent);
+  }
 
   /**
    * Handles the cart error.
@@ -229,7 +276,7 @@ class CartItemsComponent extends Component {
 
     const cartItemsHtml = event.detail.data.sections?.[this.sectionId];
     if (cartItemsHtml) {
-      morphSection(this.sectionId, cartItemsHtml);
+      this.#morphUpdatedSection(cartItemsHtml);
 
       // Update button states for all cart quantity selectors after morph
       this.#updateCartQuantitySelectorButtonStates();
@@ -243,6 +290,7 @@ class CartItemsComponent extends Component {
    */
   #disableCartItems() {
     this.classList.add('cart-items-disabled');
+    this.setAttribute('aria-busy', 'true');
   }
 
   /**
@@ -250,6 +298,8 @@ class CartItemsComponent extends Component {
    */
   #enableCartItems() {
     this.classList.remove('cart-items-disabled');
+    this.classList.remove('cart-items-pending');
+    this.removeAttribute('aria-busy');
   }
 
   /**

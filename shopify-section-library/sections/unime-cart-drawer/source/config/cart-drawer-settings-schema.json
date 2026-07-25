@@ -1,0 +1,475 @@
+[
+  {
+    "name": "Cart reward progress",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "unime_cart_reward_enabled",
+        "label": "Enable cart reward progress",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "unime_cart_drawer_title",
+        "label": "Cart drawer title",
+        "default": "Your Cart"
+      },
+      {
+        "type": "text",
+        "id": "unime_cart_shipping_label",
+        "label": "Shipping label",
+        "default": "Shipping"
+      },
+      {
+        "type": "text",
+        "id": "unime_cart_shipping_value",
+        "label": "Shipping value",
+        "default": "Calculated at checkout"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_reward_threshold",
+        "label": "Reward threshold",
+        "min": 0,
+        "max": 1000,
+        "step": 10,
+        "unit": "$",
+        "default": 160,
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "text",
+        "id": "unime_cart_reward_label",
+        "label": "Progress bar accessible label",
+        "default": "Complimentary shipping progress",
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "text",
+        "id": "unime_cart_reward_before_message",
+        "label": "Before reward message",
+        "default": "You're {{ amount }} away from complimentary NZ shipping.",
+        "info": "Use {{ amount }} to show the live remaining amount.",
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "text",
+        "id": "unime_cart_reward_empty_message",
+        "label": "Empty cart message",
+        "default": "Spend {{ amount }} to unlock complimentary NZ shipping.",
+        "info": "Use {{ amount }} to show the threshold.",
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "text",
+        "id": "unime_cart_reward_success_message",
+        "label": "Reward reached message",
+        "default": "Complimentary NZ shipping is now yours.",
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_cart_reward_show_percentage",
+        "label": "Show progress percentage",
+        "default": true,
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_cart_reward_show_icon",
+        "label": "Show reward icon",
+        "default": true,
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_cart_reward_show_success_icon",
+        "label": "Show checkmark when reached",
+        "default": true,
+        "visible_if": "{{ settings.unime_cart_reward_enabled and settings.unime_cart_reward_show_icon }}"
+      },
+      {
+        "type": "header",
+        "content": "Colors"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_reward_panel_background",
+        "label": "Panel background",
+        "default": "#fffaf7",
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_reward_text_color",
+        "label": "Text",
+        "default": "#4f2927",
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_reward_border_color",
+        "label": "Border",
+        "default": "#ead4ca",
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_reward_track_color",
+        "label": "Progress track",
+        "default": "#f3e6e1",
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_reward_fill_color",
+        "label": "Progress fill",
+        "default": "#8f243e",
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_reward_icon_color",
+        "label": "Reward icon",
+        "default": "#8f243e",
+        "visible_if": "{{ settings.unime_cart_reward_enabled and settings.unime_cart_reward_show_icon }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_reward_success_icon_color",
+        "label": "Success icon",
+        "default": "#ffffff",
+        "visible_if": "{{ settings.unime_cart_reward_enabled and settings.unime_cart_reward_show_success_icon }}"
+      },
+      {
+        "type": "header",
+        "content": "Unlock glow"
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_cart_reward_glow_enabled",
+        "label": "Play glow when reward is reached",
+        "default": true,
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_reward_glow_color",
+        "label": "Glow color",
+        "default": "#f2cfc7",
+        "visible_if": "{{ settings.unime_cart_reward_enabled and settings.unime_cart_reward_glow_enabled }}"
+      },
+      {
+        "type": "select",
+        "id": "unime_cart_reward_glow_intensity",
+        "label": "Glow intensity",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "prominent",
+            "label": "Prominent"
+          }
+        ],
+        "default": "medium",
+        "visible_if": "{{ settings.unime_cart_reward_enabled and settings.unime_cart_reward_glow_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_reward_animation_duration",
+        "label": "Animation duration",
+        "min": 600,
+        "max": 1600,
+        "step": 100,
+        "unit": "ms",
+        "default": 1000,
+        "visible_if": "{{ settings.unime_cart_reward_enabled and settings.unime_cart_reward_glow_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_reward_glow_spread",
+        "label": "Glow spread",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 20,
+        "visible_if": "{{ settings.unime_cart_reward_enabled and settings.unime_cart_reward_glow_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_reward_glow_opacity",
+        "label": "Glow opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "default": 55,
+        "visible_if": "{{ settings.unime_cart_reward_enabled and settings.unime_cart_reward_glow_enabled }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_cart_reward_keep_glow",
+        "label": "Keep glow active while reward is unlocked",
+        "default": true,
+        "visible_if": "{{ settings.unime_cart_reward_enabled and settings.unime_cart_reward_glow_enabled }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_cart_reward_light_sweep",
+        "label": "Show a light sweep across the filled bar",
+        "default": true,
+        "visible_if": "{{ settings.unime_cart_reward_enabled and settings.unime_cart_reward_glow_enabled }}"
+      },
+      {
+        "type": "header",
+        "content": "Layout"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_reward_panel_padding",
+        "label": "Panel padding",
+        "min": 8,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 16,
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_reward_border_radius",
+        "label": "Panel corner radius",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 12,
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_reward_bar_height",
+        "label": "Progress bar height",
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "unit": "px",
+        "default": 5,
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_reward_top_spacing",
+        "label": "Top spacing",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 8,
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_reward_bottom_spacing",
+        "label": "Bottom spacing",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 16,
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "select",
+        "id": "unime_cart_reward_text_alignment",
+        "label": "Text alignment",
+        "options": [
+          {
+            "value": "start",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Center"
+          }
+        ],
+        "default": "start",
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_reward_mobile_text_size",
+        "label": "Mobile message text size",
+        "min": 11,
+        "max": 18,
+        "step": 1,
+        "unit": "px",
+        "default": 13,
+        "visible_if": "{{ settings.unime_cart_reward_enabled }}"
+      }
+    ]
+  },
+  {
+    "name": "Cart drawer recommendations",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "unime_cart_recommendations_enabled",
+        "label": "Enable recommendations",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "unime_cart_recommendations_heading",
+        "label": "Heading",
+        "default": "You may also love",
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "text",
+        "id": "unime_cart_recommendations_view_all_text",
+        "label": "View all text",
+        "default": "View all",
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "url",
+        "id": "unime_cart_recommendations_view_all_link",
+        "label": "View all link",
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "product_list",
+        "id": "unime_cart_recommendation_products",
+        "label": "Recommended products",
+        "limit": 12
+      },
+      {
+        "type": "collection",
+        "id": "unime_cart_recommendation_collection",
+        "label": "Fallback collection",
+        "info": "Used when no recommended products are selected."
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_recommendations_max_products",
+        "label": "Maximum products",
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "default": 3,
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_cart_recommendations_quick_add",
+        "label": "Enable quick add",
+        "default": true,
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_cart_recommendations_show_price",
+        "label": "Show product prices",
+        "default": true,
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "unime_cart_recommendations_hide_in_cart",
+        "label": "Hide products already in the cart",
+        "default": true,
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_recommendations_desktop_columns",
+        "label": "Desktop columns",
+        "min": 2,
+        "max": 4,
+        "step": 1,
+        "default": 3,
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_recommendations_mobile_card_width",
+        "label": "Mobile card width",
+        "min": 120,
+        "max": 220,
+        "step": 10,
+        "unit": "px",
+        "default": 150,
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "header",
+        "content": "Colors"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_recommendations_background",
+        "label": "Background",
+        "default": "#fffaf7",
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_recommendations_text_color",
+        "label": "Text",
+        "default": "#4f2927",
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_recommendations_button_color",
+        "label": "Quick add button",
+        "default": "#8f243e",
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_recommendations_button_text_color",
+        "label": "Quick add button text",
+        "default": "#ffffff",
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "color",
+        "id": "unime_cart_recommendations_border_color",
+        "label": "Borders",
+        "default": "#ead4ca",
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_recommendations_spacing",
+        "label": "Section spacing",
+        "min": 0,
+        "max": 48,
+        "step": 4,
+        "unit": "px",
+        "default": 24,
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      },
+      {
+        "type": "range",
+        "id": "unime_cart_recommendation_mobile_font_size",
+        "label": "Mobile product text size",
+        "min": 11,
+        "max": 18,
+        "step": 1,
+        "unit": "px",
+        "default": 12,
+        "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
+      }
+    ]
+  }
+]

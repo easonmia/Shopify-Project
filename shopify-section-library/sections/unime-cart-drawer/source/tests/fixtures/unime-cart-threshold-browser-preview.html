@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    >
+    <title>Unime cart threshold browser preview</title>
+    <link
+      rel="stylesheet"
+      href="../../assets/unime-cart-drawer.css"
+    >
+    <style>
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+        background: #fff8f4;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        font-family: Arial, sans-serif;
+      }
+
+      .preview {
+        width: min(720px, calc(100vw - 112px));
+        padding: 64px;
+      }
+
+      .unime-cart-threshold__icon img {
+        width: 19px;
+        height: 19px;
+        filter: brightness(0) invert(1);
+      }
+
+      .controls {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 54px;
+      }
+
+      .controls button {
+        padding: 10px 16px;
+        border: 1px solid #98233f;
+        border-radius: 6px;
+        color: #98233f;
+        background: #fffaf7;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview unime-cart-drawer">
+      <unime-cart-threshold
+        id="threshold"
+        class="unime-cart-threshold unime-cart-threshold--unlocked has-persistent-glow"
+        style="
+          --unime-cart-inline-space: 0px;
+          --unime-cart-threshold-panel-background: #fffaf7;
+          --unime-cart-threshold-text: #5b2428;
+          --unime-cart-threshold-border: #edcfc6;
+          --unime-cart-threshold-track: #f4e3df;
+          --unime-cart-threshold-fill: #98233f;
+          --unime-cart-threshold-icon: #98233f;
+          --unime-cart-threshold-success-icon: #fffaf7;
+          --unime-cart-threshold-glow: #e7a996;
+          --unime-cart-threshold-glow-opacity: 0.68;
+          --unime-cart-threshold-glow-spread: 24px;
+          --unime-cart-threshold-glow-intensity: 1.35;
+          --unime-cart-threshold-duration: 1000ms;
+          --unime-cart-threshold-padding: 20px;
+          --unime-cart-threshold-radius: 14px;
+          --unime-cart-threshold-bar-height: 7px;
+          --unime-cart-threshold-top-space: 0px;
+          --unime-cart-threshold-bottom-space: 0px;
+          --unime-cart-threshold-text-align: left;
+          --unime-cart-threshold-mobile-size: 13px;
+          --unime-cart-threshold-progress: 100%;
+        "
+      >
+        <div class="unime-cart-threshold__panel">
+          <span
+            class="unime-cart-threshold__icon"
+            aria-hidden="true"
+          >
+            <img
+              src="../../assets/icon-checkmark.svg"
+              alt=""
+            >
+          </span>
+          <div class="unime-cart-threshold__content">
+            <p
+              class="unime-cart-threshold__message"
+              aria-live="polite"
+            >
+              Complimentary NZ shipping is now yours.
+            </p>
+            <div class="unime-cart-threshold__progress-row">
+              <div
+                class="unime-cart-threshold__track"
+                role="progressbar"
+                aria-label="Complimentary NZ shipping"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="100"
+              >
+                <span class="unime-cart-threshold__fill">
+                  <span
+                    class="unime-cart-threshold__sweep"
+                    aria-hidden="true"
+                  ></span>
+                </span>
+              </div>
+              <span
+                class="unime-cart-threshold__percentage"
+                aria-hidden="true"
+              >
+                100%
+              </span>
+            </div>
+          </div>
+        </div>
+      </unime-cart-threshold>
+      <div class="controls">
+        <button
+          id="reached"
+          type="button"
+        >
+          Reached
+        </button>
+        <button
+          id="below"
+          type="button"
+        >
+          Below threshold
+        </button>
+      </div>
+    </main>
+    <script>
+      const threshold = document.querySelector('#threshold');
+      const message = threshold.querySelector('.unime-cart-threshold__message');
+      const progress = threshold.querySelector('[role="progressbar"]');
+      const percentage = threshold.querySelector('.unime-cart-threshold__percentage');
+
+      document.querySelector('#below').addEventListener('click', () => {
+        threshold.classList.remove('has-persistent-glow', 'unime-cart-threshold--unlocked');
+        threshold.classList.add('unime-cart-threshold--progress', 'is-glow-exiting');
+        message.textContent = "You're NZ$46 away from complimentary NZ shipping.";
+        progress.setAttribute('aria-valuenow', '71');
+        threshold.style.setProperty('--unime-cart-threshold-progress', '71%');
+        percentage.textContent = '71%';
+        window.setTimeout(() => threshold.classList.remove('is-glow-exiting'), 1200);
+      });
+
+      document.querySelector('#reached').addEventListener('click', () => {
+        threshold.classList.remove('unime-cart-threshold--progress', 'is-glow-exiting');
+        threshold.classList.add('unime-cart-threshold--unlocked', 'has-persistent-glow', 'is-unlocking');
+        message.textContent = 'Complimentary NZ shipping is now yours.';
+        progress.setAttribute('aria-valuenow', '100');
+        threshold.style.setProperty('--unime-cart-threshold-progress', '100%');
+        percentage.textContent = '100%';
+        window.setTimeout(() => threshold.classList.remove('is-unlocking'), 1000);
+      });
+    </script>
+  </body>
+</html>

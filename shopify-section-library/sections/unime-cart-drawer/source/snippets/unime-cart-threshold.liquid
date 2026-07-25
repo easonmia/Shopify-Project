@@ -1,0 +1,124 @@
+{%- doc -%}
+  Renders the merchant-configured cart reward threshold.
+
+  @param {string} [threshold_key] - Stable key used to preserve unlock state across cart section morphs.
+{%- enddoc -%}
+
+{%- if settings.unime_cart_reward_enabled -%}
+  {%- liquid
+    assign threshold_subunits = settings.unime_cart_reward_threshold | times: 100
+    assign cart_total = cart.total_price
+    assign remaining = threshold_subunits | minus: cart_total | at_least: 0
+    assign percentage = 100
+
+    if threshold_subunits > 0
+      assign percentage = cart_total | times: 100 | divided_by: threshold_subunits | round | at_most: 100 | at_least: 0
+    endif
+
+    assign reached = false
+    if threshold_subunits <= 0 or cart_total >= threshold_subunits
+      assign reached = true
+    endif
+
+    if settings.currency_code_enabled_cart_total
+      assign formatted_threshold = threshold_subunits | money_with_currency
+      assign formatted_remaining = remaining | money_with_currency
+    else
+      assign formatted_threshold = threshold_subunits | money
+      assign formatted_remaining = remaining | money
+    endif
+
+    if cart_total == 0
+      assign threshold_state = 'empty'
+      assign threshold_message = settings.unime_cart_reward_empty_message | replace: '{{ amount }}', formatted_threshold
+    elsif reached
+      assign threshold_state = 'unlocked'
+      assign threshold_message = settings.unime_cart_reward_success_message
+    else
+      assign threshold_state = 'progress'
+      assign threshold_message = settings.unime_cart_reward_before_message | replace: '{{ amount }}', formatted_remaining
+    endif
+
+    case settings.unime_cart_reward_glow_intensity
+      when 'prominent'
+        assign glow_intensity = 1.35
+      when 'medium'
+        assign glow_intensity = 1
+      else
+        assign glow_intensity = 0.7
+    endcase
+
+    assign glow_opacity = settings.unime_cart_reward_glow_opacity | divided_by: 100.0
+    assign stable_threshold_key = threshold_key | default: 'cart-drawer'
+  -%}
+
+  <unime-cart-threshold
+    class="unime-cart-threshold {% case threshold_state %}{% when 'empty' %}unime-cart-threshold--empty{% when 'unlocked' %}unime-cart-threshold--unlocked{% else %}unime-cart-threshold--progress{% endcase %}{% if reached and settings.unime_cart_reward_glow_enabled and settings.unime_cart_reward_keep_glow %} has-persistent-glow{% endif %}"
+    data-threshold-key="{{ stable_threshold_key }}"
+    data-reached="{% if reached %}true{% else %}false{% endif %}"
+    data-glow-enabled="{{ settings.unime_cart_reward_glow_enabled }}"
+    data-animation-duration="{{ settings.unime_cart_reward_animation_duration }}"
+    style="
+      --unime-cart-threshold-panel-background: {{ settings.unime_cart_reward_panel_background }};
+      --unime-cart-threshold-text: {{ settings.unime_cart_reward_text_color }};
+      --unime-cart-threshold-border: {{ settings.unime_cart_reward_border_color }};
+      --unime-cart-threshold-track: {{ settings.unime_cart_reward_track_color }};
+      --unime-cart-threshold-fill: {{ settings.unime_cart_reward_fill_color }};
+      --unime-cart-threshold-icon: {{ settings.unime_cart_reward_icon_color }};
+      --unime-cart-threshold-success-icon: {{ settings.unime_cart_reward_success_icon_color }};
+      --unime-cart-threshold-glow: {{ settings.unime_cart_reward_glow_color }};
+      --unime-cart-threshold-glow-opacity: {{ glow_opacity }};
+      --unime-cart-threshold-glow-spread: {{ settings.unime_cart_reward_glow_spread }}px;
+      --unime-cart-threshold-glow-intensity: {{ glow_intensity }};
+      --unime-cart-threshold-duration: {{ settings.unime_cart_reward_animation_duration }}ms;
+      --unime-cart-threshold-padding: {{ settings.unime_cart_reward_panel_padding }}px;
+      --unime-cart-threshold-radius: {{ settings.unime_cart_reward_border_radius }}px;
+      --unime-cart-threshold-bar-height: {{ settings.unime_cart_reward_bar_height }}px;
+      --unime-cart-threshold-top-space: {{ settings.unime_cart_reward_top_spacing }}px;
+      --unime-cart-threshold-bottom-space: {{ settings.unime_cart_reward_bottom_spacing }}px;
+      --unime-cart-threshold-text-align: {{ settings.unime_cart_reward_text_alignment }};
+      --unime-cart-threshold-mobile-size: {{ settings.unime_cart_reward_mobile_text_size }}px;
+      --unime-cart-threshold-progress: {{ percentage }}%;
+    "
+  >
+    <div class="unime-cart-threshold__panel">
+      {% if settings.unime_cart_reward_show_icon %}
+        <span class="unime-cart-threshold__icon" aria-hidden="true">
+          {% if reached and settings.unime_cart_reward_show_success_icon %}
+            {{- 'icon-checkmark.svg' | inline_asset_content -}}
+          {% else %}
+            {{- 'icon-discount.svg' | inline_asset_content -}}
+          {% endif %}
+        </span>
+      {% endif %}
+
+      <div class="unime-cart-threshold__content">
+        {% if settings.unime_cart_reward_label != blank %}
+          <span class="visually-hidden">{{ settings.unime_cart_reward_label | escape }}</span>
+        {% endif %}
+        <p class="unime-cart-threshold__message" aria-live="polite">
+          {{ threshold_message | escape }}
+        </p>
+        <div class="unime-cart-threshold__progress-row">
+          <div
+            class="unime-cart-threshold__track"
+            role="progressbar"
+            aria-label="{{ settings.unime_cart_reward_label | escape }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="{{ percentage }}"
+          >
+            <span class="unime-cart-threshold__fill">
+              {% if settings.unime_cart_reward_light_sweep %}
+                <span class="unime-cart-threshold__sweep" aria-hidden="true"></span>
+              {% endif %}
+            </span>
+          </div>
+          {% if settings.unime_cart_reward_show_percentage %}
+            <span class="unime-cart-threshold__percentage" aria-hidden="true">{{ percentage }}%</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </unime-cart-threshold>
+{%- endif -%}

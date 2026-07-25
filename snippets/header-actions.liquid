@@ -78,14 +78,23 @@
   {% endif %}
 
   {% if settings.cart_type == 'drawer' and template.name != 'cart' %}
+    {{ 'unime-cart-drawer.css' | asset_url | stylesheet_tag }}
+
     <script
       src="{{ 'cart-drawer.js' | asset_url }}"
       type="module"
       fetchpriority="low"
     ></script>
 
+    <script
+      src="{{ 'unime-cart-product-drawer.js' | asset_url }}"
+      type="module"
+      fetchpriority="low"
+    ></script>
+
     <cart-drawer-component
-      class="cart-drawer"
+      class="cart-drawer unime-cart-drawer"
+      style="--unime-cart-accent: {{ settings.unime_cart_reward_fill_color }};"
       {{ block.shopify_attributes }}
       {% if settings.auto_open_cart_drawer %}
         auto-open
@@ -105,91 +114,94 @@
       <dialog
         ref="dialog"
         class="cart-drawer__dialog dialog-modal dialog-drawer color-{{ settings.drawer_color_scheme }}{% if cart.empty? %} cart-drawer--empty{%endif%}"
-        aria-labelledby="{% if cart.empty? %}cart-drawer-heading-empty{% else %}cart-drawer-heading{% endif %}"
+        aria-labelledby="cart-drawer-heading"
         scroll-lock
-        cart-summary-sticky="true"
       >
         <div class="cart-drawer__inner">
           <cart-items-component
             class="cart-items-component"
             data-section-id="{{ section.id }}"
+            data-quantity-debounce="120"
           >
-            {%- if cart.empty? -%}
-              <div class="cart-drawer__header">
-                <button
-                  ref="closeButton"
-                  on:click="cart-drawer-component/close"
-                  class="button close-button cart-drawer__close-button button-unstyled"
-                  aria-label="{{ 'actions.close_dialog' | t }}"
-                >
-                  <span class="svg-wrapper">
-                    {{- 'icon-close.svg' | inline_asset_content -}}
-                  </span>
-                </button>
-              </div>
-
-              <div
-                class="cart-drawer__content motion-reduce"
-                aria-label="{{ 'accessibility.cart' | t }}"
+            <div
+              class="cart-drawer__header"
+              id="cart-drawer-header"
+            >
+              <h2
+                class="cart-drawer__heading"
+                id="cart-drawer-heading"
               >
-                <h2
-                  class="cart-drawer__heading h4 cart-drawer__heading--empty"
-                  id="cart-drawer-heading-empty"
-                >
-                  {{ 'content.your_cart_is_empty' | t }}
-                </h2>
+                {{ settings.unime_cart_drawer_title | escape }}
+              </h2>
 
-                <div class="cart-drawer__items">
+              <button
+                ref="closeButton"
+                on:click="cart-drawer-component/close"
+                class="button close-button cart-drawer__close-button button-unstyled"
+                aria-label="{{ 'actions.close_dialog' | t }}"
+              >
+                <span class="svg-wrapper">
+                  {{- 'icon-close.svg' | inline_asset_content -}}
+                </span>
+              </button>
+            </div>
+
+            <div
+              class="cart-drawer__content motion-reduce"
+              aria-label="{{ 'accessibility.cart' | t }}"
+            >
+              <div class="unime-cart-drawer__body">
+                {% render 'unime-cart-threshold', threshold_key: section.id %}
+
+                <div class="cart-drawer__items{% if cart.empty? %} unime-cart-drawer__empty{% endif %}">
                   {% render 'cart-products', drawer_context: 'drawer' %}
                 </div>
+
+                {%- unless cart.empty? -%}
+                  <div class="cart-drawer__summary">
+                    {% render 'cart-summary', drawer_context: 'drawer' %}
+                  </div>
+
+                  {% render 'unime-cart-recommendations', section_id: section.id, block: block %}
+                {%- endunless -%}
               </div>
-            {%- else -%}
-              <div
-                class="cart-drawer__header"
-                id="cart-drawer-header"
-              >
-                <h2
-                  class="cart-drawer__heading h4"
-                  id="cart-drawer-heading"
-                >
-                  {{ 'content.cart_title' | t }}
-                  {% render 'cart-bubble' %}
-                </h2>
-
-                <button
-                  ref="closeButton"
-                  on:click="cart-drawer-component/close"
-                  class="button close-button cart-drawer__close-button button-unstyled"
-                  aria-label="{{ 'actions.close_dialog' | t }}"
-                >
-                  <span class="svg-wrapper">
-                    {{- 'icon-close.svg' | inline_asset_content -}}
-                  </span>
-                </button>
-              </div>
-
-              <scroll-hint
-                class="cart-drawer__content motion-reduce"
-                aria-label="{{ 'accessibility.cart' | t }}"
-                style="--header-height: 60px;"
-              >
-                <scroll-hint
-                  class="cart-drawer__items"
-                >
-                  {% render 'cart-products', drawer_context: 'drawer' %}
-                </scroll-hint>
-
-                <div
-                  class="cart-drawer__summary"
-                >
-                  {% render 'cart-summary' %}
-                </div>
-              </scroll-hint>
-            {%- endif -%}
+            </div>
           </cart-items-component>
         </div>
       </dialog>
     </cart-drawer-component>
+
+    <unime-cart-product-drawer
+      style="--unime-cart-accent: {{ settings.unime_cart_reward_fill_color }};"
+    >
+      <dialog
+        id="unime-cart-product-drawer"
+        ref="dialog"
+        class="unime-cart-product-drawer__dialog dialog-modal dialog-drawer color-{{ settings.drawer_color_scheme }}"
+        aria-label="{{ 'actions.choose' | t }}"
+        scroll-lock
+      >
+        <button
+          ref="closeButton"
+          on:click="/closeDialog"
+          class="button button-unstyled close-button unime-cart-product-drawer__close"
+          aria-label="{{ 'actions.close_dialog' | t }}"
+          autofocus
+        >
+          <span
+            class="svg-wrapper"
+            aria-hidden="true"
+          >
+            {{- 'icon-close.svg' | inline_asset_content -}}
+          </span>
+        </button>
+
+        <div
+          ref="content"
+          class="unime-cart-product-drawer__content"
+        ></div>
+      </dialog>
+    </unime-cart-product-drawer>
   {% else %}
     <a
       href="{{ routes.cart_url }}"

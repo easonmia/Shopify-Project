@@ -13,6 +13,7 @@
 | One Two Title | `sections/section-one-two-tiles.liquid` | Layout / Editorial | Documentation placeholder | Theme Editor list only | No | Medium |
 | Press-On Nail Guide | `sections/press-on-guide.liquid` | Tutorial / Guide | Documentation placeholder | Theme Editor list only | No | Very high |
 | Promo Newsletter Popup | `sections/unime-promo-popup.liquid` | Marketing / Newsletter | Source added to library | Local desktop/mobile/teaser added | Yes | Very high |
+| Unime Cart Drawer | Cart drawer snippets + assets | Cart / Conversion | Source, tests, and bilingual documentation added | Local desktop/mobile states added; Shopify preview pending | Yes | Very high |
 | Unime Rewards Page | `templates/page.unime-club.json` + 7 sections | Page / Loyalty Marketing | Source and bilingual documentation added | Desktop/mobile/GIF still required | Yes | Very high |
 | Seven Banner Title | `sections/section-seven-banner-title.liquid` | Hero / Banner | Documentation placeholder | Theme Editor list only | No | Medium |
 | Three Banner Title | `sections/section-three-banner-title.liquid` | Hero / Banner | Documentation placeholder | Theme Editor list only | No | Medium |
@@ -36,5 +37,6 @@
 - Theme Editor settings screenshot for complex sections.
 - GIF or video for interactive carousel, FAQ, and guide behaviours.
 - Unpublished-theme screenshot, Theme Editor screenshot, and close-to-teaser GIF for Promo Newsletter Popup.
+- Unpublished-theme desktop/mobile screenshots, interaction GIF, Theme Editor screenshot, and safe Preview URL for Unime Cart Drawer.
 - Desktop/mobile storefront screenshots, Theme Editor screenshot, FAQ GIF, and safe Preview URL for Unime Rewards Page.
 - Accessibility and manual testing notes.
