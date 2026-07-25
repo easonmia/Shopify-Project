@@ -1,0 +1,312 @@
+{%- doc -%}
+  Renders optional Cart Drawer product recommendations from merchant-managed resources.
+
+  @param {string} section_id - Section ID used by product forms and drawer templates.
+{%- enddoc -%}
+
+{% liquid
+  assign recommendation_products = settings.unime_cart_recommendation_products
+  assign all_products_fallback = collections['all'].products
+  assign fallback_products = all_products_fallback
+  if settings.unime_cart_recommendation_collection != blank
+    assign fallback_products = settings.unime_cart_recommendation_collection.products | concat: all_products_fallback
+  endif
+
+  if recommendation_products == blank
+    assign recommendation_candidates = fallback_products
+  else
+    assign recommendation_candidates = recommendation_products | concat: fallback_products
+  endif
+
+  assign recommendation_limit = settings.unime_cart_recommendations_max_products | default: 3
+  assign recommendation_view_all_url = settings.unime_cart_recommendations_view_all_link
+  if recommendation_view_all_url == blank and settings.unime_cart_recommendation_collection != blank
+    assign recommendation_view_all_url = settings.unime_cart_recommendation_collection.url
+  endif
+  if recommendation_view_all_url == blank
+    assign recommendation_view_all_url = routes.all_products_collection_url
+  endif
+
+  assign recommendation_count = 0
+  assign rendered_product_ids = '|'
+%}
+
+{% capture recommendation_cards %}
+  {% for product in recommendation_candidates limit: 50 %}
+    {% assign product_key = '|' | append: product.id | append: '|' %}
+    {% liquid
+      assign product_can_render = true
+
+      unless product.available
+        assign product_can_render = false
+      endunless
+
+      if rendered_product_ids contains product_key
+        assign product_can_render = false
+      endif
+
+      if product_can_render and settings.unime_cart_recommendations_hide_in_cart
+        for cart_item in cart.items
+          if cart_item.product.id == product.id
+            assign product_can_render = false
+            break
+          endif
+        endfor
+      endif
+
+      assign product_template_id = 'UnimeCartProductTemplate-' | append: section_id | append: '-' | append: product.id
+      assign product_form_id = 'UnimeCartProductForm-' | append: section_id | append: '-' | append: product.id
+      assign selected_variant = product.selected_or_first_available_variant
+      assign add_to_cart_text = 'actions.add_to_cart' | t
+      assign choose_options_text = 'actions.choose' | t
+    %}
+
+    {% if product_can_render %}
+      <article class="unime-cart-recommendations__card">
+        <a
+          class="unime-cart-recommendations__image-link"
+          href="{{ product.url }}"
+          aria-label="{{ product.title | escape }}"
+        >
+          {% if product.featured_image %}
+            {{
+              product.featured_image
+              | image_url: width: 420
+              | image_tag:
+                class: 'unime-cart-recommendations__image',
+                loading: 'lazy',
+                widths: '160, 240, 320, 420',
+                sizes: '(max-width: 749px) 42vw, 150px',
+                alt: product.featured_image.alt
+            }}
+          {% endif %}
+        </a>
+
+        <div class="unime-cart-recommendations__details">
+          <a
+            class="unime-cart-recommendations__title"
+            href="{{ product.url }}"
+          >
+            {{- product.title -}}
+          </a>
+          {% if settings.unime_cart_recommendations_show_price %}
+            <span class="unime-cart-recommendations__price">
+              {%- if settings.currency_code_enabled_product_cards -%}
+                {{- product.price | money_with_currency -}}
+              {%- else -%}
+                {{- product.price | money -}}
+              {%- endif -%}
+            </span>
+          {% endif %}
+        </div>
+
+        {% if settings.unime_cart_recommendations_quick_add and product.available %}
+          <button
+            class="button unime-cart-recommendations__choose-button"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="unime-cart-product-drawer"
+            data-unime-product-drawer-trigger
+            data-product-template="{{ product_template_id }}"
+          >
+            {{- choose_options_text -}}
+          </button>
+
+          <template
+            id="{{ product_template_id }}"
+            class="unime-cart-product-template"
+          >
+            <article
+              class="unime-cart-product-drawer__product"
+              data-unime-cart-product
+            >
+              <div class="unime-cart-product-drawer__media">
+                {% if product.featured_image %}
+                  {{
+                    product.featured_image
+                    | image_url: width: 1200
+                    | image_tag:
+                      class: 'unime-cart-product-drawer__image',
+                      loading: 'eager',
+                      widths: '320, 480, 720, 960, 1200',
+                      sizes: '(max-width: 749px) 100vw, 520px',
+                      alt: product.featured_image.alt
+                  }}
+                {% endif %}
+              </div>
+
+              <div class="unime-cart-product-drawer__details">
+                <a
+                  class="unime-cart-product-drawer__title"
+                  href="{{ product.url }}"
+                >
+                  {{- product.title -}}
+                </a>
+
+                <span
+                  class="unime-cart-product-drawer__price"
+                  data-unime-product-price
+                >
+                  {%- if settings.currency_code_enabled_product_cards -%}
+                    {{- selected_variant.price | money_with_currency -}}
+                  {%- else -%}
+                    {{- selected_variant.price | money -}}
+                  {%- endif -%}
+                </span>
+
+                <product-form-component
+                  data-section-id="{{ section_id }}"
+                  data-product-id="{{ product.id }}"
+                  on:submit="/handleSubmit"
+                  class="unime-cart-product-drawer__form"
+                >
+                  <div
+                    class="visually-hidden"
+                    aria-live="assertive"
+                    role="status"
+                    aria-atomic="true"
+                    ref="liveRegion"
+                  ></div>
+
+                  {%- form 'product',
+                    product,
+                    id: product_form_id,
+                    novalidate: 'novalidate',
+                    data-type: 'add-to-cart-form'
+                  -%}
+                    <input
+                      type="hidden"
+                      name="id"
+                      ref="variantId"
+                      value="{{ selected_variant.id }}"
+                      {% unless selected_variant.available %}
+                        disabled
+                      {% endunless %}
+                    >
+                    <input
+                      type="hidden"
+                      name="quantity"
+                      value="1"
+                    >
+
+                    <div class="unime-cart-product-drawer__options">
+                      {% for option in product.options_with_values %}
+                        <fieldset
+                          class="unime-cart-product-drawer__option"
+                          data-option-position="{{ option.position }}"
+                        >
+                          <legend>{{ option.name }}</legend>
+
+                          <div class="unime-cart-product-drawer__values">
+                            {% for value in option.values %}
+                              {% assign option_input_id = 'UnimeCartOption-'
+                                | append: section_id
+                                | append: '-'
+                                | append: product.id
+                                | append: '-'
+                                | append: option.position
+                                | append: '-'
+                                | append: forloop.index0
+                              %}
+                              <input
+                                class="visually-hidden"
+                                type="radio"
+                                id="{{ option_input_id }}"
+                                name="unime-option-{{ product.id }}-{{ option.position }}"
+                                value="{{ value | escape }}"
+                                data-unime-product-option
+                                data-option-position="{{ option.position }}"
+                                {% if value.selected %}
+                                  checked
+                                {% endif %}
+                              >
+                              <label
+                                for="{{ option_input_id }}"
+                                data-unime-product-option-label
+                              >
+                                {{- value -}}
+                              </label>
+                            {% endfor %}
+                          </div>
+                        </fieldset>
+                      {% endfor %}
+                    </div>
+
+                    {% render 'add-to-cart-button',
+                      add_to_cart_text: add_to_cart_text,
+                      class: 'unime-cart-product-drawer__submit add-to-cart-button',
+                      can_add_to_cart: selected_variant.available,
+                      product: product
+                    %}
+
+                    <script
+                      type="application/json"
+                      data-unime-product-variants
+                    >
+                      [
+                        {%- for variant in product.variants -%}
+                          {
+                            "id": {{ variant.id | json }},
+                            "available": {{ variant.available | json }},
+                            "options": {{ variant.options | json }},
+                            "price": {% if settings.currency_code_enabled_product_cards %}{{ variant.price | money_with_currency | json }}{% else %}{{ variant.price | money | json }}{% endif %},
+                            "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 1200 | json }}{% else %}null{% endif %}
+                          }{% unless forloop.last %},{% endunless %}
+                        {%- endfor -%}
+                      ]
+                    </script>
+                  {%- endform -%}
+                </product-form-component>
+              </div>
+            </article>
+          </template>
+        {% endif %}
+      </article>
+
+      {% liquid
+        assign rendered_product_ids = rendered_product_ids | append: product.id | append: '|'
+        assign recommendation_count = recommendation_count | plus: 1
+        if recommendation_count >= recommendation_limit
+          break
+        endif
+      %}
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+
+{% if settings.unime_cart_recommendations_enabled and recommendation_count > 0 %}
+  <section
+    class="unime-cart-recommendations"
+    aria-labelledby="unime-cart-recommendations-heading"
+    style="
+      --unime-cart-recommendations-background: {{ settings.unime_cart_recommendations_background }};
+      --unime-cart-recommendations-text: {{ settings.unime_cart_recommendations_text_color }};
+      --unime-cart-recommendations-button: {{ settings.unime_cart_recommendations_button_color }};
+      --unime-cart-recommendations-button-text: {{ settings.unime_cart_recommendations_button_text_color }};
+      --unime-cart-recommendations-border: {{ settings.unime_cart_recommendations_border_color }};
+      --unime-cart-recommendations-spacing: {{ settings.unime_cart_recommendations_spacing }}px;
+      --unime-cart-recommendations-columns: {{ settings.unime_cart_recommendations_desktop_columns }};
+      --unime-cart-recommendations-mobile-width: {{ settings.unime_cart_recommendations_mobile_card_width }}px;
+      --unime-cart-recommendations-mobile-font-size: {{ settings.unime_cart_recommendation_mobile_font_size }}px;
+    "
+  >
+    <div class="unime-cart-recommendations__header">
+      <h3
+        class="unime-cart-recommendations__heading"
+        id="unime-cart-recommendations-heading"
+      >
+        {{ settings.unime_cart_recommendations_heading }}
+      </h3>
+      <a
+        class="unime-cart-recommendations__view-all"
+        href="{{ recommendation_view_all_url }}"
+      >
+        {{ settings.unime_cart_recommendations_view_all_text }}
+      </a>
+    </div>
+
+    <div class="unime-cart-recommendations__grid">
+      {{ recommendation_cards }}
+    </div>
+  </section>
+{% endif %}
