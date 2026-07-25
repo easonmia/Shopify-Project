@@ -1,6 +1,8 @@
 import { DialogComponent, DialogOpenEvent } from '@theme/dialog';
 import { CartAddEvent } from '@theme/events';
 
+const thresholdStates = new Map();
+
 /**
  * A custom element that manages a cart drawer.
  *
@@ -26,6 +28,8 @@ class CartDrawerComponent extends DialogComponent {
   }
 
   #handleCartAdd = () => {
+    if (document.querySelector('unime-cart-product-drawer dialog[open]')) return;
+
     if (this.hasAttribute('auto-open')) {
       this.showDialog();
     }
@@ -52,6 +56,11 @@ class CartDrawerComponent extends DialogComponent {
     const { dialog } = /** @type {Refs} */ (this.refs);
     if (!dialog) return;
 
+    if (this.classList.contains('unime-cart-drawer')) {
+      dialog.setAttribute('cart-summary-sticky', 'false');
+      return;
+    }
+
     // Refs do not cross nested `*-component` boundaries (e.g., `cart-items-component`), so we query within the dialog.
     const content = dialog.querySelector('.cart-drawer__content');
     const summary = dialog.querySelector('.cart-drawer__summary');
@@ -71,4 +80,74 @@ class CartDrawerComponent extends DialogComponent {
 
 if (!customElements.get('cart-drawer-component')) {
   customElements.define('cart-drawer-component', CartDrawerComponent);
+}
+
+class UnimeCartThreshold extends HTMLElement {
+  static observedAttributes = ['data-reached'];
+
+  /** @type {number | undefined} */
+  #animationTimeout;
+
+  /** @type {number | undefined} */
+  #exitTimeout;
+
+  connectedCallback() {
+    this.#sync(true);
+  }
+
+  disconnectedCallback() {
+    if (this.#animationTimeout) window.clearTimeout(this.#animationTimeout);
+    if (this.#exitTimeout) window.clearTimeout(this.#exitTimeout);
+  }
+
+  /**
+   * @param {string} name
+   * @param {string | null} oldValue
+   */
+  attributeChangedCallback(name, oldValue) {
+    if (name !== 'data-reached' || oldValue === null || !this.isConnected) return;
+    this.#sync(true);
+  }
+
+  /**
+   * @param {boolean} allowAnimation
+   */
+  #sync(allowAnimation) {
+    const key = this.dataset.thresholdKey || 'cart-drawer';
+    const reached = this.dataset.reached === 'true';
+    const previousReached = thresholdStates.get(key);
+    const glowEnabled = this.dataset.glowEnabled === 'true';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    thresholdStates.set(key, reached);
+
+    if (!reached) {
+      this.classList.remove('is-unlocking');
+      if (this.#animationTimeout) window.clearTimeout(this.#animationTimeout);
+      if (previousReached === true && reached === false && glowEnabled && !reducedMotion) {
+        this.classList.add('is-glow-exiting');
+        if (this.#exitTimeout) window.clearTimeout(this.#exitTimeout);
+        this.#exitTimeout = window.setTimeout(() => {
+          this.classList.remove('is-glow-exiting');
+        }, 1200);
+      }
+      return;
+    }
+
+    this.classList.remove('is-glow-exiting');
+    if (this.#exitTimeout) window.clearTimeout(this.#exitTimeout);
+
+    if (allowAnimation && glowEnabled && !reducedMotion && previousReached === false && reached === true) {
+      const duration = Number.parseInt(this.dataset.animationDuration || '1000', 10);
+      this.classList.add('is-unlocking');
+      if (this.#animationTimeout) window.clearTimeout(this.#animationTimeout);
+      this.#animationTimeout = window.setTimeout(() => {
+        this.classList.remove('is-unlocking');
+      }, Number.isFinite(duration) ? duration : 1000);
+    }
+  }
+}
+
+if (!customElements.get('unime-cart-threshold')) {
+  customElements.define('unime-cart-threshold', UnimeCartThreshold);
 }
