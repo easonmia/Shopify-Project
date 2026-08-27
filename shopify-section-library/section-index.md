@@ -14,6 +14,7 @@
 | Press-On Nail Guide | `sections/press-on-guide.liquid` | Tutorial / Guide | Documentation placeholder | Theme Editor list only | No | Very high |
 | Promo Newsletter Popup | `sections/unime-promo-popup.liquid` | Marketing / Newsletter | Source added to library | Local desktop/mobile/teaser added | Yes | Very high |
 | Unime Cart Drawer | Cart drawer snippets + assets | Cart / Conversion | Source, tests, and bilingual documentation added | Local desktop/mobile states added; Shopify preview pending | Yes | Very high |
+| Unime Papillon Garden | `sections/unime-papillon-garden/` | Hero / Campaign | Source, tests, and bilingual documentation added | Shopify Theme Preview pending separate authorization | Yes | Very high |
 | Unime Rewards Page | `templates/page.unime-club.json` + 7 sections | Page / Loyalty Marketing | Source and bilingual documentation added | Desktop/mobile/GIF still required | Yes | Very high |
 | Seven Banner Title | `sections/section-seven-banner-title.liquid` | Hero / Banner | Documentation placeholder | Theme Editor list only | No | Medium |
 | Three Banner Title | `sections/section-three-banner-title.liquid` | Hero / Banner | Documentation placeholder | Theme Editor list only | No | Medium |

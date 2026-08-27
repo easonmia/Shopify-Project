@@ -92,3 +92,20 @@ test('section schema exposes the approved merchant controls and preset', async (
 
   assert.equal(schema.presets?.[0]?.name, 'Buttons Full Img Second');
 });
+
+test('component library copies match theme source exactly', async () => {
+  const section = await read('sections/unime-papillon-garden.liquid');
+  const css = await read('assets/unime-papillon-garden.css');
+  const librarySection = await read(
+    'shopify-section-library/sections/unime-papillon-garden/source/sections/unime-papillon-garden.liquid'
+  );
+  const libraryCss = await read(
+    'shopify-section-library/sections/unime-papillon-garden/source/assets/unime-papillon-garden.css'
+  );
+  const readme = await read('shopify-section-library/sections/unime-papillon-garden/README.md');
+
+  assert.equal(librarySection, section);
+  assert.equal(libraryCss, css);
+  assert.match(readme, /local structural validation/i);
+  assert.match(readme, /Shopify Theme Preview remains pending separate authorization/);
+});
