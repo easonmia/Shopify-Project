@@ -1,0 +1,167 @@
+{{ 'unime-papillon-garden.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign desktop_background_image = section.settings.desktop_background_image
+  assign mobile_background_image = section.settings.mobile_background_image | default: desktop_background_image
+  assign desktop_background_fallback = desktop_background_image | default: mobile_background_image
+  assign desktop_text_art = section.settings.desktop_text_art
+  assign mobile_text_art = section.settings.mobile_text_art | default: desktop_text_art
+  assign desktop_text_art_fallback = desktop_text_art | default: mobile_text_art
+  assign cta_label = section.settings.cta_label
+  assign cta_link = section.settings.cta_link
+  assign cta_accessible_label = section.settings.cta_accessible_label | default: cta_label
+%}
+
+<section
+  class="unime-papillon-garden unime-papillon-garden--{{ section.settings.width_mode }}{% if section.settings.enable_entrance_motion %} unime-papillon-garden--entrance-motion{% endif %}"
+  data-section-id="{{ section.id }}"
+>
+  <div class="unime-papillon-garden__frame">
+    {% if desktop_background_fallback != blank %}
+      <picture class="unime-papillon-garden__background" aria-hidden="true">
+        {% if mobile_background_image != blank %}
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ mobile_background_image | image_url: width: 1200 }}"
+          >
+        {% endif %}
+        {{
+          desktop_background_fallback
+          | image_url: width: 2400
+          | image_tag:
+            alt: '',
+            class: 'unime-papillon-garden__background-image',
+            loading: 'lazy',
+            widths: '750, 1100, 1500, 1800, 2200, 2400',
+            sizes: '100vw'
+        }}
+      </picture>
+    {% else %}
+      <div class="unime-papillon-garden__background-placeholder" aria-hidden="true"></div>
+    {% endif %}
+
+    <div class="unime-papillon-garden__content">
+      <h2 class="visually-hidden">Papillon Garden</h2>
+      <p class="visually-hidden">A dreamy butterfly garden. Handmade beauty for your fingertips.</p>
+
+      {% if desktop_text_art_fallback != blank %}
+        <picture class="unime-papillon-garden__text-art" aria-hidden="true">
+          {% if mobile_text_art != blank %}
+            <source
+              media="(max-width: 749px)"
+              srcset="{{ mobile_text_art | image_url: width: 1200 }}"
+            >
+          {% endif %}
+          {{
+            desktop_text_art_fallback
+            | image_url: width: 2000
+            | image_tag:
+              alt: '',
+              class: 'unime-papillon-garden__text-art-image',
+              loading: 'lazy',
+              widths: '750, 1100, 1500, 1800, 2000',
+              sizes: '100vw'
+          }}
+        </picture>
+      {% endif %}
+
+      {% if cta_label != blank and cta_link != blank %}
+        <a
+          class="unime-papillon-garden__cta"
+          href="{{ cta_link }}"
+          aria-label="{{ cta_accessible_label | default: cta_label | escape }}"
+        >
+          <span class="unime-papillon-garden__cta-mark" aria-hidden="true">✥</span>
+          <span class="unime-papillon-garden__cta-label">{{ cta_label | escape }}</span>
+          <span class="unime-papillon-garden__cta-mark" aria-hidden="true">✥</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Buttons Full Img Second",
+  "tag": "section",
+  "class": "shopify-section--papillon-garden",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Campaign artwork"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_background_image",
+      "label": "Desktop background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_background_image",
+      "label": "Mobile background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_text_art",
+      "label": "Desktop transparent text artwork"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_text_art",
+      "label": "Mobile transparent text artwork"
+    },
+    {
+      "type": "header",
+      "content": "Call to action"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label",
+      "default": "EXPLORE THE COLLECTION"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "text",
+      "id": "cta_accessible_label",
+      "label": "Button accessible label",
+      "info": "Optional. Used by screen readers when more context is helpful."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Width",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "page",
+          "label": "Page width"
+        }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_entrance_motion",
+      "label": "Enable gentle entrance motion",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Buttons Full Img Second"
+    }
+  ]
+}
+{% endschema %}
