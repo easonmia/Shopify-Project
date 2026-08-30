@@ -15,6 +15,14 @@
 <section
   class="unime-papillon-garden unime-papillon-garden--{{ section.settings.width_mode }}{% if section.settings.enable_entrance_motion %} unime-papillon-garden--entrance-motion{% endif %}"
   data-section-id="{{ section.id }}"
+  style="
+    --papillon-cta-width-desktop: {{ section.settings.desktop_cta_width }}%;
+    --papillon-cta-x-desktop: {{ section.settings.desktop_cta_horizontal }}%;
+    --papillon-cta-bottom-desktop: {{ section.settings.desktop_cta_bottom }}%;
+    --papillon-cta-width-mobile: {{ section.settings.mobile_cta_width }}%;
+    --papillon-cta-x-mobile: {{ section.settings.mobile_cta_horizontal }}%;
+    --papillon-cta-bottom-mobile: {{ section.settings.mobile_cta_bottom }}%;
+  "
 >
   <div class="unime-papillon-garden__frame">
     {% if desktop_background_fallback != blank %}
@@ -71,9 +79,11 @@
           href="{{ cta_link }}"
           aria-label="{{ cta_accessible_label | default: cta_label | escape }}"
         >
-          <span class="unime-papillon-garden__cta-mark" aria-hidden="true">✥</span>
+          <span class="unime-papillon-garden__cta-line unime-papillon-garden__cta-line--top" aria-hidden="true"></span>
+          <span class="unime-papillon-garden__cta-mark unime-papillon-garden__cta-mark--left" aria-hidden="true">✥</span>
           <span class="unime-papillon-garden__cta-label">{{ cta_label | escape }}</span>
-          <span class="unime-papillon-garden__cta-mark" aria-hidden="true">✥</span>
+          <span class="unime-papillon-garden__cta-mark unime-papillon-garden__cta-mark--right" aria-hidden="true">✥</span>
+          <span class="unime-papillon-garden__cta-line unime-papillon-garden__cta-line--bottom" aria-hidden="true"></span>
         </a>
       {% endif %}
     </div>
@@ -130,6 +140,74 @@
       "id": "cta_accessible_label",
       "label": "Button accessible label",
       "info": "Optional. Used by screen readers when more context is helpful."
+    },
+    {
+      "type": "header",
+      "content": "Desktop button position"
+    },
+    {
+      "type": "range",
+      "id": "desktop_cta_width",
+      "label": "Desktop button width",
+      "min": 22,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "desktop_cta_horizontal",
+      "label": "Desktop horizontal position",
+      "min": 20,
+      "max": 80,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "desktop_cta_bottom",
+      "label": "Desktop distance from bottom",
+      "min": 2,
+      "max": 24,
+      "step": 1,
+      "unit": "%",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Mobile button position"
+    },
+    {
+      "type": "range",
+      "id": "mobile_cta_width",
+      "label": "Mobile button width",
+      "min": 44,
+      "max": 88,
+      "step": 1,
+      "unit": "%",
+      "default": 47
+    },
+    {
+      "type": "range",
+      "id": "mobile_cta_horizontal",
+      "label": "Mobile horizontal position",
+      "min": 20,
+      "max": 80,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "mobile_cta_bottom",
+      "label": "Mobile distance from bottom",
+      "min": 4,
+      "max": 30,
+      "step": 1,
+      "unit": "%",
+      "default": 16
     },
     {
       "type": "header",
