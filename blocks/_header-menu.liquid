@@ -1132,6 +1132,30 @@
       "visible_if": "{{ block.settings.unime_redesigned_menu }}"
     },
     {
+      "type": "header",
+      "content": "Website service card"
+    },
+    {
+      "type": "checkbox",
+      "id": "unime_service_card_enabled",
+      "label": "Show website service card",
+      "default": true,
+      "visible_if": "{{ block.settings.unime_redesigned_menu }}"
+    },
+    {
+      "type": "url",
+      "id": "unime_service_card_link",
+      "label": "Project enquiry URL",
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_service_card_enabled }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "unime_service_card_new_tab",
+      "label": "Open project link in a new tab",
+      "default": true,
+      "visible_if": "{{ block.settings.unime_redesigned_menu and block.settings.unime_service_card_enabled }}"
+    },
+    {
       "type": "color",
       "id": "unime_menu_background",
       "label": "Drawer background",

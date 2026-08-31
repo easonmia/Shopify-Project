@@ -1,0 +1,202 @@
+.unime-service-card-wrap {
+  container-type: inline-size;
+  padding-inline: var(--drawer-padding);
+  margin-block: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.unime-service-card {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(7.75rem, 0.8fr);
+  align-items: stretch;
+  aspect-ratio: 3 / 1;
+  min-height: 9.5rem;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  padding: clamp(1rem, 4.2cqi, 2rem);
+  border: 1px solid rgb(255 248 242 / 0.88);
+  border-radius: clamp(1.15rem, 4.4cqi, 1.6rem);
+  color: #77283e;
+  background-color: #eab7ad;
+  box-shadow:
+    0 0 0 1px rgb(128 54 71 / 0.22),
+    0 1.1rem 2.7rem rgb(90 46 58 / 0.12);
+  text-decoration: none;
+  transform: translateZ(0);
+}
+
+.unime-service-card__cloud {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% center;
+  transform: scale(1.01);
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), filter 450ms ease;
+}
+
+.unime-service-card::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-color: rgb(255 238 232 / 0.12);
+  content: '';
+  pointer-events: none;
+}
+
+.unime-service-card__copy,
+.unime-service-card__action {
+  position: relative;
+  z-index: 1;
+}
+
+.unime-service-card__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-inline-end: clamp(0.55rem, 3cqi, 1.4rem);
+}
+
+.unime-service-card__eyebrow,
+.unime-service-card__service {
+  display: block;
+  font-family: var(--font-accent--family, 'Playfair Display', serif);
+  font-size: clamp(0.52rem, 1.7cqi, 0.76rem);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.unime-service-card__statement {
+  display: block;
+  margin-block: 0.72rem;
+  font-family: var(--font-body--family, 'Myriad Pro', sans-serif);
+  font-size: clamp(1.05rem, 4.6cqi, 2.1rem);
+  font-weight: 300;
+  line-height: 1.03;
+  letter-spacing: 0.015em;
+}
+
+.unime-service-card__service {
+  letter-spacing: 0.12em;
+}
+
+.unime-service-card__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding-inline-start: clamp(0.25rem, 1cqi, 0.5rem);
+  border-inline-start: 1px solid rgb(255 248 242 / 0.78);
+}
+
+.unime-service-card__button {
+  display: inline-flex;
+  min-height: 44px;
+  width: min(100%, 12.5rem);
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 0.75rem;
+  border: 1px solid rgb(109 34 55 / 0.2);
+  border-radius: 999px;
+  color: #fff9f6;
+  background-color: rgb(119 40 62 / 0.88);
+  box-shadow: 0 0.65rem 1.7rem rgb(88 30 48 / 0.18);
+  font-family: var(--font-body--family, 'Myriad Pro', sans-serif);
+  font-size: clamp(0.55rem, 1.9cqi, 0.78rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.025em;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color 300ms ease, transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.unime-service-card:hover .unime-service-card__cloud,
+.unime-service-card:focus-visible .unime-service-card__cloud {
+  filter: brightness(1.035) saturate(1.035);
+  transform: scale(1.025);
+}
+
+.unime-service-card:hover .unime-service-card__button,
+.unime-service-card:focus-visible .unime-service-card__button {
+  background-color: rgb(105 31 52 / 0.96);
+  transform: translateX(3px);
+}
+
+.unime-service-card:focus-visible {
+  outline: 2px solid #77283e;
+  outline-offset: 3px;
+}
+
+@media screen and (max-width: 520px) {
+  .unime-service-card-wrap {
+    margin-block: 1.4rem 1.8rem;
+  }
+
+  .unime-service-card {
+    grid-template-columns: minmax(0, 1.45fr) minmax(6.9rem, 0.75fr);
+    min-height: 9.5rem;
+    padding: 1rem;
+  }
+
+  .unime-service-card__statement {
+    margin-block: 0.58rem;
+    font-size: 1.06rem;
+  }
+
+  .unime-service-card__eyebrow,
+  .unime-service-card__service {
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+  }
+
+  .unime-service-card__service {
+    font-size: 0.48rem;
+    letter-spacing: 0.07em;
+  }
+
+  .unime-service-card__action {
+    padding-inline-start: 0.2rem;
+  }
+
+  .unime-service-card__button {
+    padding-inline: 0.55rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.01em;
+  }
+}
+
+@media screen and (max-width: 379px) {
+  .unime-service-card {
+    grid-template-columns: minmax(0, 1.4fr) minmax(6.25rem, 0.7fr);
+    min-height: 8.25rem;
+  }
+
+  .unime-service-card__service {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unime-service-card,
+  .unime-service-card__cloud,
+  .unime-service-card__button {
+    transition: none;
+  }
+
+  .unime-service-card:hover .unime-service-card__cloud,
+  .unime-service-card:focus-visible .unime-service-card__cloud,
+  .unime-service-card:hover .unime-service-card__button,
+  .unime-service-card:focus-visible .unime-service-card__button {
+    transform: none;
+  }
+}

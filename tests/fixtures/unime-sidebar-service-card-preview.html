@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Unime sidebar service card preview</title>
+    <link rel="stylesheet" href="../../assets/unime-sidebar-service-card.css">
+    <style>
+      :root {
+        --drawer-padding: 26px;
+        --font-body--family: Arial, sans-serif;
+        --font-accent--family: Georgia, serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: #81273f;
+        background: #fff8f4;
+        font-family: Arial, sans-serif;
+      }
+
+      .preview-drawer {
+        width: min(100%, 477px);
+        min-height: 100vh;
+        padding-block: 26px 42px;
+        background: #fff8f4;
+      }
+
+      .preview-drawer__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-inline: var(--drawer-padding);
+        font-family: Georgia, serif;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+      }
+
+      .preview-drawer__close {
+        border: 0;
+        color: currentColor;
+        background: transparent;
+        font-size: 34px;
+        font-weight: 200;
+        line-height: 1;
+      }
+
+      .preview-menu {
+        margin: 54px 0 0;
+        padding-inline: var(--drawer-padding);
+        list-style: none;
+      }
+
+      .preview-menu li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 45px;
+        font-size: 28px;
+        font-weight: 400;
+        line-height: 1.08;
+      }
+
+      .preview-menu span {
+        font-size: 26px;
+        font-weight: 300;
+      }
+
+      .preview-utility {
+        display: grid;
+        margin: 0 var(--drawer-padding) 18px;
+        padding-block: 7px;
+        border-block: 1px solid rgb(129 39 63 / 0.22);
+        background: rgb(255 255 255 / 0.2);
+        box-shadow: 0 12px 32px rgb(122 53 65 / 0.05);
+        font-family: Georgia, serif;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.11em;
+      }
+
+      .preview-utility__row {
+        display: flex;
+        min-height: 42px;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 4px;
+      }
+
+      .preview-utility__row + .preview-utility__row {
+        border-top: 1px solid rgb(129 39 63 / 0.14);
+      }
+
+      .preview-utility__row small {
+        color: rgb(129 39 63 / 0.65);
+        font: inherit;
+      }
+
+      .preview-utility__icon,
+      .preview-utility__icon svg {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+      }
+
+      .preview-utility__caret {
+        width: 14px;
+        height: 14px;
+        margin-left: auto;
+        object-fit: contain;
+      }
+
+      .preview-brand {
+        margin: 0 var(--drawer-padding) 24px;
+        padding-top: 18px;
+        text-align: center;
+      }
+
+      .preview-brand img {
+        display: block;
+        width: min(62%, 210px);
+        height: auto;
+        margin: 0 auto;
+        object-fit: contain;
+        filter: drop-shadow(0 12px 18px rgb(112 43 57 / 0.1));
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview-drawer">
+      <header class="preview-drawer__header">
+        <span>CLOSE</span>
+        <button class="preview-drawer__close" type="button" aria-label="Close">×</button>
+      </header>
+
+      <ul class="preview-menu" role="list">
+        <li>Shop ALL</li>
+        <li>New Arrivals</li>
+        <li>Collection <span aria-hidden="true">+</span></li>
+        <li>Best Sellers</li>
+        <li>Shop By Length <span aria-hidden="true">+</span></li>
+        <li>Shop By Shape <span aria-hidden="true">+</span></li>
+        <li>Tutorials</li>
+        <li>Rewards</li>
+      </ul>
+
+      <div class="unime-service-card-wrap">
+        <a class="unime-service-card focus-inset" href="#contact" aria-label="Start a website project with Unime">
+          <img
+            class="unime-service-card__cloud"
+            src="../../assets/unime-sidebar-service-cloud.webp"
+            alt=""
+            width="1536"
+            height="512"
+          >
+          <span class="unime-service-card__copy">
+            <span class="unime-service-card__eyebrow">YOUR NEXT WEBSITE</span>
+            <span class="unime-service-card__statement">UNIQUELY YOURS.<br>BUILT BY ME.</span>
+            <span class="unime-service-card__service">SHOPIFY DESIGN · DEVELOPMENT</span>
+          </span>
+          <span class="unime-service-card__action" aria-hidden="true">
+            <span class="unime-service-card__button">START A PROJECT</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="preview-utility" aria-label="Existing menu utility controls">
+        <div class="preview-utility__row">
+          <span class="preview-utility__icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" role="presentation" focusable="false">
+              <circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.3"></circle>
+              <path d="M7 7.7h4.1a1.9 1.9 0 0 1 0 3.8H8.2V14M7 10h4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <span>NZD$</span>
+          <img class="preview-utility__caret" src="../../assets/icon-caret.svg" alt="">
+        </div>
+        <div class="preview-utility__row">
+          <span class="preview-utility__icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" role="presentation" focusable="false">
+              <circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.3"></circle>
+              <path d="M3.4 10h13.2M10 2.8c1.9 1.9 2.8 4.3 2.8 7.2s-.9 5.3-2.8 7.2M10 2.8C8.1 4.7 7.2 7.1 7.2 10s.9 5.3 2.8 7.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <span>LANGUAGE <small>EN</small></span>
+          <img class="preview-utility__caret" src="../../assets/icon-caret.svg" alt="">
+        </div>
+      </div>
+
+      <div class="preview-brand">
+        <img src="../../assets/unime-red-logo.png" alt="Unime Nails — Handmade with love">
+      </div>
+    </main>
+  </body>
+</html>

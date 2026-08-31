@@ -1,0 +1,78 @@
+{%- doc -%}
+  Renders the Unime website-design service card inside the redesigned menu drawer.
+
+  @param {object} card_settings - Header menu block settings.
+  @param {number} animation_index - Drawer animation sequence index.
+{%- enddoc -%}
+
+{% liquid
+  assign service_card_enabled = card_settings.unime_service_card_enabled | default: true, allow_false: true
+  assign service_card_url = card_settings.unime_service_card_link
+  assign service_card_new_tab = card_settings.unime_service_card_new_tab | default: true, allow_false: true
+  assign service_card_image = settings.unime_service_card_image
+  assign service_card_eyebrow = settings.unime_service_card_eyebrow | default: 'YOUR NEXT WEBSITE'
+  assign service_card_statement = settings.unime_service_card_statement | default: 'UNIQUELY YOURS.\nBUILT BY ME.'
+  assign service_card_service = settings.unime_service_card_service | default: 'SHOPIFY DESIGN · DEVELOPMENT'
+  assign service_card_button_label = settings.unime_service_card_button_label | default: 'START A PROJECT'
+
+  if service_card_url == blank
+    assign service_card_url = pages['unime-contact'].url
+  endif
+
+  if service_card_url == blank
+    assign service_card_url = routes.root_url
+  endif
+%}
+
+{% if service_card_enabled %}
+  {{ 'unime-sidebar-service-card.css' | asset_url | stylesheet_tag }}
+
+  <div
+    class="unime-service-card-wrap menu-drawer__animated-element"
+    style="--menu-drawer-animation-index: {{ animation_index }};"
+  >
+    <a
+      class="unime-service-card focus-inset"
+      href="{{ service_card_url }}"
+      aria-label="{{ service_card_button_label | escape }}"
+      {% if service_card_new_tab %}
+        target="_blank"
+        rel="noopener noreferrer"
+      {% endif %}
+    >
+      {% if service_card_image != blank %}
+        {{
+          service_card_image
+          | image_url: width: 1536
+          | image_tag:
+            class: 'unime-service-card__cloud',
+            widths: '480, 720, 960, 1200, 1536',
+            sizes: '(max-width: 749px) calc(100vw - 52px), 425px',
+            loading: 'lazy',
+            alt: ''
+        }}
+      {% else %}
+        <img
+          class="unime-service-card__cloud"
+          src="{{ 'unime-sidebar-service-cloud.webp' | asset_url }}"
+          alt=""
+          width="1536"
+          height="512"
+          loading="lazy"
+          decoding="async"
+          fetchpriority="low"
+        >
+      {% endif %}
+
+      <span class="unime-service-card__copy">
+        <span class="unime-service-card__eyebrow">{{ service_card_eyebrow | escape }}</span>
+        <span class="unime-service-card__statement">{{ service_card_statement | escape | newline_to_br }}</span>
+        <span class="unime-service-card__service">{{ service_card_service | escape }}</span>
+      </span>
+
+      <span class="unime-service-card__action" aria-hidden="true">
+        <span class="unime-service-card__button">{{ service_card_button_label | escape }}</span>
+      </span>
+    </a>
+  </div>
+{% endif %}

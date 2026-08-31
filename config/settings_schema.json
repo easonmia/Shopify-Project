@@ -2843,5 +2843,41 @@
         "visible_if": "{{ settings.unime_cart_recommendations_enabled }}"
       }
     ]
+  },
+  {
+    "name": "Website service card",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "unime_service_card_image",
+        "label": "Cloud background image",
+        "info": "Uses the built-in Unime cloud image when left blank."
+      },
+      {
+        "type": "text",
+        "id": "unime_service_card_eyebrow",
+        "label": "Eyebrow",
+        "default": "YOUR NEXT WEBSITE"
+      },
+      {
+        "type": "textarea",
+        "id": "unime_service_card_statement",
+        "label": "Main message",
+        "default": "UNIQUELY YOURS.\nBUILT BY ME.",
+        "info": "Add a line break to control where the message wraps."
+      },
+      {
+        "type": "text",
+        "id": "unime_service_card_service",
+        "label": "Service line",
+        "default": "SHOPIFY DESIGN · DEVELOPMENT"
+      },
+      {
+        "type": "text",
+        "id": "unime_service_card_button_label",
+        "label": "Button label",
+        "default": "START A PROJECT"
+      }
+    ]
   }
 ]

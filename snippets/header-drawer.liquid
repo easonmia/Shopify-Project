@@ -711,6 +711,13 @@
           </ul>
         </nav>
       {% endif %}
+      {% if use_unime_drawer_style %}
+        {% assign service_card_animation_index = linklist.links.size | plus: 1 %}
+        {% render 'unime-sidebar-service-card',
+          card_settings: block_settings,
+          animation_index: service_card_animation_index
+        %}
+      {% endif %}
       {% if show_unime_utility_links %}
         <div
           class="menu-drawer__utility-links menu-drawer__animated-element"
