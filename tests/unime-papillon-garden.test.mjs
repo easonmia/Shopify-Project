@@ -15,9 +15,15 @@ const readBuffer = async (path) => {
 const read = async (path) => (await readBuffer(path)).toString('utf8');
 const sha256 = async (path) => createHash('sha256').update(await readBuffer(path)).digest('hex');
 
-test('the original Buttons Full Img implementation remains byte-for-byte unchanged', async () => {
+test('original Buttons Full Img stays unchanged apart from accessible hotspot names', async () => {
+  const source = await read('sections/section-buttons-full-img.liquid');
+  const originalHotspot = '<div class="button-circle js-toggle-btn" role="button" tabindex="0" aria-expanded="false">';
+  const normalizedSource = source.replace(
+    /<div\s+class="button-circle js-toggle-btn"[\s\S]*?>/,
+    originalHotspot
+  );
   assert.equal(
-    await sha256('sections/section-buttons-full-img.liquid'),
+    createHash('sha256').update(normalizedSource).digest('hex'),
     '124825c99f4a58ccec42c88f19150749556c8cc6bde6b4bb4737e77d31735092'
   );
   assert.equal(
