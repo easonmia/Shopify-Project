@@ -39,11 +39,17 @@
                         <div class="three-banner-title-image-item-description">
                             {{ block.settings.description }}
                         </div>      
-                        <div class="three-banner-title-image-item-url-text">
-                            <a href="{{ block.settings.url |  default: '#' }}">  
-                              {{ block.settings.url_text }}
-                            </a> 
-                        </div>
+                        {% if block.settings.url_text != blank %}
+                            <div class="three-banner-title-image-item-url-text">
+                                {% if block.settings.url != blank and block.settings.url != '#' %}
+                                    <a href="{{ block.settings.url | escape }}">
+                                        {{ block.settings.url_text | escape }}
+                                    </a>
+                                {% else %}
+                                    <span>{{ block.settings.url_text | escape }}</span>
+                                {% endif %}
+                            </div>
+                        {% endif %}
                     </div>
                   
                 </div>

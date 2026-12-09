@@ -133,7 +133,13 @@
 				{{ block.shopify_attributes }}
 			>
 				<div class="full-img-button">
-					<div class="button-circle js-toggle-btn" role="button" tabindex="0" aria-expanded="false">
+					<div
+						class="button-circle js-toggle-btn"
+						role="button"
+						tabindex="0"
+						aria-expanded="false"
+						aria-label="{{ popup_title | strip_html | strip | default: popup_url_text | strip_html | strip | default: 'View Product' | escape }}"
+					>
 						
 						<div class="button-circle-solid">
 							
