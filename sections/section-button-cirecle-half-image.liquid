@@ -45,8 +45,8 @@ document.addEventListener('click', (e) => {
 <section>
 	<div class="section-buttons-circle-half-image-container">
 		<div class="big-img-wrapper">
-			{% if big_image != blank  %}
 			<div class="big-img">
+				{% if big_image != blank %}
 				{% render 'image', image: section.settings.big_image %}
 				{% endif %}
 
