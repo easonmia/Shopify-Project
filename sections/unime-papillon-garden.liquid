@@ -10,6 +10,15 @@
   assign cta_label = section.settings.cta_label
   assign cta_link = section.settings.cta_link
   assign cta_accessible_label = section.settings.cta_accessible_label | default: cta_label
+
+  # Missing section indexes in the editor must keep artwork eager.
+  assign artwork_loading = 'eager'
+  assign background_fetchpriority = 'auto'
+  if section.index > 3 or section.location == 'footer'
+    assign artwork_loading = 'lazy'
+  elsif section.location == 'template' and section.index == 1
+    assign background_fetchpriority = 'high'
+  endif
 %}
 
 <section
@@ -39,7 +48,8 @@
           | image_tag:
             alt: '',
             class: 'unime-papillon-garden__background-image',
-            loading: 'lazy',
+            loading: artwork_loading,
+            fetchpriority: background_fetchpriority,
             widths: '750, 1100, 1500, 1800, 2200, 2400',
             sizes: '100vw'
         }}
@@ -66,7 +76,7 @@
             | image_tag:
               alt: '',
               class: 'unime-papillon-garden__text-art-image',
-              loading: 'lazy',
+              loading: artwork_loading,
               widths: '750, 1100, 1500, 1800, 2000',
               sizes: '100vw'
           }}
