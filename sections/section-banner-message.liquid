@@ -6,6 +6,7 @@
   assign button_text = section.settings.button_text
   assign button_link = section.settings.button_link
   assign banner_image = section.settings.banner_image
+  assign banner_image_alt = banner_image.alt | default: ''
   assign eyebrow_text = section.settings.eyebrow_text
   assign detail_text = section.settings.detail_text
   assign image_position = section.settings.image_position
@@ -80,7 +81,7 @@
               loading: 'lazy',
               widths: '360, 540, 720, 900, 1200',
               sizes: '(max-width: 749px) calc(100vw - 48px), (max-width: 989px) 44vw, 420px',
-              alt: banner_image.alt
+              alt: banner_image_alt
           }}
         {% else %}
           <div class="banner-message__placeholder">

@@ -1,6 +1,8 @@
 {% liquid
   assign left_image = section.settings.left_image
   assign feature_image = section.settings.feature_image
+  assign left_image_alt = left_image.alt | default: ''
+  assign feature_image_alt = feature_image.alt | default: ''
   assign heading = section.settings.heading
   assign text = section.settings.text
   assign button_label = section.settings.button_label
@@ -204,7 +206,7 @@
             loading: 'lazy',
             widths: '600, 900, 1200, 1600',
             sizes: '(min-width: 990px) 52vw, 0px',
-            alt: left_image.alt
+            alt: left_image_alt
         }}
       {% else %}
         <div class="unime-split-collection__left-placeholder">
@@ -229,7 +231,7 @@
                 loading: 'lazy',
                 widths: '360, 540, 720, 900, 1200',
                 sizes: '(max-width: 989px) calc(100vw - 40px), 464px',
-                alt: feature_image.alt
+                alt: feature_image_alt
             }}
           {% else %}
             <div class="unime-split-collection__feature-placeholder">
