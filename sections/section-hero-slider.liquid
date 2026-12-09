@@ -58,6 +58,8 @@
                 <img 
                   src="{{ block.settings.image | img_url: 'master' }}" 
                   alt="Slide {{ forloop.index }}"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
                   loading="lazy"
                   class="slide-img"
                 >
