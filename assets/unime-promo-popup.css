@@ -552,7 +552,7 @@
 
 .unime-promo-popup__teaser-support {
   overflow: hidden;
-  color: color-mix(in srgb, var(--unime-promo-text) 66%, white);
+  color: var(--unime-promo-text);
   font-size: 11px;
   font-weight: 650;
   text-overflow: ellipsis;
